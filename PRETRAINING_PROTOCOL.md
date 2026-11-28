@@ -205,6 +205,12 @@ so that η·λ matches AdamW); seed-noise runs for the sweep.
   quota and check wave capacity before submission; no silent downsampling
   or removal of artifacts.
 
+**2026-11-28 compute handoff:** Harry accepted Nazar's offered two B200 slots
+and authorized transferring the entire remaining E=16 workflow to Nazar's
+account. The existing E16 0.5B trials and first completed 3B transfer result
+remain authoritative; reuse their evidence and continue the same approved
+calibration and pilot in parallel with Harry's E1/E4 runs.
+
 Initial five-point ×2 search grid: AdamW centre 2e-3·E^-0.25; Muon centre
 4e-3·2^(−k/4) with k = 0, 1, 2, 3 for E = 1, 4, 8, 16. These are bracket
 starting guesses, not a constraint on the selected LR.

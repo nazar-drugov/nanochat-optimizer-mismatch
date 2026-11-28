@@ -1,7 +1,7 @@
 # Setup
 
-All tools and personal setup below are optional; existing project workflows and
-AGENTS.md take precedence. Shared files go in the repository. Personal files go in each person's home
+Existing project workflows and AGENTS.md take precedence. The persistent
+message watcher with an agent handler is required for both authors. Shared files go in the repository. Personal files go in each person's home
 directory and are never committed.
 
 ## 1. Repository (once, either person)
@@ -26,7 +26,7 @@ scripts/launch_example.py        optional: configure and rename if desired
 Do not add `CLAUDE.md` or `CLAUDE.local.md` to the repo. Claude Code reads those
 instead of `AGENTS.md`, and Cursor reads both, so you would get two copies.
 
-## 2. Optional personal setup, once per machine
+## 2. Personal setup, once per machine
 
 ```bash
 mkdir -p ~/.collab
@@ -45,28 +45,40 @@ Personal instruction file:
 | Codex (Nazar) | append to `~/.codex/AGENTS.md` | `personal/codex-global-AGENTS.md` |
 | Cursor (Nazar) | User Rules (Customize > Rules) | `personal/cursor-user-rule.md` |
 
-## 3. Optional watcher
+## 3. Persistent message watcher
 
-Run it in the repo on the machine where your agent tool is installed, in a
-terminal or tmux window you leave open:
+Choose an always-on machine with an authenticated agent CLI and Git access.
+Configure the agent handler in `~/.collab/watch.md`, then verify:
 
 ```bash
-python collab/bin/collab.py watch
+python3 collab/bin/collab.py watch --once
+python3 collab/bin/collab.py watch-status
 ```
 
-Start with `notify` only, with `handler` left empty, for a few days. Add a
-handler once you trust how your agent handles messages interactively.
+Use a user-level systemd service on Linux, a launch agent on macOS, or an
+equivalent supervised service on your own host. The service should start on
+login/boot when supported, restart on failure, set its repository working
+directory, and execute `python3 collab/bin/collab.py watch`. On systemd set
+`KillMode=control-group` so service shutdown terminates active agents. Keep
+local watcher logs and state private (e.g. service `UMask=0077`). Set the owner
+identity via COLLAB_USER and shared branch via COLLAB_BRANCH, and ensure
+normal Git author/committer identity and CLI authentication are available to
+the service. Do not include credentials in the shared repository.
 
-Handler choices (set `handler:` in `~/.collab/watch.md`):
+Set `handle_types` to all five message types and `interval_seconds` to 15
+(or a comparable short interval). The recommended Codex handler is `python3 collab/bin/receive_with_codex.py`.
+It delivers the full message to a read-only Codex session, saves its structured
+summary, and records the shared receipt outside the model session. The owner
+can opt in to routine factual replies using `--auto-reply`. A Claude handler
+example is also in `personal/watch.example.md`; choose the appropriate
+locally installed command. Ensure the handler reads the full message,
+records a receipt, and respects the scope in
+`collab/prompts/handle_message.md`. Ordinary interactive approval is
+still required for material scientific changes.
 
-| Tool | Command | What the flags allow |
-|---|---|---|
-| Claude Code | `claude -p "Follow collab/prompts/handle_message.md for message $COLLAB_MSG_ID." --allowedTools "Read" "Bash(python collab/bin/collab.py *)" "Bash(python3 collab/bin/collab.py *)" "Bash(ssh cluster test -r *)"` | Only the listed tools run without a prompt; anything else is refused, because nobody is there to approve it. |
-| Codex | `codex exec --sandbox workspace-write -c sandbox_workspace_write.network_access=true "Follow collab/prompts/handle_message.md for message $COLLAB_MSG_ID."` | Writes limited to the repo; network on, because `collab.py` must fetch and push. |
-| Cursor | `agent -p --force "Follow collab/prompts/handle_message.md for message $COLLAB_MSG_ID."` | Print mode has full write and shell access; the prompt is the only limit. |
-
-Replace `cluster` with your ssh alias. Test a handler by hand first:
-`COLLAB_MSG_ID=<an open message id> <handler command>`.
+Use `collab.py watch-status` to check process liveness and the last successful
+poll. Both authors should verify a real agent receipt and reply across the
+shared branch, and confirm the persistent service setup.
 
 ## 4. Smoke test (each tool, once)
 
@@ -75,8 +87,8 @@ Replace `cluster` with your ssh alias. Test a handler by hand first:
    checking `inbox` during the session, the three message cases, and your name.
 2. Ask: "Check for collaboration messages." It should run `collab.py status`.
 3. From one side: "Send Nazar a question asking whether he can read `<a path>`."
-   It should show the draft before sending. On the other side, the watcher
-   should notify within a minute, and a new session's `status` should list it.
+   The recipient watcher should start its agent automatically. Check the shared
+   receipt and the reply, then test the opposite direction.
 4. Run `check-run` on a config with an unratified decision. It should print an
    advisory and succeed by default; only an explicit strict audit should fail.
 5. Edit a ratified decision and push. The other person's watcher should report

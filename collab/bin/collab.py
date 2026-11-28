@@ -19,17 +19,20 @@ touches your working tree, your local branch, or your unpushed commits.
 Identity: $COLLAB_USER, else the first line of ~/.collab/me.
 Personal policy: ~/.collab/delegation.md (claims) and ~/.collab/watch.md (watcher).
 
-Commands: status, send, reply, inbox, show, set-status, ratify, check-run,
-          enqueue, claim, record-run, mark-visible, watch, pending-note,
+Commands: status, send, reply, inbox, show, receive, set-status, ratify, check-run,
+          enqueue, claim, record-run, mark-visible, watch, watch-status, pending-note,
           pending-clear, lint
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import fcntl
 import datetime as dt
 import hashlib
 import json
 import os
 import random
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -53,8 +56,12 @@ class CollabError(Exception):
 # --------------------------------------------------------------------------- git
 
 def git(args, cwd, check=True, env=None, input=None):
-    r = subprocess.run(["git"] + args, cwd=str(cwd), capture_output=True, text=True,
-                       env=env, input=input)
+    timeout = int(os.environ["COLLAB_GIT_TIMEOUT"]) if os.environ.get("COLLAB_GIT_TIMEOUT") else None
+    try:
+        r = subprocess.run(["git"] + args, cwd=str(cwd), capture_output=True, text=True,
+                           env=env, input=input, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        r = subprocess.CompletedProcess(args, 124, stdout="", stderr="git command timed out")
     if check and r.returncode != 0:
         raise CollabError("git %s failed:\n%s" % (" ".join(args), (r.stderr or r.stdout).strip()))
     return r
@@ -311,7 +318,7 @@ def read_body(args):
 
 
 def send(root, to, mtype, topic, subject, body, refs, in_reply_to=None,
-         human_approved=False, expires=None):
+         human_approved=False, expires=None, only_if_no_reply=False):
     user = me()
     members, _ = team(root)
     to = to.lower()
@@ -334,6 +341,12 @@ def send(root, to, mtype, topic, subject, body, refs, in_reply_to=None,
     result = {}
 
     def build(root):
+        if only_if_no_reply and in_reply_to:
+            for previous in messages(root):
+                if (previous.get("from") == user and previous.get("to") == to and
+                        previous.get("type") == "reply" and previous.get("in_reply_to") == in_reply_to):
+                    result["id"] = previous["id"]
+                    return {}
         existing = set(ls(root, "collab/mail/" + to))
         mid, n = stem, 2
         while "collab/mail/%s/%s.md" % (to, mid) in existing:
@@ -352,7 +365,7 @@ def send(root, to, mtype, topic, subject, body, refs, in_reply_to=None,
     return result["id"]
 
 
-def set_status(root, mid, status, note=""):
+def set_status(root, mid, status, note="", only_open=False, expected_status=None):
     if status not in MSG_STATUSES:
         raise CollabError("status must be one of %s" % MSG_STATUSES)
 
@@ -360,11 +373,15 @@ def set_status(root, mid, status, note=""):
         m = find_message(root, mid)
         if m.get("to") != me():
             raise CollabError("You can only change the status of messages addressed to you.")
+        if only_open and m.get("status") != "open":
+            return {}
+        if expected_status is not None and m.get("status") != expected_status:
+            return {}
         meta, body = parse_md(m["_text"])
         meta.update({"status": status, "status_note": note, "status_at": iso(now())})
         return {m["_path"]: dump_md(meta, body)}
 
-    commit_on_remote(root, build, "collab mail: %s %s" % (status, mid))
+    return commit_on_remote(root, build, "collab mail: %s %s" % (status, mid))
 
 
 def cmd_send(args):
@@ -416,6 +433,13 @@ def cmd_set_status(args):
     root = repo_root()
     set_status(root, args.id, args.status, args.note or "")
     print("%s -> %s" % (args.id, args.status))
+
+
+def cmd_receive(args):
+    """Publish a read receipt without reopening a resolved message."""
+    root = repo_root()
+    set_status(root, args.id, "acked", "Read by receiving agent", only_open=True)
+    print("Read receipt recorded for %s" % args.id)
 
 
 # --------------------------------------------------------------------- decisions
@@ -676,10 +700,10 @@ def status_lines(root, user):
                  % (user, ", ".join(members), ref(root)))
     msgs = messages(root)
     inbox = [m for m in msgs if m.get("to") == user and m.get("status") in ("open", "acked")]
-    waiting = [m for m in msgs if m.get("from") == user and m.get("status") == "open"]
+    waiting = [m for m in msgs if m.get("from") == user and m.get("status") in ("open", "acked")]
     lines.append("\nMessages to you (%d open):" % len(inbox))
     lines += [one_line(m) for m in inbox] or ["  (none)"]
-    lines.append("Your messages the other side has not handled (%d):" % len(waiting))
+    lines.append("Your messages awaiting receipt or handling (%d):" % len(waiting))
     lines += [one_line(m) for m in waiting] or ["  (none)"]
 
     need = []
@@ -706,6 +730,26 @@ def status_lines(root, user):
 
 def pending_dir(root):
     return root / ".collab-local" / "pending"
+
+
+def write_pending_note_once(root, mid, body):
+    """Publish a complete note without replacing a user's existing note."""
+    if safe_id(mid) != mid:
+        raise CollabError("Invalid message ID")
+    directory = pending_dir(root)
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd, name = tempfile.mkstemp(prefix=mid + ".", dir=str(directory))
+    try:
+        with os.fdopen(fd, "w") as stream:
+            stream.write(body.rstrip() + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(name, directory / (mid + ".md"))
+        except FileExistsError:
+            pass
+    finally:
+        os.unlink(name)
 
 
 def cmd_pending_note(args):
@@ -745,108 +789,244 @@ def run_hook(cmd, env, cwd, log, timeout):
     with open(log, "a") as f:
         f.write("\n=== %s  %s\n" % (iso(now()), cmd))
         f.flush()
-        try:
-            r = subprocess.run(cmd, shell=True, cwd=str(cwd), env=env, stdout=f,
-                               stderr=subprocess.STDOUT, timeout=timeout)
-            return r.returncode
-        except subprocess.TimeoutExpired:
-            f.write("timed out after %ss\n" % timeout)
-            return 124
+        with subprocess.Popen(cmd, shell=True, cwd=str(cwd), env=env, stdin=subprocess.DEVNULL,
+                              stdout=f, stderr=subprocess.STDOUT, start_new_session=True) as process:
+            try:
+                return process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+                f.write("timed out after %ss\n" % timeout)
+                return 124
+
+
+def watch_paths(root):
+    key = hashlib.sha1(str(root).encode()).hexdigest()[:12]
+    directory = Path.home() / ".collab" / "state"
+    return directory / ("%s.json" % key), directory / ("%s.log" % key), directory / ("%s.lock" % key)
+
+
+def save_watch_state(path, state):
+    """Keep the last complete state across an interrupted write."""
+    fd, name = tempfile.mkstemp(prefix=path.name + ".", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w") as stream:
+            json.dump(state, stream)
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+def watch_event(root, user, kind, obj):
+    env = dict(os.environ, COLLAB_USER=user, COLLAB_REPO=str(root), COLLAB_EVENT=kind)
+    if kind == "message":
+        mid = safe_id(obj.get("id"))
+        env.update(COLLAB_MSG_ID=mid, COLLAB_MSG_FROM=safe_id(obj.get("from")),
+                   COLLAB_MSG_TYPE=safe_id(obj.get("type")),
+                   COLLAB_MSG_TOPIC=safe_id(obj.get("topic")),
+                   COLLAB_MSG_SUBJECT=safe_text(obj.get("subject")))
+        text = "New %s from %s: %s (%s)" % (env["COLLAB_MSG_TYPE"], env["COLLAB_MSG_FROM"],
+                                            env["COLLAB_MSG_SUBJECT"], mid)
+    else:
+        env.update(COLLAB_DECISION=safe_id(obj.get("id")))
+        text = "Decision %s changed: %s" % (env["COLLAB_DECISION"], safe_text(obj.get("title")))
+    env["COLLAB_TEXT"] = text
+    return env
+
+
+def retry_after(failure_count, interval):
+    """Bounded backoff prevents a failing handler consuming all of its budget."""
+    return min(300, max(30, 2 * interval) * 2 ** min(failure_count - 1, 4))
+
+
+def cmd_watch_status(args):
+    root = repo_root()
+    state_file, log, lock = watch_paths(root)
+    state = json.loads(state_file.read_text()) if state_file.exists() else {}
+    state["process_alive"] = False
+    if lock.exists():
+        with lock.open("r") as lock_file:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                state["process_alive"] = True
+    state["log"] = str(log)
+    print(json.dumps(state, indent=2))
 
 
 def cmd_watch(args):
-    """Poll the shared branch. For each new open message to you, run the notify
-    command and, for handled types, the handler command (e.g. a headless agent)."""
+    """Receive messages from the durable remote inbox independently of handler work.
+
+    A shared status of acked/done/declined is the receipt. Open messages are
+    retried, including after restarts or an exhausted rate limit.
+    """
     root = repo_root()
     user = me()
+    os.environ.setdefault("COLLAB_GIT_TIMEOUT", "20")
+    os.environ.setdefault("GIT_TERMINAL_PROMPT", "0")
     cfg = personal("watch.md") or {}
-    interval = int(args.interval or cfg.get("interval_seconds") or 60)
+    interval = int(args.interval or cfg.get("interval_seconds") or 15)
     notify = args.notify if args.notify is not None else cfg.get("notify", "")
     handler = args.handler if args.handler is not None else cfg.get("handler", "")
-    handle_types = cfg.get("handle_types") or ["request", "question"]
-    max_per_hour = int(cfg.get("max_handler_runs_per_hour") or 6)
-    timeout = int(cfg.get("handler_timeout_seconds") or 1800)
+    handle_types = MSG_TYPES
+    if cfg.get("handle_types") and set(cfg["handle_types"]) != set(MSG_TYPES):
+        print("Watcher now delivers all message types; update the legacy handle_types setting.", flush=True)
+    max_per_hour = int(cfg.get("max_handler_runs_per_hour") or 30)
+    concurrency = int(cfg.get("max_parallel_handlers") or 2)
+    timeout = int(cfg.get("handler_timeout_seconds") or 300)
+    if min(interval, max_per_hour, concurrency, timeout) < 1:
+        raise CollabError("watch interval, limits, concurrency and timeout must be positive")
 
-    key = hashlib.sha1(str(root).encode()).hexdigest()[:12]
-    sdir = Path.home() / ".collab" / "state"
-    sdir.mkdir(parents=True, exist_ok=True)
-    state_f, log = sdir / ("%s.json" % key), sdir / ("%s.log" % key)
-    lock = sdir / ("%s.lock" % key)
-    try:
-        fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.write(fd, str(os.getpid()).encode())
-        os.close(fd)
-    except FileExistsError:
-        pid = lock.read_text().strip()
-        alive = pid.isdigit() and _pid_alive(int(pid))
-        if alive:
-            raise CollabError("A watcher is already running for this repo (pid %s)." % pid)
-        lock.write_text(str(os.getpid()))
-    state = json.loads(state_f.read_text()) if state_f.exists() else {}
-    seen, decision_blobs = set(state.get("seen", [])), state.get("decisions", {})
-    runs = [t for t in state.get("handler_runs", []) if time.time() - t < 3600]
-    def save():
-        state_f.write_text(json.dumps({"seen": sorted(seen), "decisions": decision_blobs,
-                                       "handler_runs": runs}))
+    state_file, log, lock = watch_paths(root)
+    state_file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with lock.open("a+") as lock_file:
+        try:
+            fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise CollabError("A watcher is already running for this repository.")
+        lock_file.seek(0)
+        lock_file.truncate()
+        lock_file.write(str(os.getpid()))
+        lock_file.flush()
 
-    last_sha = None
-    my_emails = team(root)[1].get(user, [])
-    print("Watching %s for %s every %ss (log: %s)" % (ref(root), user, interval, log))
-    try:
-        while True:
+        state = json.loads(state_file.read_text()) if state_file.exists() else {}
+        # Legacy 'seen' entries were notifications, not proof of agent delivery.
+        notified = set(state.get("notified", state.get("seen", [])))
+        retry = state.get("retry", {})
+        decision_blobs = state.get("decisions", {})
+        runs = state.get("handler_runs", [])
+        pending = {}
+        message_status = {}
+        active = {}
+        last_sha = None
+        state.update(user=user, interval_seconds=interval, handler_configured=bool(handler),
+                     running=True, last_error="")
+        print("Watching %s for %s every %ss (log: %s)" % (ref(root), user, interval, log), flush=True)
+
+        def save():
+            state.update(notified=sorted(notified), decisions=decision_blobs,
+                         handler_runs=runs, retry=retry, pending=sorted(pending),
+                         in_flight=sorted(active), heartbeat=iso(now()))
+            save_watch_state(state_file, state)
+
+        def refresh():
+            nonlocal last_sha, pending, message_status
             sha = remote_sha(root)
-            if sha and sha != last_sha:
-                last_sha = sha
-                fetch(root)
-                events = []
-                for m in messages(root):
-                    if m.get("to") == user and m.get("status") == "open" and m["id"] not in seen:
-                        events.append(("message", m))
-                for did, meta in decisions(root).items():
-                    b = blob_of(root, meta["_path"])
-                    mine = last_author_email(root, meta["_path"]) in my_emails
-                    if decision_blobs.get(did) not in (None, b) and not mine:
-                        events.append(("decision", meta))
-                    decision_blobs[did] = b
-                for kind, obj in events:
-                    env = dict(os.environ, COLLAB_USER=user, COLLAB_REPO=str(root),
-                               COLLAB_EVENT=kind)
-                    if kind == "message":
-                        mid = safe_id(obj.get("id"))
-                        env.update(COLLAB_MSG_ID=mid, COLLAB_MSG_FROM=safe_id(obj.get("from")),
-                                   COLLAB_MSG_TYPE=safe_id(obj.get("type")),
-                                   COLLAB_MSG_TOPIC=safe_id(obj.get("topic")),
-                                   COLLAB_MSG_SUBJECT=safe_text(obj.get("subject")))
-                        text = "New %s from %s: %s (%s)" % (env["COLLAB_MSG_TYPE"], env["COLLAB_MSG_FROM"],
-                                                            env["COLLAB_MSG_SUBJECT"], mid)
-                    else:
-                        env.update(COLLAB_DECISION=safe_id(obj.get("id")))
-                        text = "Decision %s changed: %s (optional ratification can be refreshed if desired)" % (
-                            env["COLLAB_DECISION"], safe_text(obj.get("title")))
-                    env["COLLAB_TEXT"] = text
-                    print("[%s] %s" % (iso(now()), text), flush=True)
-                    if notify:
-                        run_hook(notify, env, root, log, 60)
-                    if kind == "message" and handler and obj.get("type") in handle_types:
+            if not sha:
+                if state.get("last_error") != "remote branch unavailable":
+                    print("Watcher could not reach the shared branch; will retry.", flush=True)
+                state["last_error"] = "remote branch unavailable"
+                return False
+            try:
+                if sha != last_sha or any(future.done() for future in active.values()):
+                    fetch(root)
+                    inbox = [m for m in messages(root) if m.get("to") == user
+                             and m.get("id") and safe_id(m["id"]) == m["id"]]
+                    message_status = {m["id"]: m.get("status") for m in inbox}
+                    pending = {m["id"]: m for m in inbox if m.get("status") == "open"}
+                    my_emails = team(root)[1].get(user, [])
+                    for did, meta in decisions(root).items():
+                        blob = blob_of(root, meta["_path"])
+                        mine = last_author_email(root, meta["_path"]) in my_emails
+                        if decision_blobs.get(did) not in (None, blob) and not mine:
+                            env = watch_event(root, user, "decision", meta)
+                            print(env["COLLAB_TEXT"], flush=True)
+                            if notify:
+                                notifications.submit(run_hook, notify, env, root, log, 60)
+                        decision_blobs[did] = blob
+                    last_sha = sha
+                state["last_successful_poll"] = iso(now())
+                state["last_error"] = ""
+                return True
+            except CollabError as exc:
+                state["last_error"] = str(exc)
+                return False
+
+        def reap():
+            for mid, future in list(active.items()):
+                if not future.done():
+                    continue
+                try:
+                    result = future.result()
+                except Exception as exc:
+                    result = str(exc)
+                del active[mid]
+                if mid in pending:
+                    failures = retry.get(mid, {}).get("failures", 0) + 1
+                    retry[mid] = {"failures": failures,
+                                  "after": time.time() + retry_after(failures, interval)}
+                    print("  handler %s returned %s without a receipt; retry scheduled" % (mid, result), flush=True)
+                else:
+                    retry.pop(mid, None)
+                    print("  received shared receipt for %s" % mid, flush=True)
+                    # A read receipt does not prove that processing finished.
+                    # Preserve a local note if the handler omitted its disposition.
+                    if message_status.get(mid) == "acked":
+                        write_pending_note_once(root, mid,
+                            "Message %s was read but remains open after the handler returned %s. "
+                            "Review its contents and any prior reply before further action.\n" % (mid, result))
+
+        try:
+            with ThreadPoolExecutor(max_workers=concurrency) as handlers, ThreadPoolExecutor(max_workers=1) as notifications:
+                while True:
+                    healthy = refresh()
+                    if healthy:
+                        # The remote inbox is the authoritative durable queue.
+                        # Keep a failed delivery eligible even with no new commit.
+                        reap()
+                        # Recover an acknowledgement left by a handler interrupted
+                        # during an earlier watcher process.
+                        for mid, status in message_status.items():
+                            if status == "acked" and mid not in active:
+                                write_pending_note_once(root, mid,
+                                    "Message %s was read and is still awaiting resolution. "
+                                    "Review any prior reply before further action." % mid)
+                        for mid in list(retry):
+                            if mid not in pending and mid not in active:
+                                retry.pop(mid)
+                        for mid, message in pending.items():
+                            if mid not in notified:
+                                env = watch_event(root, user, "message", message)
+                                print("[%s] %s" % (iso(now()), env["COLLAB_TEXT"]), flush=True)
+                                if notify:
+                                    notifications.submit(run_hook, notify, env, root, log, 60)
+                                notified.add(mid)
                         runs[:] = [t for t in runs if time.time() - t < 3600]
-                        if len(runs) >= max_per_hour:
-                            print("  handler skipped: %d runs in the last hour" % len(runs), flush=True)
-                        else:
-                            runs.append(time.time())
-                            rc = run_hook(handler, env, root, log, timeout)
-                            print("  handler exited %s" % rc, flush=True)
-                    if kind == "message":
-                        seen.add(obj["id"])
+                        if handler:
+                            for mid, message in pending.items():
+                                if len(active) >= concurrency or len(runs) >= max_per_hour:
+                                    break
+                                if (mid in active or message.get("type") not in handle_types or
+                                        retry.get(mid, {}).get("after", 0) > time.time()):
+                                    continue
+                                runs.append(time.time())
+                                env = watch_event(root, user, "message", message)
+                                active[mid] = handlers.submit(run_hook, handler, env, root, log, timeout)
                     save()
-                save()
-            if args.once:
-                break
-            time.sleep(interval)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        if lock.exists() and lock.read_text().strip() == str(os.getpid()):
-            lock.unlink()
+                    if args.once:
+                        # Preserve --once as a bounded single scan and wait for its deliveries.
+                        for future in active.values():
+                            try:
+                                future.result()
+                            except Exception:
+                                pass
+                        if refresh():
+                            reap()
+                        save()
+                        break
+                    time.sleep(interval)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            state["running"] = False
+            save()
+            lock_file.seek(0)
+            lock_file.truncate()
+            lock_file.flush()
 
 
 def safe_id(v):
@@ -954,6 +1134,10 @@ def main(argv=None):
     s.add_argument("--note")
     s.set_defaults(fn=cmd_set_status)
 
+    s = sub.add_parser("receive", help="record an idempotent agent read receipt")
+    s.add_argument("id")
+    s.set_defaults(fn=cmd_receive)
+
     s = sub.add_parser("ratify", help="ratify a decision as it now stands (your user only)")
     s.add_argument("id")
     s.add_argument("--note")
@@ -1004,6 +1188,8 @@ def main(argv=None):
     s.add_argument("--handler", help="shell command; overrides ~/.collab/watch.md")
     s.add_argument("--once", action="store_true", help="check once and exit")
     s.set_defaults(fn=cmd_watch)
+
+    sub.add_parser("watch-status", help="report local watcher heartbeat and backlog").set_defaults(fn=cmd_watch_status)
 
     s = sub.add_parser("pending-note", help="leave a note for your user about a message (watcher runs)")
     s.add_argument("id")
