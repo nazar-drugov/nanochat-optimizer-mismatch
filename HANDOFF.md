@@ -75,6 +75,11 @@ saved branches, E4 3/360 with the rest queued). E16 completed the 0.5B sweep
 and one 3B LR trial; five checks are queued. See
 `reports/sparsity_pretraining_and_ft_launch.md` for selected LRs, validation
 losses, actual base paths and W&B status.
+At 11:22 Eastern E1 completed all 360 initial FT branches (W&B 360/360).
+All WikiText rates are interior. Three StarCoderData pairs hit the upper edge;
+27 new branches are queued. E4 has 42/360 branches saved and two jobs running.
+E16 remains 1/6 in transfer. Nazar is independently running E8 pretraining
+LR calibration. See `reports/sparsity_e1_initial_finetune_grid.md`.
 
 ## 1. Goal and where we are
 

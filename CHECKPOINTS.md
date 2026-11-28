@@ -6,11 +6,11 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-28, 09:21:27 Eastern.** 2,216 run/reference records:
-2,096 fine-tuning branch directories, 70 scientific pretraining runs, 13
-verification runs and 37 shared base-evaluation references. The checkpoint
-table has 22,077 step records: 181 model-weight checkpoints, 21,855
-fine-tuning evaluation snapshots, 37 shared base-evaluation references and
+**Inventory snapshot: 2026-11-28, 11:23:27 Eastern.** 2,404 run/reference records:
+2,282 fine-tuning branch directories, 70 scientific pretraining runs, 13
+verification runs and 39 shared base-evaluation references. The checkpoint
+table has 23,938 step records: 181 model-weight checkpoints, 23,714
+fine-tuning evaluation snapshots, 39 shared base-evaluation references and
 four model-related-only routing steps.
 
 **New sparsities:** E1 and E4 seed-42 3B bases are pinned in the checked-in
@@ -18,11 +18,11 @@ four model-related-only routing steps.
 [E4 manifest](results/e4/base_manifest.json). The logical Muon bases reuse
 physical 3B transfer-center checkpoints; the AdamW bases have newly trained
 weights. Fine-tuning pilot roots are `finetune_pilot_e1`, `finetune_pilot_e4`
-and `finetune_pilot_e16` under `HARRY_SCRATCH`. This snapshot includes 214
-completed and two in-progress E1 branches, three completed E4 canary branches,
-and no E16 fine-tuning branches. New fine-tuning NPZs contain evaluation
-evidence, not binary weights or optimizer states. See the
-[pretraining and pilot milestone](reports/sparsity_pretraining_and_ft_launch.md).
+and `finetune_pilot_e16` under `HARRY_SCRATCH`. This snapshot includes 360
+completed E1 branches, 44 completed and one incomplete E4 branch, and no
+E16 fine-tuning branches. New fine-tuning NPZs contain evaluation
+evidence; binary fine-tuning states are deferred. See the
+[dense initial grid milestone](reports/sparsity_e1_initial_finetune_grid.md).
 
 | Owner / fine-tuning stage | Completed branches | Incomplete |
 |---|---:|---:|
