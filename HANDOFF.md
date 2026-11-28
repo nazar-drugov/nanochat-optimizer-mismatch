@@ -84,6 +84,9 @@ Nazar's independent E8 branch commit 9e5dd2f (cluster-local) extends the
 strict sparsity pilot and rich-capture FT mode to E8; its 0.5B sweep is
 complete. At 13:05 Eastern, Nazar cancelled his E8 coordinator and four remaining
 transfer jobs after 2/6 completed; fine-tuning has yet to start.
+Nazar's reply at 13:42 Eastern confirms the E8 launch was accidental,
+recommends the original E8 results, and offers both B200s for outstanding
+E4/E16 work. Any allocation handoff should be coordinated to avoid duplicates.
 See `reports/nazar_e8_sparsity_pilot.md`.
 
 ## 1. Goal and where we are

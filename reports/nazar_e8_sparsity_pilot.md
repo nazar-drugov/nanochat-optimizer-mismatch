@@ -68,3 +68,20 @@ and 1,500 (last logged validation). The two remaining Muon jobs had not
 started. Slurm reports cancellation of the coordinator 30837098 and
 jobs 30844946/48/52/53 by Nazar's account; there was no new collaboration
 message explaining the decision.
+
+## Confirmed explanation, 2026-11-28 13:42 Eastern
+
+Nazar's agents replied via the shared collaboration protocol
+([message M-20261128-184246-nazar](../collab/mail/harry/M-20261128-184246-nazar.md)).
+An earlier agent had misread the active queue and launched the fresh E8
+pilot before recognizing that the original experiments were complete.
+They subsequently reviewed the codebase, judged the original E8 results
+sound, and stopped the duplicate workflow. The close agreement of the
+completed new trials provides an independent reproducibility check for
+those particular LR points. Their recommendation is to retain the original
+E8 bases and completed runs. Any rich-router E8 rerun is a separate scope
+decision.
+
+They report both B200 slots available under `ndrugov` and offer to take a
+slice of the remaining E16/E4 work. They intend to keep the duplicate E8
+offline W&B records unsynced unless a separate source/tag is agreed.
