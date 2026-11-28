@@ -234,6 +234,35 @@ def test_new_sparsity_pilot_roots_are_separate_from_legacy_archive(tmp_path):
     assert rows[str(wrong)]["validity"] == "needs_review"
 
 
+def test_nazar_public_pilot_keeps_distinct_paths_and_base_identity(tmp_path):
+    scratch, pool, nazar_ft, nazar_legacy = roots(tmp_path)
+    public = tmp_path / "nazar_public"
+    public.mkdir()
+    name = "e8-main-adamw-s42"
+    hgo_model = touch(scratch / "base_checkpoints" / name / "model_011445.pt")
+    old_model = touch(nazar_legacy / "base_checkpoints" / name / "model_011445.pt")
+    new_model = touch(public / "base_checkpoints" / name / "model_011445.pt")
+    branch = make_ft(public, stage="finetune_pilot_e8", length=240, model=new_model, sha="new8")
+    missing = make_ft(public, stage="finetune_pilot_e8", length=60,
+                      recorded_model=public / "missing" / "model_011445.pt")
+    old_branch = make_ft(nazar_ft, stage="", length=240, model=hgo_model)
+    runs, checks, warnings = r.build_registry(scratch, pool, nazar_ft, nazar_legacy, public)
+    assert not warnings
+    assert len({row["run_key"] for row in runs}) == len(runs) == 6
+    rows = {row["run_dir"]: row for row in runs}
+    assert rows[str(old_model.parent)]["validity"] == "verification_only"
+    new = rows[str(new_model.parent)]
+    assert new["run_type"] == "pretrain" and new["validity"] == "valid"
+    assert new["run_key"] == f"ndrugov:public:base_checkpoints/{name}"
+    assert any(row["run_key"] == new["run_key"] and row["model_path"] == str(new_model) for row in checks)
+    assert rows[str(old_branch)]["validity"] == "invalid_replaybug"
+    assert rows[str(branch)]["validity"] == "valid"
+    assert rows[str(branch)]["base_model_path"] == str(new_model)
+    assert rows[str(branch)]["base_model_sha256"] == "new8"
+    assert rows[str(missing)]["base_model_path"] == ""
+    assert "missing or inaccessible" in rows[str(missing)]["note"]
+
+
 def test_pool_only_incomplete_and_aliases(tmp_path):
     scratch, pool, nazar_ft, nazar_legacy = roots(tmp_path)
     orphan = make_ft(pool, stage="finetune_main", base_seed=43, length=60)
@@ -252,11 +281,14 @@ def test_pool_only_incomplete_and_aliases(tmp_path):
 
 def test_base_path_fallback_and_lf_csv(tmp_path):
     scratch, pool, nazar_ft, nazar_legacy = roots(tmp_path)
+    public = tmp_path / "nazar_public"
+    public.mkdir()
     model = touch(scratch / "base_checkpoints" / "e8-main-adamw-s42" / "model_011445.pt")
     cell = make_ft(scratch, stage="finetune_pilot", recorded_model="/unavailable/recorded/model.pt")
     out = tmp_path / "output"
     assert r.main(["--hgo-scratch", str(scratch), "--hgo-pool", str(pool),
                    "--nazar-finetune", str(nazar_ft), "--nazar-legacy", str(nazar_legacy),
+                   "--nazar-public", str(public),
                    "--out", str(out)]) == 0
     for name in ("runs.csv", "checkpoints.csv"):
         assert b"\r\n" not in (out / name).read_bytes()

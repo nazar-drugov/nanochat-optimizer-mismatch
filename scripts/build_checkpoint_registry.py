@@ -29,6 +29,7 @@ HGO_SCRATCH = Path("/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatc
 HGO_POOL = Path("/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results")
 NAZAR_FINETUNE = Path("/orcd/scratch/orcd/010/ndrugov/finetune_pilot")
 NAZAR_LEGACY = Path("/orcd/scratch/orcd/010/ndrugov/nanochat-optimizer-mismatch")
+NAZAR_PUBLIC = Path("/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch")
 MAX_RUN_JSON_BYTES = 16 * 1024 * 1024
 PRETRAIN_NAME = re.compile(r"e(\d+)-(sweep|main|xfer)-(adamw|muon)(?:-lr([^/]+))?-s(\d+)$")
 FT_NAME = re.compile(r"(adamw|muon)-lr(.+?)-s(\d+)(?:-T(\d+))?$")
@@ -39,8 +40,8 @@ EVAL_FILES = re.compile(r"ckpt_(\d+)\.npz$")
 BASE_EVAL_NAMES = ("base_arrays.npz", "base_metrics.json", "eval_set_D0.pt", "eval_set_D1.pt")
 SCIENTIFIC_FT_ROOTS = {"finetune_pilot", "finetune_main", "finetune_pilot_long",
                        "finetune_pilot_long_wikitext103", "finetune_main_long",
-                       "finetune_pilot_e1", "finetune_pilot_e4", "finetune_pilot_e16"}
-NEW_E_FT_ROOT = re.compile(r"finetune_pilot_e(1|4|16)$")
+                       "finetune_pilot_e1", "finetune_pilot_e4", "finetune_pilot_e8", "finetune_pilot_e16"}
+NEW_E_FT_ROOT = re.compile(r"finetune_pilot_e(1|4|8|16)$")
 RUN_FIELDS = (
     "run_key", "owner", "relative_id", "stage", "run_type", "validity", "status", "run_name",
     "availability", "run_dir", "pool_run_dir", "dataset", "base_run", "base_seed", "pretrain_optimizer",
@@ -69,10 +70,11 @@ class Location:
     run_type: str
     primary: Path | None = None
     pool: Path | None = None
+    scope: str = ""
 
     @property
     def key(self):
-        return f"{self.owner}:{self.relative_id}"
+        return ":".join(part for part in (self.owner, self.scope, self.relative_id) if part)
 
     @property
     def directory(self):
@@ -141,13 +143,13 @@ def discover(container, stage, kind):
                 yield str(Path(stage) / directory.name), directory, kind
 
 
-def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy):
+def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy, nazar_public=None):
     """Discover logical runs, consolidating corresponding scratch/pool directories."""
     locs = {}
     seen = set()
     warnings = []
 
-    def scan(root, stage, kind, owner, is_pool=False):
+    def scan(root, stage, kind, owner, is_pool=False, scope=""):
         try:
             for relative, directory, typ in discover(root, stage, kind):
                 canonical = directory.resolve()
@@ -156,8 +158,8 @@ def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy):
                 if canonical in seen:
                     continue
                 seen.add(canonical)
-                key = (owner, relative)
-                loc = locs.setdefault(key, Location(owner, relative, stage, typ))
+                key = (owner, scope, relative)
+                loc = locs.setdefault(key, Location(owner, relative, stage, typ, scope=scope))
                 if is_pool:
                     loc.pool = canonical
                     # An empty current scratch directory may be a run between setup and
@@ -172,7 +174,10 @@ def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy):
         except OSError as exc:
             warnings.append(f"cannot scan {root}: {type(exc).__name__}")
 
-    for root in (hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy):
+    required_roots = (hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy)
+    if nazar_public is not None:
+        required_roots += (nazar_public,)
+    for root in required_roots:
         if not root.is_dir():
             warnings.append(f"missing or inaccessible registry root: {root}")
     for root, is_pool in ((hgo_scratch, False), (hgo_pool, True)):
@@ -195,6 +200,10 @@ def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy):
         scan(nazar_legacy / stage, stage, "finetune", "ndrugov")
     scan(nazar_legacy / "base_checkpoints", "base_checkpoints", "legacy_pretrain", "ndrugov")
     scan(nazar_legacy / "chatsft_checkpoints", "chatsft_checkpoints", "legacy_chatsft", "ndrugov")
+    if nazar_public is not None:
+        scan(nazar_public / "base_checkpoints", "base_checkpoints", "pretrain", "ndrugov", scope="public")
+        for stage in sorted(s for s in SCIENTIFIC_FT_ROOTS if NEW_E_FT_ROOT.fullmatch(s)):
+            scan(nazar_public / stage, stage, "finetune", "ndrugov", scope="public")
     return sorted(locs.values(), key=lambda loc: loc.key), warnings
 
 
@@ -241,6 +250,8 @@ def safe_int(value):
 
 def classify(loc, row, config, note):
     """Validity is an experimental-use classification, not a numerical quality check."""
+    if loc.scope == "public" and safe_int(row["n_experts"]) == 8:
+        note.append("independent E8 sparsity pilot; separate from original headline E8 runs")
     if loc.run_type.startswith("legacy"):
         return loc.root_stage, "verification_only"
     if loc.run_type == "pretrain":
@@ -249,7 +260,7 @@ def classify(loc, row, config, note):
         if stage is None:
             note.append("not a named scientific pretraining run")
             return "pretrain_other", "verification_only"
-        if row["run_name"] == "e8-xfer-adamw-lr0.000651-s42":
+        if loc.owner == "hgo" and row["run_name"] == "e8-xfer-adamw-lr0.000651-s42":
             note.append("superseded AdamW base; retained as valid transfer check, not a fine-tuning base")
         return stage, "valid"
     stage = loc.root_stage
@@ -394,6 +405,10 @@ def build_run(loc, hgo_scratch):
         if recorded and Path(recorded).is_file():
             row["base_model_path"] = str(Path(recorded).resolve())
             row["base_model_path_source"] = "recorded_existing"
+        elif loc.scope == "public":
+            # A logical base name can be identical to Harry's older E8 model.
+            # An absent recorded path must never silently substitute its weights.
+            note.append("independent public pilot base path missing or inaccessible")
         elif step is not None and row["base_run"]:
             fallback = hgo_scratch / "base_checkpoints" / row["base_run"] / f"model_{step:06d}.pt"
             if fallback.is_file():
@@ -482,9 +497,9 @@ def build_checkpoints(loc, run):
 
 
 def build_registry(hgo_scratch=HGO_SCRATCH, hgo_pool=HGO_POOL, nazar_finetune=NAZAR_FINETUNE,
-                   nazar_legacy=NAZAR_LEGACY):
+                   nazar_legacy=NAZAR_LEGACY, nazar_public=None):
     roots = [Path(root).resolve() for root in (hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy)]
-    locs, warnings = inventory(*roots)
+    locs, warnings = inventory(*roots, nazar_public=Path(nazar_public).resolve() if nazar_public is not None else None)
     runs, checkpoints = [], []
     for loc in locs:
         try:
@@ -509,9 +524,11 @@ def main(argv=None):
     parser.add_argument("--hgo-pool", type=Path, default=HGO_POOL)
     parser.add_argument("--nazar-finetune", type=Path, default=NAZAR_FINETUNE)
     parser.add_argument("--nazar-legacy", type=Path, default=NAZAR_LEGACY)
+    parser.add_argument("--nazar-public", type=Path, default=NAZAR_PUBLIC)
     parser.add_argument("--out", type=Path, default=Path("results/checkpoint_registry"))
     args = parser.parse_args(argv)
-    runs, checkpoints, warnings = build_registry(args.hgo_scratch, args.hgo_pool, args.nazar_finetune, args.nazar_legacy)
+    runs, checkpoints, warnings = build_registry(args.hgo_scratch, args.hgo_pool, args.nazar_finetune,
+                                                 args.nazar_legacy, args.nazar_public)
     args.out.mkdir(parents=True, exist_ok=True)
     write_csv(args.out / "runs.csv", RUN_FIELDS, runs)
     write_csv(args.out / "checkpoints.csv", CHECKPOINT_FIELDS, checkpoints)

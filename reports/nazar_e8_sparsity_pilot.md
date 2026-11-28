@@ -1,0 +1,51 @@
+# Nazar's E=8 unified sparsity pilot
+
+**2026-11-28, 11:47 Eastern.** Nazar is independently running a fresh E=8
+pretraining and fine-tuning pilot on his own account. His cluster-local branch
+`e8-sparsity-pilot` contains commit `9e5dd2f6fc2366dd2ecb7b3eacb6da0e4dc646a1`,
+“Enable unified E=8 sparsity pilot on top of rich-router update,” based on our
+rich-capture implementation `a7e06a7`. The branch has yet to appear on the shared
+remote.
+
+## Observed design and inferred purpose
+
+The coordinator has been extended to support E=8 in strict five-point pilot
+mode, full-budget LR validation and separately pinned seed-42 bases. It uses
+`--soft-router-capture --soft-router-sample-size 8192 --soft-router-sample-format logits`
+and `--checkpoint-retention none`. Its downstream fine-tuning design follows
+the three original length horizons, as for E=1/4/16. Training recipe, model
+configuration, parameter counts, recorded data fingerprints, and tokenizer
+hashes agree with the original E=8 records inspected. LR grid points differ.
+
+This suggests an independently retuned E=8 reference cell for the
+cross-sparsity comparison with rich router evidence. The original E=8 bases
+could also support rich-router FT reruns at the existing selected LRs.
+Whether the new runs will replace the original headline results or serve as
+a parallel comparison remains to be clarified with Nazar.
+
+## Short-sweep results
+
+| Optimizer | Original fitted 0.5B LR | New fitted 0.5B LR | Original best measured val bpb | New best measured val bpb | New provisional 3B LR |
+|---|---:|---:|---:|---:|---:|
+| AdamW | 0.001155320 | 0.001125853 | 1.019728 | 1.019745 | 0.000634508 |
+| Muon | 0.001574554 | 0.001556706 | 1.003395 | 1.002500 | 0.000877327 |
+
+The fitted rates decreased by approximately 2.55% and 1.13%, respectively.
+All ten sweep trials completed, and both minima are interior. Six
+full-budget transfer trials were submitted, two running at the snapshot.
+All ten new sweep trials have local W&B offline records; no new run was
+visible in Harry's online W&B project. Coordinate cloud syncing with Nazar
+to avoid duplicate tracking records.
+
+## Provenance
+
+- Coordinator: 30837098; `/home/ndrugov/jobs/sparsity-20261127/e8/`.
+- Cluster checkout: `/home/ndrugov/nanochat-mismatch-sparsity-e8`.
+- Public results root: `/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch`.
+- [New short-sweep selection](../results/e8/nazar_sparsity_pilot/lr_selection.json).
+- [Original E=8 pretraining report](pretraining_summary.md).
+
+The global checkpoint inventory identifies the public independent pilot
+using a separate run-key scope, even when directory basenames match the
+original E=8 runs. Existing headline base and FT results remain attributable
+to their original paths and identities.

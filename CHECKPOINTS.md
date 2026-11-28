@@ -6,10 +6,10 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-28, 11:23:27 Eastern.** 2,404 run/reference records:
-2,282 fine-tuning branch directories, 70 scientific pretraining runs, 13
+**Inventory snapshot: 2026-11-28, 11:51:19 Eastern.** 2,445 run/reference records:
+2,309 fine-tuning branch directories, 82 scientific pretraining runs, 15
 verification runs and 39 shared base-evaluation references. The checkpoint
-table has 23,938 step records: 181 model-weight checkpoints, 23,714
+table has 24,214 step records: 195 model-weight checkpoints, 23,976
 fine-tuning evaluation snapshots, 39 shared base-evaluation references and
 four model-related-only routing steps.
 
@@ -19,10 +19,17 @@ four model-related-only routing steps.
 physical 3B transfer-center checkpoints; the AdamW bases have newly trained
 weights. Fine-tuning pilot roots are `finetune_pilot_e1`, `finetune_pilot_e4`
 and `finetune_pilot_e16` under `HARRY_SCRATCH`. This snapshot includes 360
-completed E1 branches, 44 completed and one incomplete E4 branch, and no
+completed E1 branches, 70 completed and two incomplete E4 branches, and no
 E16 fine-tuning branches. New fine-tuning NPZs contain evaluation
 evidence; binary fine-tuning states are deferred. See the
 [dense initial grid milestone](reports/sparsity_e1_initial_finetune_grid.md).
+
+**Nazar's independent E8 pilot:** `NAZAR_PUBLIC/base_checkpoints/` contains
+two completed smoke runs, ten completed sweep runs and two incomplete
+transfer runs. These outputs have run keys beginning `ndrugov:public:`;
+identically named experiments in historical roots retain their own keys.
+The independent E8 pilot has yet to produce fine-tuning branches. See
+[the E8 pilot investigation](reports/nazar_e8_sparsity_pilot.md).
 
 | Owner / fine-tuning stage | Completed branches | Incomplete |
 |---|---:|---:|
@@ -43,6 +50,7 @@ evidence; binary fine-tuning states are deferred. See the
 |---|---|
 | `HARRY_SCRATCH` | `/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch` |
 | `HARRY_POOL` | `/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results` |
+| `NAZAR_PUBLIC` | `/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch` |
 | `NAZAR_FT` | `/orcd/scratch/orcd/010/ndrugov/finetune_pilot` |
 | `NAZAR_LEGACY` | `/orcd/scratch/orcd/010/ndrugov/nanochat-optimizer-mismatch` |
 
@@ -98,7 +106,8 @@ An unbranched standalone run may omit `-T<length>`; the exact run name and lengt
 | Harry | `HARRY_SCRATCH/finetune_pilot_v1_replaybug` | Archived pre-fix results; longer-than-60 branches invalid, 60-step branches unaffected but superseded |
 | Harry | `HARRY_SCRATCH/finetune_pilot_long_v1_replaybug` | Archived pre-fix long-pilot attempts |
 | Harry | `HARRY_SCRATCH/finetune_pilot_v0_contiguous_eval` | Archived, incompatible evaluation packing; never mix with best-fit results |
-| Nazar | `NAZAR_FT` | Mixed: seed-42 pre-fix archived cells; seed-43/44 standalone 720-step WikiText cells are valid main results |
+| Nazar | `NAZAR_PUBLIC` | `/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch` |
+| `NAZAR_FT` | Mixed: seed-42 pre-fix archived cells; seed-43/44 standalone 720-step WikiText cells are valid main results |
 
 Example clean branch from Harry (AdamW base, WikiText, AdamW fine-tuning, FT seed 1, 720 steps):
 
@@ -118,7 +127,7 @@ The following actual model-weight directories also exist and are tracked separat
 | `base_checkpoints/` | `verify-moe-stats-29395802` | 1, 2 |
 | `chatsft_checkpoints/` | `smoke-adamw-moe-01-step000004-sft-adamw`, `smoke-adamw-moe-01-step000004-sft-muon`, `smoke-muon-moe-01-step000004-sft-adamw`, `smoke-muon-moe-01-step000004-sft-muon` | 1, 2 |
 
-Nazar's public study project directory contains the frozen data and D0 but no additional scientific pretraining model checkpoints were found there.
+Nazar's public study project directory holds the independently retuned E8 pilot, including new scientific pretraining checkpoints. The registry records the public runs separately from the earlier verification models.
 
 Inventory scope: the documented Harry and Nazar project roots above are readable from hgo. ORCD denies listing of Nazar's entire scratch home, so additional private or undisclosed output locations cannot be discovered from Harry's account. Ask Nazar to provide any new shared root and add it to the inventory if needed; do not assume that an inaccessible path is empty.
 
@@ -132,4 +141,4 @@ On ORCD, use the project Python environment:
 .venv/bin/python -m scripts.build_checkpoint_registry --out ~/jobs/checkpoint-registry
 ```
 
-Then copy the two CSVs to the local tracked `results/checkpoint_registry/`. The generator records pool mirrors separately, excludes symlink directory aliases, and never loads model weights or the large checkpoint metadata. It now recognizes actual FT model, optimizer and metadata files in addition to evaluation NPZs; the `has_model_weights` and `has_optimizer_state` columns denote artifact presence rather than checkpoint completeness or exact resumability. Shared-prefix hard links appear as distinct logical branch records, not distinct physical stored states. Retained partial attempts under `.interrupted/` are marked `interrupted_archive` and excluded from scientific analysis. If primary and pool config attempt IDs differ or cannot be matched, pool paths are reported separately without merging them into current checkpoint paths. This is an inventory, not a validation of every file's contents or guarantee of pool freshness. Newly generated jobs mirror evaluation sets, arrays and metadata, not full model/optimizer tensors. If any required root is absent or inaccessible, the generator reports a warning; resolve or explicitly document it before treating the snapshot as complete.
+Then copy the two CSVs to the local tracked `results/checkpoint_registry/`. The generator records pool mirrors separately, scopes Nazar's public run keys to distinguish independent experiments, excludes symlink directory aliases, and never loads model weights or the large checkpoint metadata. It now recognizes actual FT model, optimizer and metadata files in addition to evaluation NPZs; the `has_model_weights` and `has_optimizer_state` columns denote artifact presence rather than checkpoint completeness or exact resumability. Shared-prefix hard links appear as distinct logical branch records, not distinct physical stored states. Retained partial attempts under `.interrupted/` are marked `interrupted_archive` and excluded from scientific analysis. If primary and pool config attempt IDs differ or cannot be matched, pool paths are reported separately without merging them into current checkpoint paths. The inventory relies on recorded base-model paths and hashes in small run-level records, and does not verify the checkpoint hashes themselves. For Nazar's public pilot, missing recorded base paths are left unresolved to keep independent E8 identities distinct. Newly generated jobs mirror evaluation sets, arrays and metadata, not full model/optimizer tensors. If any required root is absent or inaccessible, the generator reports a warning; resolve or explicitly document it before treating the snapshot as complete.

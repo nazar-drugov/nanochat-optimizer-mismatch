@@ -1,0 +1,66 @@
+{
+  "adamw": {
+    "points": [
+      {
+        "lr": 0.00029730177875068024,
+        "final_val_bpb": 1.0703820693799266
+      },
+      {
+        "lr": 0.0005946035575013605,
+        "final_val_bpb": 1.033121852081788
+      },
+      {
+        "lr": 0.001189207115002721,
+        "final_val_bpb": 1.0197451728043496
+      },
+      {
+        "lr": 0.002378414230005442,
+        "final_val_bpb": 1.038140682396459
+      },
+      {
+        "lr": 0.004756828460010884,
+        "final_val_bpb": 1.0721671415518577
+      }
+    ],
+    "best_grid_lr": 0.001189207115002721,
+    "status": "selected",
+    "method": "parabola vertex in log2(LR) through the best point and its neighbours",
+    "sweep_lr": 0.0011258530225647162,
+    "transfer_factor": 0.5635794731521694,
+    "full_lr": 0.0006345076533038002,
+    "n_experts": 8,
+    "seed": 42
+  },
+  "muon": {
+    "points": [
+      {
+        "lr": 0.0007071067811865476,
+        "final_val_bpb": 1.0145563244027274
+      },
+      {
+        "lr": 0.0014142135623730952,
+        "final_val_bpb": 1.0025002288255978
+      },
+      {
+        "lr": 0.0028284271247461905,
+        "final_val_bpb": 1.0093261488899419
+      },
+      {
+        "lr": 0.005656854249492381,
+        "final_val_bpb": 1.0342561694292176
+      },
+      {
+        "lr": 0.011313708498984762,
+        "final_val_bpb": 1.0402843938293689
+      }
+    ],
+    "best_grid_lr": 0.0014142135623730952,
+    "status": "selected",
+    "method": "parabola vertex in log2(LR) through the best point and its neighbours",
+    "sweep_lr": 0.0015567056933487263,
+    "transfer_factor": 0.5635794731521694,
+    "full_lr": 0.0008773273745104577,
+    "n_experts": 8,
+    "seed": 42
+  }
+}

@@ -16,6 +16,7 @@ newer; these are snapshots taken 2026-11-26 (each file's header names its source
 | `sparsity_launch_report.md` | Local report | Reviewed implementation, pinned cluster checkout, E=1/4/16 launch IDs, workflow ledgers and pending gates | Submitted 2026-11-27; awaiting Slurm scheduling |
 | `sparsity_e1_pretraining_lr_sweep.md` | Local report | Dense E1 seed-42 0.5B independent LR selection and transfer jobs | Complete; 3B checks queued |
 | `sparsity_e4_pretraining_lr_sweep.md` | Local report | E4 seed-42 0.5B independent LR selection and transfer jobs | Complete; 3B checks queued |
+| `nazar_e8_sparsity_pilot.md` | Local report | Independent E8 pilot purpose, LR comparison, provenance and offline W&B | Short sweep complete; 3B transfer underway |
 | `sparsity_e1_initial_finetune_grid.md` | Local report | Dense initial FT grid, provisional LR winners and first edge extension | 360/360, WikiText bracketed; SC extensions queued |
 | `sparsity_pretraining_and_ft_launch.md` | Local report | Final E1/E4 seed-42 bases, E16 sweep, and initial FT progress | Snapshot 2026-11-28 09:20 Eastern |
 | `sparsity_pretraining_progress.md` | Local report | Cross-E validation losses, perplexities, LR fits and initial 3B transfer checks | Snapshot 2026-11-27 23:19 EST |

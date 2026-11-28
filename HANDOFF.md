@@ -80,6 +80,9 @@ All WikiText rates are interior. Three StarCoderData pairs hit the upper edge;
 27 new branches are queued. E4 has 42/360 branches saved and two jobs running.
 E16 remains 1/6 in transfer. Nazar is independently running E8 pretraining
 LR calibration. See `reports/sparsity_e1_initial_finetune_grid.md`.
+Nazar's independent E8 branch commit 9e5dd2f (cluster-local) extends the
+strict sparsity pilot and rich-capture FT mode to E8; its 0.5B sweep is
+complete, 3B transfer checks active. See `reports/nazar_e8_sparsity_pilot.md`.
 
 ## 1. Goal and where we are
 
