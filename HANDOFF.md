@@ -94,7 +94,11 @@ to continue E16 on his account at normal priority. Nazar launched coordinator 30
 run dirs linked to hgo source. All five pending at 15:43 Eastern.
 E1/E4 continue under hgo. At 16:22 Eastern E1 completed 27 LR-extension
 branches (387/387 synced) with two 4× Muon-FT extension jobs queued; E4
-274/360 (270 synced), E16 two transfer jobs running under Nazar. Persistent message watchers with actual agent
+274/360 (270 synced), E16 two transfer jobs running under Nazar. At 17:49
+Eastern E4 initial grid completed all 360 branches and synced; three SC
+pairs and WT AdamW→Muon need 2× edge trials (36 branches). E16 three
+AdamW transfer checks complete with losses 0.920545/0.910525/0.906442;
+Muon two running, one queued. Persistent message watchers with actual agent
 receipts are now required by AGENTS.md for both collaborators. Harry's
 local service healthy; Nazar watcher job 30866207 active and both handoff
 messages automatically acknowledged. Both watcher directions verified: Nazar

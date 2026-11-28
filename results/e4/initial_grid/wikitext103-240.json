@@ -1,0 +1,328 @@
+{
+  "dataset": "wikitext103",
+  "steps": 240,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "n_experts": 4,
+  "base_manifest": "/orcd/home/002/hgo/jobs/sparsity-20261127/e4/selection/base_manifest.json",
+  "router_diagnostics": "active",
+  "eval_packing": "bestfit",
+  "runs_without_packing_field": 0,
+  "eval_sets": {
+    "D0": {
+      "sha256": "b1c09805d47c9535945c2c4dbf985a838e24b6bb3c7b2740e58b589e6bcce88a",
+      "scored_tokens": 1047614,
+      "rows": 512,
+      "seq_len": 2048,
+      "documents": 1474
+    },
+    "D1": {
+      "sha256": "2195d6c4869328e5e8e0d33a4529d4f598ef5bfb31a6d5f3703bf4d49ecb4d0a",
+      "scored_tokens": 1048461,
+      "rows": 512,
+      "seq_len": 2048,
+      "documents": 627
+    }
+  },
+  "ell0": null,
+  "common_learning_support": [
+    0.0,
+    0.2263116711151043
+  ],
+  "lr_selection": [
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 8.00162989108902e-05,
+      "mean_final_d1_loss": 3.0131007215368673,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0001600325978217804,
+      "mean_final_d1_loss": 2.987381486264059,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0003200651956435608,
+      "mean_final_d1_loss": 2.9648005146303595,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0006401303912871216,
+      "mean_final_d1_loss": 2.9577439114131905,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0012802607825742431,
+      "mean_final_d1_loss": 2.9875437086885284,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 5.495876167880343e-05,
+      "mean_final_d1_loss": 3.0408913991427178,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.00010991752335760686,
+      "mean_final_d1_loss": 3.0131048859092124,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0002198350467152137,
+      "mean_final_d1_loss": 2.9815893312933515,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0004396700934304274,
+      "mean_final_d1_loss": 2.9545176080680604,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0008793401868608549,
+      "mean_final_d1_loss": 2.9489594715586684,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 8.00162989108902e-05,
+      "mean_final_d1_loss": 2.9788643035561555,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0001600325978217804,
+      "mean_final_d1_loss": 2.9648716822914256,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0003200651956435608,
+      "mean_final_d1_loss": 2.9658405329628983,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0006401303912871216,
+      "mean_final_d1_loss": 2.9989048498748985,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0012802607825742431,
+      "mean_final_d1_loss": 3.1032982039063115,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 5.495876167880343e-05,
+      "mean_final_d1_loss": 2.9924587173707446,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.00010991752335760686,
+      "mean_final_d1_loss": 2.9632876613441144,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0002198350467152137,
+      "mean_final_d1_loss": 2.934035555360513,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0004396700934304274,
+      "mean_final_d1_loss": 2.917056798849695,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": false
+    },
+    {
+      "base_run": "e4-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0008793401868608549,
+      "mean_final_d1_loss": 2.934919082626253,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    }
+  ],
+  "edge_winners": [
+    {
+      "base_run": "e4-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0008793401868608549,
+      "mean_final_d1_loss": 2.9489594715586684,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    }
+  ],
+  "matched_runs": [],
+  "contrasts": [],
+  "pooled_contrasts": {},
+  "bootstrap": null,
+  "bases": [
+    "e4-main-adamw-s42",
+    "e4-main-muon-s42"
+  ],
+  "lr_selection_source": null,
+  "diverged_runs": [],
+  "router_correlations": {},
+  "source_roots": [
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4"
+  ],
+  "source_runs": [
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00016-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00016-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00016-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00032-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00032-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00032-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00064-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00064-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00064-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00128-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00128-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr0.00128-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr8e-05-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr8e-05-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/adamw-lr8e-05-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00011-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00011-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00011-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00022-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00022-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00022-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00044-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00044-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.00044-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.000879-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.000879-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr0.000879-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr5.5e-05-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr5.5e-05-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-adamw-s42/wikitext103/muon-lr5.5e-05-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00016-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00016-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00016-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00032-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00032-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00032-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00064-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00064-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00064-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00128-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00128-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr0.00128-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr8e-05-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr8e-05-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/adamw-lr8e-05-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00011-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00011-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00011-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00022-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00022-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00022-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00044-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00044-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.00044-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.000879-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.000879-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr0.000879-s3-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr5.5e-05-s1-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr5.5e-05-s2-T240",
+    "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/finetune_pilot_e4/e4-main-muon-s42/wikitext103/muon-lr5.5e-05-s3-T240"
+  ],
+  "runs_without_checkpoint_hash": [],
+  "status": "needs_lr_extension",
+  "note": "Exploratory until ell0 and main length are fixed; bootstrap holds selected LRs fixed. LR selection and learning use the same D1 set."
+}
