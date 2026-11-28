@@ -67,7 +67,14 @@ and a mandatory implementation canary before the approved LR pilot grids. See `r
 extension queued (30772904), E4 two transfer jobs running; E8 rerun not authorized now.
 See `reports/sparsity_pretraining_progress.md` for the 23:19 EST comparison
 of measured E1/4/8 validation losses, Muon E1 selected LR, and provisional
-AdamW transfer results. E16 smoke is still queued.
+AdamW transfer results.
+
+**2026-11-28, 09:20 Eastern:** E1/E4 both finished their 3B base models, passed
+the rich-capture FT canaries, and advanced to the initial pilots (E1 214/360
+saved branches, E4 3/360 with the rest queued). E16 completed the 0.5B sweep
+and one 3B LR trial; five checks are queued. See
+`reports/sparsity_pretraining_and_ft_launch.md` for selected LRs, validation
+losses, actual base paths and W&B status.
 
 ## 1. Goal and where we are
 

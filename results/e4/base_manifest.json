@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "bases": {
+    "e4-main-adamw-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e4-main-adamw-s42",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 4,
+      "seed": 42,
+      "matrix_lr": 0.0012802607825742431,
+      "model_sha256": "fc02f9bd2413d37b58e9f780cd4c34b2a76f963444db0c3632e7e48ecdf8949a"
+    },
+    "e4-main-muon-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e4-xfer-muon-lr0.000879-s42",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 4,
+      "seed": 42,
+      "matrix_lr": 0.0008793401868608549,
+      "model_sha256": "bde7cbbfbc565785fc1733d970711f3de11356cdcd3bcefdf0b3f5209eeed23c"
+    }
+  }
+}

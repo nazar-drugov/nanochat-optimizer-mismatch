@@ -1,0 +1,58 @@
+{
+  "adamw": {
+    "points": [
+      {
+        "lr": 0.000322690141019506,
+        "final_val_bpb": 0.9367760520194858
+      },
+      {
+        "lr": 0.000645380282039012,
+        "final_val_bpb": 0.9251053817939038
+      },
+      {
+        "lr": 0.001290760564078024,
+        "final_val_bpb": 0.9210723384826951
+      },
+      {
+        "lr": 0.002581521128156048,
+        "final_val_bpb": 0.92530006663239
+      }
+    ],
+    "transferred_lr": 0.000645380282039012,
+    "best_lr": 0.001290760564078024,
+    "best_bpb": 0.9210723384826951,
+    "assumed_exponent": -0.32,
+    "status": "interior",
+    "vertex_lr": 0.0012802607825742431,
+    "vertex_octaves_from_transferred": 0.9882163040457204,
+    "implied_exponent": 0.06223832496992787,
+    "n_experts": 4,
+    "seed": 42
+  },
+  "muon": {
+    "points": [
+      {
+        "lr": 0.0004396700934304274,
+        "final_val_bpb": 0.9132540967862004
+      },
+      {
+        "lr": 0.0008793401868608549,
+        "final_val_bpb": 0.910101521102569
+      },
+      {
+        "lr": 0.0017586803737217097,
+        "final_val_bpb": 0.9124216086395321
+      }
+    ],
+    "transferred_lr": 0.0008793401868608549,
+    "best_lr": 0.0008793401868608549,
+    "best_bpb": 0.910101521102569,
+    "assumed_exponent": -0.32,
+    "status": "interior",
+    "vertex_lr": 0.0009269427132487124,
+    "vertex_octaves_from_transferred": 0.07605877733673397,
+    "implied_exponent": -0.2905807528883789,
+    "n_experts": 4,
+    "seed": 42
+  }
+}

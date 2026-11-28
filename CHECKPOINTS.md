@@ -6,9 +6,23 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-27, 22:22:07 EST.** 1,972 registry records (including 1,877 fine-tuning branch directories, 51 scientific pretraining runs, 11 verification runs and 33 shared base-evaluation references). The checkpoint table has 19,835 step records: 130 actual model-weight checkpoints, 19,668 fine-tuning evaluation snapshots, 33 shared base-evaluation references and four model-related-only routing steps. Seven incomplete archived branch directories are retained and marked. Both scientific long pilots and the StarCoderData-only long main grid are complete at the result-record level.
+**Inventory snapshot: 2026-11-28, 09:21:27 Eastern.** 2,216 run/reference records:
+2,096 fine-tuning branch directories, 70 scientific pretraining runs, 13
+verification runs and 37 shared base-evaluation references. The checkpoint
+table has 22,077 step records: 181 model-weight checkpoints, 21,855
+fine-tuning evaluation snapshots, 37 shared base-evaluation references and
+four model-related-only routing steps.
 
-**New sparsities (2026-11-27, 22:22 EST):** see [launch report](reports/sparsity_launch_report.md) for the E=1/4/16 job ledger. New fine-tuning roots are `finetune_pilot_e1`, `finetune_pilot_e4`, `finetune_pilot_e16` under the relevant author's scratch project. Logical bases will be pinned to actual full-budget checkpoints by each workflow's `selection/base_manifest.json`, including any retained transfer center. Four E1/4 smoke checkpoints are verification-only; 20 completed E1/E4 sweep checkpoints and completed/in-progress transfer checkpoints are LR-selection artifacts, not yet selected full-budget fine-tuning bases. The refreshed schema distinguishes physical model/optimizer and evaluation arrays plus attempt provenance. The inventory CSV remains a snapshot of existing artifacts and is refreshed after actual milestones.
+**New sparsities:** E1 and E4 seed-42 3B bases are pinned in the checked-in
+[E1 manifest](results/e1/base_manifest.json) and
+[E4 manifest](results/e4/base_manifest.json). The logical Muon bases reuse
+physical 3B transfer-center checkpoints; the AdamW bases have newly trained
+weights. Fine-tuning pilot roots are `finetune_pilot_e1`, `finetune_pilot_e4`
+and `finetune_pilot_e16` under `HARRY_SCRATCH`. This snapshot includes 214
+completed and two in-progress E1 branches, three completed E4 canary branches,
+and no E16 fine-tuning branches. New fine-tuning NPZs contain evaluation
+evidence, not binary weights or optimizer states. See the
+[pretraining and pilot milestone](reports/sparsity_pretraining_and_ft_launch.md).
 
 | Owner / fine-tuning stage | Completed branches | Incomplete |
 |---|---:|---:|
@@ -36,7 +50,7 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 
 ## Scientific pretraining model weights (Harry)
 
-The six main bases were pretrained at E=8 on 3B tokens; their final model checkpoint is at step 11,445. Each row below is `HARRY_SCRATCH/base_checkpoints/<run name>/` followed by the model filename. These are the pinned bases used in every scientific fine-tuning run.
+The six main bases were pretrained at E=8 on 3B tokens; their final model checkpoint is at step 11,445. Each row below is `HARRY_SCRATCH/base_checkpoints/<run name>/` followed by the model filename. These are the pinned bases used in the E=8 fine-tuning runs.
 
 | Run name | Model checkpoints saved | Final weights |
 |---|---:|---|
@@ -66,7 +80,7 @@ The superseded AdamW seed-42 base at LR 6.51e-4 (`e8-xfer-adamw-lr0.000651-s42`)
 
 ## Scientific fine-tuning runs and evaluation checkpoints
 
-All modern fine-tuning cells initialize from a final base model above. Their directory convention is:
+Modern fine-tuning cells initialize from the respective final base models (E=8 runs above; new sparsities use the pinned manifests). Their directory convention is:
 
 ```text
 <stage root>/<base run>/<dataset>/<ft optimizer>-lr<LR tag>-s<FT seed>-T<length>/

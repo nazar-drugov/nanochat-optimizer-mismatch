@@ -12,14 +12,20 @@
       {
         "lr": 0.001854645642556267,
         "final_val_bpb": 0.9337959081144833
+      },
+      {
+        "lr": 0.003709291285112534,
+        "final_val_bpb": 0.9395762875887116
       }
     ],
     "transferred_lr": 0.0009273228212781335,
     "best_lr": 0.001854645642556267,
     "best_bpb": 0.9337959081144833,
     "assumed_exponent": -0.32,
-    "status": "edge",
-    "next_factor": 4.0,
+    "status": "interior",
+    "vertex_lr": 0.0016869377688714634,
+    "vertex_octaves_from_transferred": 0.863263188612566,
+    "implied_exponent": 0.013906932998951951,
     "n_experts": 1,
     "seed": 42
   },

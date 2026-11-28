@@ -23,15 +23,16 @@
       }
     ],
     "best_grid_lr": 0.002,
-    "status": "transfer-check-edge",
+    "status": "selected",
     "method": "parabola vertex in log2(LR) through the best point and its neighbours",
     "sweep_lr": 0.0016454162464283923,
     "transfer_factor": 0.5635794731521694,
-    "full_lr": 0.0009273228212781335,
+    "full_lr": 0.0016869377688714634,
     "n_experts": 1,
     "seed": 42,
     "transferred_lr": 0.0009273228212781335,
-    "full_lr_source": null
+    "full_lr_source": "transfer-check vertex",
+    "octaves_from_transferred": 0.863263188612566
   },
   "muon": {
     "points": [
