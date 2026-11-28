@@ -98,7 +98,10 @@ branches (387/387 synced) with two 4× Muon-FT extension jobs queued; E4
 Eastern E4 initial grid completed all 360 branches and synced; three SC
 pairs and WT AdamW→Muon need 2× edge trials (36 branches). E16 three
 AdamW transfer checks complete with losses 0.920545/0.910525/0.906442;
-Muon two running, one queued. Persistent message watchers with actual agent
+Muon two running, one queued. At 18:22 Eastern E1 complete and verified
+(405 branches in W&B, 24 interior winners, 72 selected endpoints with exactly
+zero replay effect). E4 first extension active (371 saved), E16 Muon checks
+ongoing. See reports/sparsity_e1_finetune_pilot_complete.md. Persistent message watchers with actual agent
 receipts are now required by AGENTS.md for both collaborators. Harry's
 local service healthy; Nazar watcher job 30866207 active and both handoff
 messages automatically acknowledged. Both watcher directions verified: Nazar
