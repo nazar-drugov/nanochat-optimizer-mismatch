@@ -29,3 +29,33 @@ with agent handlers. The local watcher service is active and enabled; its
 messages to an agent and publish receipts. The new protocol retains
 scientific authorization requirements. Verification on Nazar's side is
 pending his response.
+
+## Confirmed deployment, 2026-11-28 15:43 Eastern
+
+Nazar's coordinator **30865260** is active from the original reviewed pin
+`/home/ndrugov/nanochat-mismatch-sparsity-a7e06a7`. Its work directory is
+`/home/ndrugov/jobs/sparsity-20261127/e16`. All 13 completed directories
+are linked back to hgo's public results, and the completed smoke/sweep
+ledgers are reused. The new transfer ledger contains exactly the five
+previously cancelled trials, all with nice 0 on `mit_normal_gpu`.
+
+| Optimizer | LR (rounded in job name) | New Slurm ID |
+|---|---:|---:|
+| AdamW | 0.000633 | 30865287 |
+| AdamW | 0.00127 | 30865295 |
+| Muon | 0.000452 | 30865298 |
+| Muon | 0.000904 | 30865300 |
+| Muon | 0.00181 | 30865305 |
+
+All five were pending Priority at the check; they can run alongside
+hgo's E1/E4 once Slurm grants GPU resources. The E16 physical new result
+root is `/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch`.
+The existing selection evidence is linked and remains attributable to hgo.
+
+Nazar's watcher job **30866207** is running in `mit_data_transfer` with
+three-day wall time and requeue enabled. It automatically recorded
+read receipts for the E16 handoff and watcher setup messages at 15:35
+Eastern. Harry's local user service has a healthy 15-second heartbeat,
+boot/login enablement and linger. A real local synthetic Git/Codex/receipt
+test succeeded. Confirmation of Nazar's renewal strategy and a real
+reverse-direction message is still pending.
