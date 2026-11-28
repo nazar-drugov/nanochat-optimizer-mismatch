@@ -347,6 +347,11 @@ def send(root, to, mtype, topic, subject, body, refs, in_reply_to=None,
                         previous.get("type") == "reply" and previous.get("in_reply_to") == in_reply_to):
                     result["id"] = previous["id"]
                     return {}
+            # An interactive recipient may resolve/decline the request while
+            # the automatic agent is preparing its factual reply.
+            if find_message(root, in_reply_to).get("status") != "acked":
+                result["id"] = None
+                return {}
         existing = set(ls(root, "collab/mail/" + to))
         mid, n = stem, 2
         while "collab/mail/%s/%s.md" % (to, mid) in existing:
@@ -849,7 +854,8 @@ def cmd_watch_status(args):
     state = json.loads(state_file.read_text()) if state_file.exists() else {}
     state["process_alive"] = False
     if lock.exists():
-        with lock.open("r") as lock_file:
+        # NFSv4 requires a writable descriptor for an exclusive lock test.
+        with lock.open("a+") as lock_file:
             try:
                 fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:

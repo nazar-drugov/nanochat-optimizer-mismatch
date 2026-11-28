@@ -59,3 +59,26 @@ Eastern. Harry's local user service has a healthy 15-second heartbeat,
 boot/login enablement and linger. A real local synthetic Git/Codex/receipt
 test succeeded. Confirmation of Nazar's renewal strategy and a real
 reverse-direction message is still pending.
+
+## Bidirectional verification, 2026-11-28 16:03 Eastern
+
+Nazar confirmed the original code pin, all 101 train-shard and held-out
+hashes, both FT datasets, available personal scratch (~992 GB) and pool
+(~1,015 GB), and selection JSON reproduced bit-for-bit. New E16 W&B
+histories are local offline records pending coordinated cloud synchronization.
+
+Nazar's watcher runs on a supervised cluster allocation with 15-second
+polls, restart/requeue and automatic resubmission at 68 hours before its
+72-hour time limit. Our new question was automatically acknowledged in
+29 seconds. His two messages below were automatically read and summarized
+by Harry's persistent agent within 21 and 32 seconds of sending, with
+shared completion receipts and durable notes.
+
+- [Confirmed E16 handoff](../collab/mail/harry/M-20261128-210026-nazar.md)
+- [Confirmed watcher deployment and renewal](../collab/mail/harry/M-20261128-210031-nazar.md)
+
+Nazar reported a read-only lock-descriptor portability issue for
+`watch-status` on ORCD NFSv4. The status probe now opens the lock with
+write access; regression tests include this case. Automatic replies
+also recheck the shared status transactionally to avoid sending a
+response to a request resolved or declined concurrently.

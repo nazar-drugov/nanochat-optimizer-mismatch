@@ -161,3 +161,31 @@ def test_atomic_pending_note_preserves_existing_content(tmp_path):
     collab.write_pending_note_once(tmp_path, "M-001", "duplicate")
     assert (collab.pending_dir(tmp_path) / "M-001.md").read_text() == "first\n"
     assert len(list(collab.pending_dir(tmp_path).iterdir())) == 1
+
+
+def test_watch_status_uses_writable_lock_for_nfs(inbox, monkeypatch, capsys):
+    import fcntl
+    import os
+    inbox.lock.touch()
+    original = fcntl.flock
+
+    def check_lock(fd, flags):
+        assert (fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE) != os.O_RDONLY
+        original(fd, flags)
+
+    monkeypatch.setattr(collab.fcntl, "flock", check_lock)
+    collab.main(["watch-status"])
+    assert not json.loads(capsys.readouterr().out)["process_alive"]
+
+
+def test_automatic_reply_does_not_send_after_manual_decline(inbox, monkeypatch):
+    inbox.messages[0]["type"] = "question"
+    inbox.messages[0]["status"] = "declined"
+    inbox.messages[0]["thread"] = "M-001"
+    inbox.messages[0]["turn"] = 1
+    monkeypatch.setattr(collab, "find_message", lambda root, mid: dict(inbox.messages[0]))
+    monkeypatch.setattr(collab, "commit_on_remote", lambda root, build, message: (
+        None if not build(root) else pytest.fail("must not publish a reply")))
+    mid = collab.send(inbox.state.parent, "nazar", "reply", "run-status", "Re: status",
+                      "late answer", [], in_reply_to="M-001", only_if_no_reply=True)
+    assert mid is None

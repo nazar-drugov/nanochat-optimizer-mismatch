@@ -90,8 +90,9 @@ def deliver(root, message_id, codex, auto_reply=False):
         reply_id = collab.send(root, message["from"], "reply", message["topic"],
                               "Re: " + message["subject"], result["reply"].strip()[:4000],
                               message.get("refs", []), in_reply_to=message_id, only_if_no_reply=True)
-        collab.set_status(root, message_id, "done", "replied in %s" % reply_id,
-                          expected_status="acked")
+        if reply_id is not None:
+            collab.set_status(root, message_id, "done", "replied in %s" % reply_id,
+                              expected_status="acked")
 
 
 def main():

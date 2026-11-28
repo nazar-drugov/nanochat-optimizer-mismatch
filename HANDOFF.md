@@ -95,7 +95,10 @@ run dirs linked to hgo source. All five pending at 15:43 Eastern.
 E1/E4 continue under hgo. Persistent message watchers with actual agent
 receipts are now required by AGENTS.md for both collaborators. Harry's
 local service healthy; Nazar watcher job 30866207 active and both handoff
-messages automatically acknowledged. See reports/sparsity_e16_handoff.md.
+messages automatically acknowledged. Both watcher directions verified: Nazar
+confirmed 68h auto-resubmission and sent replies that our handler closed
+in 21–32 seconds. E16 data and seed-42 selection hashes confirmed. See
+reports/sparsity_e16_handoff.md.
 See `reports/nazar_e8_sparsity_pilot.md`.
 
 ## 1. Goal and where we are
