@@ -49,3 +49,22 @@ The global checkpoint inventory identifies the public independent pilot
 using a separate run-key scope, even when directory basenames match the
 original E=8 runs. Existing headline base and FT results remain attributable
 to their original paths and identities.
+
+## Update, 2026-11-28 13:12 Eastern
+
+The coordinator and four outstanding 3B transfer checks were cancelled by
+Nazar's account at 13:05:04. Two full-length AdamW trials finished
+successfully beforehand. Neither final LR has been selected and the
+independent fine-tuning stage has yet to start.
+
+| Factor | Original LR | Original val bpb | New LR | New val bpb |
+|---:|---:|---:|---:|---:|
+| 0.5 | 0.000325557 | 0.928031 | 0.000317254 | 0.928552 |
+| 1 | 0.000651115 | 0.918003 | 0.000634508 | 0.918087 |
+
+The completed results differ by 0.000521 and 0.000083 bpb. The remaining
+AdamW 2× and Muon 0.5× trials were interrupted at approximately steps 3,500
+and 1,500 (last logged validation). The two remaining Muon jobs had not
+started. Slurm reports cancellation of the coordinator 30837098 and
+jobs 30844946/48/52/53 by Nazar's account; there was no new collaboration
+message explaining the decision.

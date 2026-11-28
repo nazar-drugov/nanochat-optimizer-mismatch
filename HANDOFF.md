@@ -82,7 +82,9 @@ E16 remains 1/6 in transfer. Nazar is independently running E8 pretraining
 LR calibration. See `reports/sparsity_e1_initial_finetune_grid.md`.
 Nazar's independent E8 branch commit 9e5dd2f (cluster-local) extends the
 strict sparsity pilot and rich-capture FT mode to E8; its 0.5B sweep is
-complete, 3B transfer checks active. See `reports/nazar_e8_sparsity_pilot.md`.
+complete. At 13:05 Eastern, Nazar cancelled his E8 coordinator and four remaining
+transfer jobs after 2/6 completed; fine-tuning has yet to start.
+See `reports/nazar_e8_sparsity_pilot.md`.
 
 ## 1. Goal and where we are
 
