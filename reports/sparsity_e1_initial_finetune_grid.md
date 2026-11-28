@@ -50,3 +50,23 @@ thresholds are a separate scientific decision.
 
 Evidence: [initial grid analyses and edge plan](../results/e1/initial_grid/),
 [seed-42 pretraining bases](../results/e1/base_manifest.json).
+
+## First LR extension, 2026-11-28 16:22 Eastern
+
+All 27 additional branches completed and are present in W&B (387 total
+E1 branches). All 240- and 960-step StarCoderData winners are now interior;
+the AdamW→AdamW cell is interior at 60 steps as well. Two Muon-FT 60-step
+cells still select the 2× upper boundary. The 4× trials are queued on jobs
+30870527 and 30870530, adding 18 branches.
+
+| StarCoderData 60-step pair | Earlier best D1 NLL | Best after 2× extension | LR after extension |
+|---|---:|---:|---:|
+| AdamW → AdamW | 1.588256 | 1.588256 | 0.001686938 |
+| AdamW → Muon | 1.547899 | 1.540481 | 0.003543103 (edge) |
+| Muon → Muon | 1.522234 | 1.521765 | 0.003543103 (edge) |
+
+All 240/960-step choices remain as in the initial grid. The short 60-step
+Muon→Muon improvement is just 0.000469 nats/token. Final selections await
+the next extension. The scientific rule remains mean endpoint D1 NLL.
+
+[First extension analyses and next plan](../results/e1/first_edge_round/).

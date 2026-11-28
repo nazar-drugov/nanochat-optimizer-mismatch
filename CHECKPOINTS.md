@@ -6,29 +6,33 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-28, 11:51:19 Eastern.** 2,445 run/reference records:
-2,309 fine-tuning branch directories, 82 scientific pretraining runs, 15
-verification runs and 39 shared base-evaluation references. The checkpoint
-table has 24,214 step records: 195 model-weight checkpoints, 23,976
-fine-tuning evaluation snapshots, 39 shared base-evaluation references and
+**Inventory snapshot: 2026-11-28, 16:23:44 Eastern.** 2,682 run/reference records:
+2,540 fine-tuning branch directories, 86 scientific pretraining runs, 15
+verification runs and 41 shared base-evaluation references. The checkpoint
+table has 26,543 step records: 205 model-weight checkpoints, 26,293
+fine-tuning evaluation snapshots, 41 shared base-evaluation references and
 four model-related-only routing steps.
 
 **New sparsities:** E1 and E4 seed-42 3B bases are pinned in the checked-in
 [E1 manifest](results/e1/base_manifest.json) and
 [E4 manifest](results/e4/base_manifest.json). The logical Muon bases reuse
 physical 3B transfer-center checkpoints; the AdamW bases have newly trained
-weights. Fine-tuning pilot roots are `finetune_pilot_e1`, `finetune_pilot_e4`
-and `finetune_pilot_e16` under `HARRY_SCRATCH`. This snapshot includes 360
-completed E1 branches, 70 completed and two incomplete E4 branches, and no
-E16 fine-tuning branches. New fine-tuning NPZs contain evaluation
-evidence; binary fine-tuning states are deferred. See the
-[dense initial grid milestone](reports/sparsity_e1_initial_finetune_grid.md).
+weights. Fine-tuning pilot roots are `finetune_pilot_e1` and
+`finetune_pilot_e4` under `HARRY_SCRATCH`; E16 now runs under
+`NAZAR_PUBLIC`. This snapshot includes 387 completed E1 branches, 274
+completed and two incomplete E4 branches and no E16 FT branches. New
+fine-tuning NPZs contain evaluation evidence; binary FT states are deferred.
+The 13 reused E16 pretraining dirs stay attributed to Harry, with symlink
+aliases excluded from Nazar's inventory. Two new E16 transfer runs are
+incomplete on Nazar's account. See [E16 handoff](reports/sparsity_e16_handoff.md)
+and [dense pilot milestone](reports/sparsity_e1_initial_finetune_grid.md).
 
 **Nazar's independent E8 pilot:** `NAZAR_PUBLIC/base_checkpoints/` contains
-two completed smoke runs, ten completed sweep runs and two incomplete
-transfer runs. These outputs have run keys beginning `ndrugov:public:`;
-identically named experiments in historical roots retain their own keys.
-The independent E8 pilot has yet to produce fine-tuning branches. See
+two completed smoke runs, ten completed sweep runs, two completed AdamW
+transfer runs and two interrupted transfer run directories. The latter are
+marked incomplete because no result file exists. The E8 workflow was
+cancelled; the original E8 results remain the agreed reference. Public run
+keys begin `ndrugov:public:`, preserving distinct provenance. See
 [the E8 pilot investigation](reports/nazar_e8_sparsity_pilot.md).
 
 | Owner / fine-tuning stage | Completed branches | Incomplete |

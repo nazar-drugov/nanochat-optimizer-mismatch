@@ -92,7 +92,9 @@ evidence remains intact. Handoff request M-20261128-190453-harry asks Nazar
 to continue E16 on his account at normal priority. Nazar launched coordinator 30865260 with five normal-priority transfer jobs
 30865287/95/98/300/305 under the same reviewed pin, with the 13 completed
 run dirs linked to hgo source. All five pending at 15:43 Eastern.
-E1/E4 continue under hgo. Persistent message watchers with actual agent
+E1/E4 continue under hgo. At 16:22 Eastern E1 completed 27 LR-extension
+branches (387/387 synced) with two 4× Muon-FT extension jobs queued; E4
+274/360 (270 synced), E16 two transfer jobs running under Nazar. Persistent message watchers with actual agent
 receipts are now required by AGENTS.md for both collaborators. Harry's
 local service healthy; Nazar watcher job 30866207 active and both handoff
 messages automatically acknowledged. Both watcher directions verified: Nazar
