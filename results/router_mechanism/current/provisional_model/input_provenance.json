@@ -1,0 +1,12 @@
+{
+  "raw_file": ".codex/cross_sparsity_router_raw.jsonl",
+  "raw_file_sha256": "8661a468c007ee23ba53877eafc97866bb708820b7cf3e8c1df08a5e17561646",
+  "endpoint_manifest": "results/cross_sparsity/selected_endpoints.csv",
+  "endpoint_manifest_sha256": "2eed03530d906a9486bef988170455fdf034488b15c35a163bf8c56550336cc1",
+  "states_csv_sha256": "00d99127122a95a271195970f6256032cfd71c5a6191d684223efda315144512",
+  "paired_base_seed": 42,
+  "state_rows": 1344,
+  "run_rows": 288,
+  "complete_trajectories": 96,
+  "limitation": "Original-horizon measurements and short endpoints only. Logical state IDs; physical hard-link identities, adjacent hard routes, final training fingerprints and the full LR grid are unavailable in this cache."
+}

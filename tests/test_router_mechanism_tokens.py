@@ -9,6 +9,7 @@ import torch
 
 from scripts.router_mechanism_tokens import (coflip_fraction, doc_expert_counts, link_states, overload_exposure,
                                              reduce_routes, route_events, sample_probs, transition_counts)
+from scripts.router_mechanism_route_shards import combine, trajectory_correlation
 
 
 def test_transition_and_leave_document_out_exposure():
@@ -197,3 +198,64 @@ def test_probability_only_soft_capture(n_experts):
     _, sample_idx, values = sample_probs(saved, "D0", n_experts, info, np.zeros((2, 2)), None)
     assert len(sample_idx) == len(positions)
     np.testing.assert_array_equal(values, probs)
+
+
+@pytest.fixture
+def routing_shards(tmp_path):
+    rows_all = []
+    shards = tmp_path / "shards"
+    for dataset, old_d1 in (("starcoderdata", False), ("wikitext103", True)):
+        source = tmp_path / dataset
+        source.mkdir()
+        rows = write_fixture(source, old_d1)[:2]
+        for row in rows:
+            offset_state = {name: f"{dataset}-{row[name]}" if row[name] else "" for name in ("state_id", "prev_state_id")}
+            row.update(offset_state, dataset=dataset, run_id=dataset, steps="4", base_seed="42", ft_seed="1", lr="0.1",
+                       base_model_sha256="model", pretrain_optimizer="adamw", ft_optimizer="muon",
+                       learning="0.1", forgetting="0.3", F_route="0.1", F_fixed="0.2")
+        reduce_routes(rows, shards / f"e2-{dataset}")
+        rows_all.extend(rows)
+    return rows_all, shards
+
+
+def test_merge_completes_physical_state_and_document_coverage(routing_shards, tmp_path):
+    rows, shards = routing_shards
+    output = tmp_path / "combined"
+    combine(rows, shards, output, include_documents=True)
+    totals = read_rows(output / "route_intervals.csv")
+    assert len(totals) == 6
+    d0_multi = next(row for row in read_rows(output / "router_state_diagnostics.csv")
+                    if row["state_id"] == "starcoderdata-s2" and row["eval_set"] == "D0")
+    assert float(d0_multi["base_multilayer_fraction"]) == .2
+    assert float(d0_multi["expert_update_base_weighted"]) == pytest.approx(3.)
+    assert float(d0_multi["ft_expert_load_cv"]) == pytest.approx(.5)
+    d1_missing = next(row for row in read_rows(output / "router_state_diagnostics.csv")
+                      if row["state_id"] == "wikitext103-s2" and row["eval_set"] == "D1")
+    assert d1_missing["expert_macro_retention"] == ""
+    assert d1_missing["base_multilayer_fraction"] == ""
+    with np.load(output / "document_router.npz", allow_pickle=False) as archive:
+        assert set(archive["state_ids"]) == {row["state_id"] for row in rows}
+        assert archive["expert_update"].shape == (4, 3)
+        assert archive["adjacent_flip"].shape == (4, 3)
+
+
+def test_merge_rejects_duplicate_state_split(routing_shards, tmp_path):
+    rows, shards = routing_shards
+    path = shards / "e2-starcoderdata" / "route_states.csv"
+    with path.open("a") as handle:
+        handle.write(path.read_text().splitlines()[1] + "\n")
+    with pytest.raises(ValueError, match="duplicate state row"):
+        combine(rows, shards, tmp_path / "combined")
+
+
+def test_trajectory_conditional_diagnostics_exclude_perfect_progress_confound():
+    history = [{"router": x, "forgetting": x*x, "time": x, "progress": x} for x in range(1, 9)]
+    uncomplicated = trajectory_correlation(history, "router", "forgetting", False)
+    assert uncomplicated["spearman"] == pytest.approx(1)
+    assert np.isnan(uncomplicated["progress_adjusted_rank_correlation"])
+    rng = np.random.default_rng(15)
+    for row, x in zip(history, rng.permutation(8)):
+        row.update(router=x, forgetting=-x)
+    adjusted = trajectory_correlation(history, "router", "forgetting", True)
+    assert adjusted["spearman"] == pytest.approx(-1)
+    assert adjusted["progress_adjusted_rank_correlation"] == pytest.approx(-1)

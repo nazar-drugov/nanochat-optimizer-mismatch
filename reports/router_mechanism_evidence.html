@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimizer mismatch, routers, and forgetting</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="optimizer-mismatch-routers-and-forgetting">Optimizer mismatch, routers, and forgetting</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#design-and-how-to-read-the-figures">Design and how to read the figures</a></li><li><a href="#1-the-learning-forgetting-trade-off">1. The learning–forgetting trade-off</a></li><li><a href="#2-router-stability-balance-and-forgetting">2. Router stability, balance, and forgetting</a></li><li><a href="#3-what-route-replay-establishes-causally">3. What route replay establishes causally</a></li><li><a href="#what-the-current-replication-can-and-cannot-settle">What the current replication can and cannot settle</a></li></ol></nav>
+<p><strong>Evidence through November 29, 2026.</strong> A report on the three experiments in
+<a href="../docs/report.tex">the study specification</a>. This snapshot uses the completed
+cross-sparsity pilot and the existing E=8 replicas. The newer long-horizon
+runs are not treated as complete.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What the data say now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Does optimizer mismatch worsen the learning–forgetting trade-off, and how does it scale with sparsity?</strong></td>
+<td>Usually, but not universally. At the common endpoint targets, switching increases forgetting in all eight StarCoderData comparisons and six of eight WikiText-103 comparisons. The penalty does not grow monotonically with the number of experts. A penalty also exists in the dense control on StarCoderData.</td>
+</tr>
+<tr>
+<td><strong>2. Does mismatch increase instability or imbalance, and do those metrics track forgetting?</strong></td>
+<td>It usually increases displacement from the pretrained hard routes: five of six sparse switch comparisons in each dataset. The exceptions matter. Across settings, changes in displacement track changes in forgetting more closely than changes in MaxVio, a measure of expert overload. This does not establish a causal effect of either metric.</td>
+</tr>
+<tr>
+<td><strong>3. Can replaying pretrained routes causally reverse forgetting?</strong></td>
+<td>Yes, for these evaluated models and inputs. Forcing the original hard assignments reduces forgetting in every sparse cell at the common learning targets, but recovers only <strong>5.6–12.0%</strong> on StarCoderData and <strong>2.7–9.2%</strong> on WikiText-103. The extra recovery from switching optimizers is not uniformly positive.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="design-and-how-to-read-the-figures">Design and how to read the figures</h2>
+<p><strong>Learning</strong> is the drop in validation negative log-likelihood on the
+fine-tuning distribution D₁. <strong>Forgetting</strong> is the increase on the pretraining
+distribution D₀. Both are in nats per scored token. <strong>A</strong> is AdamW, <strong>M</strong> is
+Muon. The first optimizer pretrained the model, and the second fine-tuned it.
+E is the number of experts per layer, with active parameter count held fixed
+by design. E=1 is the dense control and disables the routing loss.</p>
+<p>For cross-E comparisons, we use one pretrained seed (42) per E × pretraining
+optimizer and three paired fine-tuning seeds. Each fine-tuning optimizer and
+horizon uses its independently selected D₁ LR. The common pilot endpoints are
+60/240/960 steps on StarCoderData and 60/240/720 on WikiText-103. The clean E=8
+extension additionally has longer horizons and up to three pretrained seeds.
+Those additional runs answer a different replication question and are not
+mixed into the seed-42 cross-E comparison. <a href="../results/cross_sparsity/selected_endpoints.csv">Raw pilot endpoint table</a>
+· <a href="../results/e8/finetune_endpoint_runs.csv">E=8 run table</a>
+· <a href="../CHECKPOINTS.md">Checkpoint registry</a>.</p>
+<h2 id="1-the-learning-forgetting-trade-off">1. The learning–forgetting trade-off</h2>
+<h3 id="what-is-a-defensible-common-learning-target">What is a defensible common learning target?</h3>
+<p>Use <strong>ℓ₀=1.50</strong> for StarCoderData and <strong>ℓ₀=0.25</strong> for WikiText-103.
+The common endpoint support across all cells and individual seed curves is
+[1.3234, 1.5993] and [0.1699, 0.3290], respectively. Both targets are inside
+support, so the curves are never extrapolated. We keep the paper's definition:
+for each seed curve, <strong>F(ℓ₀) is the minimum forgetting at any learning at least
+ℓ₀</strong>. The endpoint curve connects the results of independently decayed runs.
+This is not the same as stopping a long run at an intermediate checkpoint.
+See <a href="../results/cross_sparsity/support_per_e.csv">support by sparsity</a> and
+<a href="../results/cross_sparsity/matched_selections.csv">the exact interpolation brackets</a>.</p>
+<h3 id="headline-f-by-optimizer-pair">Headline: F(ℓ₀) by optimizer pair</h3>
+<p>Mean ± sample SD across the three paired fine-tuning seeds. Bold marks the
+lower forgetting at each pretrained optimizer within a row.</p>
+<p><strong>StarCoderData, ℓ₀=1.50</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">E</th>
+<th style="text-align:right">A → A</th>
+<th style="text-align:right">A → M</th>
+<th style="text-align:right">M → A</th>
+<th style="text-align:right">M → M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right"><strong>0.6890 ± 0.0120</strong></td>
+<td style="text-align:right">0.7915 ± 0.0119</td>
+<td style="text-align:right">0.9246 ± 0.0104</td>
+<td style="text-align:right"><strong>0.8614 ± 0.0048</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right"><strong>0.6433 ± 0.0041</strong></td>
+<td style="text-align:right">0.7885 ± 0.0065</td>
+<td style="text-align:right">0.9986 ± 0.0147</td>
+<td style="text-align:right"><strong>0.6788 ± 0.0060</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right"><strong>0.6564 ± 0.0064</strong></td>
+<td style="text-align:right">0.7722 ± 0.0051</td>
+<td style="text-align:right">0.9132 ± 0.0065</td>
+<td style="text-align:right"><strong>0.6499 ± 0.0041</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right"><strong>0.5666 ± 0.0141</strong></td>
+<td style="text-align:right">0.8155 ± 0.0124</td>
+<td style="text-align:right">0.7545 ± 0.0213</td>
+<td style="text-align:right"><strong>0.6720 ± 0.0070</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>WikiText-103, ℓ₀=0.25</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">E</th>
+<th style="text-align:right">A → A</th>
+<th style="text-align:right">A → M</th>
+<th style="text-align:right">M → A</th>
+<th style="text-align:right">M → M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right"><strong>0.2154 ± 0.0003</strong></td>
+<td style="text-align:right">0.2517 ± 0.0029</td>
+<td style="text-align:right"><strong>0.2578 ± 0.0024</strong></td>
+<td style="text-align:right">0.2623 ± 0.0013</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right"><strong>0.1966 ± 0.0018</strong></td>
+<td style="text-align:right">0.2302 ± 0.0020</td>
+<td style="text-align:right"><strong>0.2009 ± 0.0009</strong></td>
+<td style="text-align:right">0.2340 ± 0.0038</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right"><strong>0.2018 ± 0.0016</strong></td>
+<td style="text-align:right">0.2240 ± 0.0015</td>
+<td style="text-align:right">0.2415 ± 0.0022</td>
+<td style="text-align:right"><strong>0.1884 ± 0.0012</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right"><strong>0.1983 ± 0.0050</strong></td>
+<td style="text-align:right">0.2516 ± 0.0050</td>
+<td style="text-align:right">0.2108 ± 0.0003</td>
+<td style="text-align:right"><strong>0.1842 ± 0.0004</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="../results/cross_sparsity/forgetting_by_sparsity.png" alt="Minimum forgetting at the common learning thresholds, by sparsity and optimizer pair" /></p>
+<p>On StarCoderData the sparse switch penalty ranges from <strong>+0.0825 to +0.3198</strong>.
+On WikiText, AdamW bases consistently forget more after switching, while
+Muon bases reverse at E=1 and E=4 at this target. Those reversals depend on the
+target and endpoint interpolation. Restricting to eligible measured endpoints
+reverses them too, while leaving the two arms at different learning levels.
+The dense result shows that nontrivial routing is not necessary for a mismatch
+penalty.</p>
+<p>Increasing E helps Muon→Muon relative to dense in both datasets. It changes
+AdamW→Muon much less, and the StarCoderData Muon→AdamW setting forgets most
+at E=4 rather than E=16. A four-point log₂(E) fit summarizes these patterns but
+cannot establish a scaling law. See <a href="../results/cross_sparsity/log2_scaling.csv">fit values</a>,
+<a href="../results/cross_sparsity/matched_per_seed.csv">seed-paired F</a>,
+<a href="../results/cross_sparsity/endpoint_curves.png">all endpoint curves</a>, and
+<a href="../results/cross_sparsity/threshold_sensitivity.png">learning-threshold sensitivity</a>.
+For E=8, see the separate <a href="starcoderdata_long_main_report.md">replicated long-horizon report</a>
+and <a href="matched_learning_analysis.md">endpoint versus within-run analysis</a>.</p>
+<h3 id="does-it-replicate-across-pretrained-initializations">Does it replicate across pretrained initializations?</h3>
+<p>At <strong>E=8</strong>, it does for the available endpoint evidence. The corresponding
+three-base F(ℓ₀) table (means ± SD across pretrained-base means) is:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th style="text-align:right">A → A</th>
+<th style="text-align:right">A → M</th>
+<th style="text-align:right">M → A</th>
+<th style="text-align:right">M → M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StarCoderData, ℓ₀=1.50</td>
+<td style="text-align:right">0.6270 ± 0.0414</td>
+<td style="text-align:right">0.7845 ± 0.0219</td>
+<td style="text-align:right">0.9492 ± 0.0683</td>
+<td style="text-align:right">0.6900 ± 0.0507</td>
+</tr>
+<tr>
+<td>WikiText-103, ℓ₀=0.25</td>
+<td style="text-align:right">0.2053 ± 0.0034</td>
+<td style="text-align:right">0.2266 ± 0.0040</td>
+<td style="text-align:right">0.2423 ± 0.0017</td>
+<td style="text-align:right">0.1906 ± 0.0023</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the 3,200-step StarCoderData endpoint, the AdamW-base switch adds
+0.1217 forgetting <strong>and</strong> 0.0264 learning. The Muon-base switch adds only
+0.0096 forgetting while learning 0.0463 less. These are same-step
+comparisons, not matched-learning effects. The long WikiText runs do not
+yet have the corresponding three-base replication. See
+<a href="matched_learning_analysis.md">paired base-level E=8 comparisons</a>
+and the <a href="finetuning_mismatch_endpoints.md">long-horizon raw learning–forgetting curves</a>.</p>
+<h2 id="2-router-stability-balance-and-forgetting">2. Router stability, balance, and forgetting</h2>
+<p><strong>Displacement</strong> asks whether each scored token changes its hard-routed expert
+relative to the base, at each layer. <strong>Adjacent instability</strong> asks whether its
+assignment differs at successive observed checkpoints. A route can be
+displaced and stable. <strong>MaxVio</strong> asks how much the busiest expert exceeds
+uniform load (E × largest load share − 1). <strong>Load TV</strong> captures redistribution
+relative to the pretrained loads. Equal marginals can hide many reassigned
+tokens. All four should be kept separate.</p>
+<h3 id="does-switching-displace-more-routes">Does switching displace more routes?</h3>
+<p>At the matched endpoint targets, <strong>10 of 12</strong> sparse dataset × E × base
+contrasts have increased D₀ displacement. E=16 Muon→AdamW is the exception
+in both datasets, with <strong>less displacement despite more forgetting</strong>. WikiText
+E=4 Muon→AdamW has the opposite counterexample: <strong>more displacement despite
+less forgetting</strong>. Across the six sparse pairwise contrasts in each dataset,
+Spearman of switch-induced changes in forgetting with changes in displacement
+is <strong>+0.77 and +0.71</strong>, compared with <strong>+0.09 and +0.14</strong> for MaxVio. This is a
+paired descriptive comparison, not a significance test over six independent
+training experiments. <a href="../results/cross_sparsity/router_mismatch_cells.csv">Exact paired changes</a>
+· <a href="../results/cross_sparsity/router_mismatch_pairs.csv">Seed-level pairs</a>.</p>
+<h3 id="does-routing-predict-forgetting">Does routing predict forgetting?</h3>
+<p>These rank correlations compare the 12 sparse optimizer × E cell means per
+dataset at the common endpoint learning target. They do not test temporal
+prediction within a model.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>D₀ metric versus F</th>
+<th style="text-align:right">StarCoderData</th>
+<th style="text-align:right">WikiText-103</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base-route displacement</td>
+<td style="text-align:right">+0.38</td>
+<td style="text-align:right">+0.11</td>
+</tr>
+<tr>
+<td>MaxVio</td>
+<td style="text-align:right">+0.08</td>
+<td style="text-align:right">+0.03</td>
+</tr>
+<tr>
+<td>Marginal load TV to base</td>
+<td style="text-align:right">+0.13</td>
+<td style="text-align:right">+0.10</td>
+</tr>
+<tr>
+<td>Excess flips beyond marginal load drift</td>
+<td style="text-align:right">+0.50</td>
+<td style="text-align:right">+0.12</td>
+</tr>
+<tr>
+<td>Displacement divided by two-marginal chance rate</td>
+<td style="text-align:right">+0.73</td>
+<td style="text-align:right">+0.24</td>
+</tr>
+<tr>
+<td>Mean relative expert weight change</td>
+<td style="text-align:right">+0.17</td>
+<td style="text-align:right">+0.20</td>
+</tr>
+<tr>
+<td>Cumulative training load CV</td>
+<td style="text-align:right">−0.36</td>
+<td style="text-align:right">−0.15</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="../results/cross_sparsity/router_scatter_starcoderdata.png" alt="StarCoderData matched endpoint forgetting versus D₀ router metrics" /></p>
+<p><img src="../results/cross_sparsity/router_scatter_wikitext103.png" alt="WikiText-103 matched endpoint forgetting versus D₀ router metrics" /></p>
+<p>The raw D₀ metrics provide <strong>little evidence for a common balance–forgetting
+relationship</strong>. Adjusting displacement by chance makes its StarCoderData
+association stronger, though the same signal is weak on WikiText. Conditional
+within-state or within-run associations are a separate question: cumulative
+training drift can make two quantities track one another even if neither
+drives the other. <a href="../results/cross_sparsity/router_correlations.csv">All D₀/D₁ correlations</a>
+· <a href="../results/cross_sparsity/router_endpoint_layers.csv">Raw per-layer endpoints</a>
+· <a href="../results/cross_sparsity/router_timecourse.csv">Verified time courses</a>
+· <a href="../results/cross_sparsity/router_timecourse_starcoderdata.png">StarCoderData evolution</a>
+· <a href="../results/cross_sparsity/router_timecourse_wikitext103.png">WikiText evolution</a>.</p>
+<h3 id="within-runs-and-across-independently-decayed-horizons">Within runs and across independently decayed horizons</h3>
+<p>We can distinguish training progress from checkpoint increments using the
+existing verified scalar cache. It covers <strong>96 complete original-horizon
+trajectories</strong> (12 measurements each) and <strong>192 shorter endpoints</strong> from
+their seed-42 pilot. The sparse comparison uses 36 trajectories and 12
+optimizer × E cells per dataset. The cumulative displacement-versus-F
+correlation is close to one, but that primarily reflects shared time.
+For the increment contrasts, the fit compares the three seed trajectories
+within a cell, accounting for learning change, the exact elapsed checkpoint
+interval, schedule phase, and run effects. These are descriptive cell fits,
+not independent checkpoint hypothesis tests.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th style="text-align:right">StarCoderData</th>
+<th style="text-align:right">WikiText-103</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median within-trajectory Spearman, cumulative displacement vs F</td>
+<td style="text-align:right">+0.993</td>
+<td style="text-align:right">+0.986</td>
+</tr>
+<tr>
+<td>Positive adjusted ΔF slopes for change in displacement</td>
+<td style="text-align:right">10/12</td>
+<td style="text-align:right">9/12</td>
+</tr>
+<tr>
+<td>Median adjusted ΔF per +10 percentage points displacement</td>
+<td style="text-align:right">+0.0838</td>
+<td style="text-align:right">+0.0116</td>
+</tr>
+<tr>
+<td>Median adjusted replay contribution to that slope, ΔR</td>
+<td style="text-align:right">+0.0253</td>
+<td style="text-align:right">+0.0028</td>
+</tr>
+<tr>
+<td>Median adjusted ΔF per +0.1 change in MaxVio</td>
+<td style="text-align:right">+0.00074</td>
+<td style="text-align:right">+0.00131</td>
+</tr>
+<tr>
+<td>Hold-one-FT-trajectory-out: displacement improves prediction</td>
+<td style="text-align:right">16/36</td>
+<td style="text-align:right">18/36</td>
+</tr>
+<tr>
+<td>Positive adjusted F slopes across successive selected-LR endpoints</td>
+<td style="text-align:right">10/12</td>
+<td style="text-align:right">7/12</td>
+</tr>
+</tbody>
+</table></div>
+<p>Positive displacement slopes mostly survive excluding intervals that straddle
+schedule phases (11/12 and 9/12). But adding displacement did not improve
+median held-out prediction. Most of the slope is usually in W, the
+forgetting that remains with base routes. This is evidence for a partly
+routing-related association, <strong>not</strong> reliable incremental prediction or a
+mechanism for most forgetting. The across-horizon result changes both duration
+and the LR-selection policy and is weaker on WikiText. The same-LR grid
+analysis is needed to isolate duration under the existing schedule convention.
+<a href="../results/router_mechanism/current/provisional_model/within_run_slopes.csv">Controlled increment fits</a>
+· <a href="../results/router_mechanism/current/provisional_model/heldout_ft_prediction.csv">Held-out prediction</a>
+· <a href="../results/router_mechanism/current/provisional_model/horizon_slopes.csv">Endpoint-horizon fits</a>.</p>
+<p><img src="../results/router_mechanism/current/provisional_model/displacement_slopes_and_prediction.png" alt="Adjusted displacement slopes and held-out fine-tuning prediction by dataset" /></p>
+<p><em>Left: F and R slopes for the 12 sparse optimizer × E cells in each dataset.
+Right: positive improvement means the router metric lowers held-out
+trajectory RMSE. <a href="../results/router_mechanism/current/provisional_model/input_provenance.json">Input provenance and cache coverage</a>.</em></p>
+<p>Matching at the <strong>first within-run learning crossing</strong> (1.00 StarCoderData,
+0.12 WikiText) gives another counterexample to monotonicity. In the
+original-horizon sparse models, the Muon-base switch increases F by
+0.296–0.503 nats/token in StarCoderData and 0.083–0.133 in WikiText. The
+AdamW-base switch <em>decreases</em> F in two of three sparse StarCoderData
+settings and all three WikiText settings, despite typically greater
+displacement and overload. These are early, often pre-decay states,
+with a different target and estimand from endpoint F(ℓ₀). A first crossing
+is picked using learning alone for the mechanism analysis; it does not
+replace the paper's minimum-forgetting estimand. See
+<a href="../results/router_mechanism/current/provisional_model/mismatch_learning.csv">first-crossing pairs</a>
+and <a href="../results/router_mechanism/current/provisional_model/mismatch_step_seed_blocks.csv">seed-level same-step contrasts</a>.</p>
+<p><img src="../results/router_mechanism/current/provisional_model/paired_learning_starcoderdata.png" alt="StarCoderData paired switch-minus-match effects at first crossings of the learning targets" /></p>
+<p><img src="../results/router_mechanism/current/provisional_model/paired_learning_wikitext103.png" alt="WikiText paired switch-minus-match effects at first crossings of the learning targets" /></p>
+<h3 id="what-token-and-expert-level-evidence-can-distinguish">What token- and expert-level evidence can distinguish</h3>
+<p>Each layer's hard displacement directly counts token assignments. The
+<a href="../results/cross_sparsity/router_endpoint_layers.csv">per-layer endpoint records</a>
+already show that changes in load and changes in individual assignments are
+different. At the tested thresholds, the D₀ load-TV range across sparse
+cells is approximately <strong>0.019–0.209</strong>. Pretrained D₀–D₁ hard load overlap is
+<strong>0.48–0.61 on StarCoderData</strong> and <strong>0.89–0.95 on WikiText</strong>. This is
+consistent with greater domain separation for StarCoderData but does not
+prove retained expert specialization. The aggregate expert-update row above
+does not tell us which documents rely on the modified experts.</p>
+<p>The <a href="router_mechanism_analysis_plan.md">approved saved-data extraction</a> also
+recovers how many layers flipped per token, adjacent flips and returns
+to base, per-expert arrivals/departures, training allocation, relative
+updates, and document exposure to heavily updated or overloaded experts.
+Those extracts are queued and not used as completed results in this report.
+We have losses per <strong>document</strong>, not per token. Historical E=8 D₁ has
+marginal statistics but not raw D₁ IDs for exact adjacent token transitions
+or historical soft-probability drift.</p>
+<h2 id="3-what-route-replay-establishes-causally">3. What route replay establishes causally</h2>
+<p>At each <strong>actual evaluated checkpoint</strong>, rerun the identical D₀ inputs
+with the current fine-tuned weights but the base model's hard expert
+assignments. The current model still supplies soft gating probabilities.
+Define <strong>R = natural loss − replay loss</strong> and <strong>W = replay loss − pretrained
+loss</strong>, so F=R+W. Positive R is a causal reduction in loss from the particular
+inference-time intervention at those fixed weights. It does not show that
+freezing routes during training would have the same effect, and it does not
+independently manipulate balance. Changes in expert weights, soft gate
+strengths, hidden representations and interactions remain in W.</p>
+<p><img src="../results/router_mechanism/current/figures/replay_conditional_intervals.png" alt="Signed replay benefit and optimizer switch-minus-match benefit, with paired document bootstrap intervals" /></p>
+<p><em>Dots and 95% intervals are conditional on the fitted models, selected LRs
+and interpolated learning brackets. A = AdamW, M = Muon. E=1 has exactly zero
+hard-route effect and is omitted. A line between endpoints is interpolation
+of evaluated replay effects, not an evaluation at an interpolated model.</em></p>
+<p><strong>All 24 sparse cells show a positive replay reduction</strong>, with 95% paired
+document intervals excluding zero. The largest StarCoderData reduction is
+<strong>0.1194</strong> nats/token (E=4 Muon→AdamW, <strong>12.0%</strong> of its forgetting). For
+Muon-pretrained StarCoderData, the extra replay benefit of switching is
+<strong>+0.0763</strong> at E=4 and <strong>+0.0585</strong> at E=8, about <strong>24% and 22%</strong> of the
+respective mismatch penalties. For E=8 AdamW-pretrained WikiText, switching
+increases total forgetting by <strong>0.0222</strong> but decreases replay benefit by
+<strong>0.00135</strong> (95% conditional interval [−0.00171, −0.00099]). For E=4
+Muon-pretrained WikiText, switching increases the replay term but reduces
+total forgetting. These cases rule out a universal routing explanation.
+<a href="../results/cross_sparsity/replay_document_intervals.csv">Replay cell estimates and intervals</a>
+· <a href="../results/cross_sparsity/replay_document_contrasts.csv">Optimizer contrasts and intervals</a>
+· <a href="../results/cross_sparsity/router_matched_cells.csv">Raw R, W and reverse-order values</a>.</p>
+<p>At the <strong>actual 960-step StarCoderData endpoints</strong>, the E=4 Muon-base
+switch increases total forgetting by 0.0750, with ΔR=+0.0790 and
+ΔW=−0.0041. The E=16 Muon-base switch gives ΔF=−0.1301 despite
+ΔR=+0.0138. Both switched arms learn less than their matched arm
+(ΔL=−0.0679 and −0.0558). This is a comparison at equal steps, not equal
+learning; the signed decomposition matters more than a replay percentage
+when the fixed-route and hard-route terms offset. <a href="../results/router_mechanism/current/provisional_model/mismatch_step_seed_blocks.csv">Actual endpoint and
+checkpoint contrasts</a>.</p>
+<p>The bootstrap uses <strong>10,000</strong> shared draws of <strong>1,367 scored D₀ documents</strong>
+(<strong>1,047,614</strong> scored tokens). Each draw recomputes the token-weighted loss
+difference with paired documents across replay conditions, optimizer arms and
+fine-tuning seeds. It quantifies held-out-document uncertainty, not uncertainty
+across training seeds. Reverse-order replay helps assess order dependence.
+The two decompositions can differ, so R/F is the share attributable to the
+specific intervention, not a unique decomposition into independent causes.</p>
+<h2 id="what-the-current-replication-can-and-cannot-settle">What the current replication can and cannot settle</h2>
+<p>The clean common cohort establishes that mismatch can worsen the trade-off,
+hard route displacement often increases under switching, and replay recovers a
+small but detectable fraction of forgetting. The data do <strong>not</strong> show a
+universal mismatch penalty, a monotonic sparsity law, a general balance effect,
+or a predominantly hard-router mechanism.</p>
+<p>There is no need for additional fine-tuning seeds to obtain the paired
+document tests, actual-state replay effects, or time-course and horizon
+comparisons. For inference over pretrained models, first aggregate the three
+fine-tuning seeds within each pretrained base, then report effects and sign
+consistency across bases. At three bases, an exact two-sided sign test has
+minimum p=0.25, even if all directions agree. Neither thousands of documents
+nor repeated checkpoints solve that replication limit. Use the already
+approved pretrained-seed extension to check generalization. Isolating the
+causal effects of balance versus assignment changes would require a separate
+intervention that controls one while varying the other.</p>
+<p><strong>Reproducibility:</strong> <a href="cross_sparsity_matched_learning_and_routing.md">Detailed verified cross-sparsity analysis</a>
+· <a href="router_mechanism_analysis_plan.md">Mechanism methods and test families</a>
+· <a href="sparsity_horizon_replication_plan.md">Long-horizon replication design</a>
+· <a href="../results/router_mechanism/current/selected_runs.csv">Selected-run manifest</a>
+· <a href="../results/router_mechanism/current/grid_runs.csv">Clean LR-grid manifest</a>.</p>
+
+<footer><a href="router_mechanism_evidence.md">Markdown source</a></footer>
+</main></body>
+</html>

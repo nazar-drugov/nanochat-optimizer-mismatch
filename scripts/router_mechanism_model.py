@@ -135,7 +135,7 @@ def correlation(x, y):
 def run_correlations(states):
     for (run_id,), rows in groups(states, ("run_id",)).items():
         rows = [row for row in rows if row["checkpoint_step"] > 0]
-        if not rows:
+        if len(rows) < 2:
             continue
         details = {key: rows[0][key] for key in (*RUN, "steps", "lr")}
         for metric in ROUTER:
@@ -759,6 +759,47 @@ def draw_series(ax, rows, axis, metric, color, label):
     ax.fill_between(x, y - sd, y + sd, alpha=.12, color=color, linewidth=0)
 
 
+def plot_displacement_slopes(tables, out, plt):
+    datasets = {"starcoderdata": "StarCoderData", "wikitext103": "WikiText-103"}
+    labels = {"adamw": "AdamW", "muon": "Muon"}
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6), constrained_layout=True,
+                             gridspec_kw={"width_ratios": [2.1, 1]})
+    for (dataset, name), (left_ax, right_ax) in zip(datasets.items(), axes):
+        rows = [row for row in tables["within_run_slopes"]
+                if row["dataset"] == dataset and row["analysis"] == "pooled_horizon"
+                and row["steps"] == (960 if dataset == "starcoderdata" else 720)
+                and row["lag"] == 0 and row["model"] == "displacement_change"
+                and row["phase_filter"] == "all_with_transition_labels" and row["status"] == "ok"]
+        rows.sort(key=lambda row: (row["n_experts"], row["pretrain_optimizer"], row["ft_optimizer"]))
+        if rows:
+            index = np.arange(len(rows))
+            for metric, color, label in (("forgetting", "#2A678E", "Forgetting, F"),
+                                         ("F_route", "#CD673D", "Replay reduction, R")):
+                left_ax.plot(index, [row[f"{metric}_per_0_1"] for row in rows],
+                             "o", color=color, label=label)
+            left_ax.axhline(0, linewidth=.7, color=".5")
+            left_ax.set_xticks(index, [f"E{row['n_experts']} {labels[row['pretrain_optimizer']][0]}→"
+                                      f"{labels[row['ft_optimizer']][0]}" for row in rows],
+                               rotation=55, ha="right", fontsize=8)
+            left_ax.set_ylabel("Nats/token per +10 pp displacement")
+            left_ax.set_title(name + " · Adjusted within-run increment")
+            left_ax.legend(fontsize=8)
+            left_ax.grid(axis="y", alpha=.2)
+        cv = [row["router_rmse_improvement"] for row in tables["heldout_ft_prediction"]
+              if row["dataset"] == dataset and row["model"] == "displacement_change"
+              and row["steps"] == (960 if dataset == "starcoderdata" else 720)
+              and math.isfinite(row["router_rmse_improvement"])]
+        if cv:
+            cv = np.asarray(cv)
+            right_ax.hist(cv, bins=12, color="#7399AE", edgecolor="white")
+            right_ax.axvline(0, color=".3", linewidth=.8)
+            right_ax.set_title(f"Held-out FT folds improved: {sum(cv > 0)}/{len(cv)}")
+            right_ax.set_xlabel("Baseline RMSE − router RMSE")
+            right_ax.set_ylabel("Fold count")
+    fig.savefig(out/"displacement_slopes_and_prediction.png", dpi=150)
+    plt.close(fig)
+
+
 def plot_tables(states, tables, out):
     import matplotlib
     matplotlib.use("Agg")
@@ -769,6 +810,13 @@ def plot_tables(states, tables, out):
     columns = {"learning": "Learning (nats/token)", "forgetting": "Forgetting (nats/token)",
                "F_route": "Replay reduction (nats/token)", "d0_flip_rate": "D0 base displacement",
                "d0_maxvio": "D0 MaxVio", "d0_tv": "D0 marginal TV"}
+    adjacent = {(row["run_id"], row["checkpoint_step"]): row["d0_adjacent_flip"]
+                for row in tables["intervals"]}
+    at_step = dict(columns)
+    if any(math.isfinite(value) for value in adjacent.values()):
+        at_step["d0_adjacent_flip"] = "D0 adjacent instability"
+    states = [dict(row, d0_adjacent_flip=adjacent.get((row["run_id"], row["checkpoint_step"]), math.nan))
+              for row in states]
     sets = {"starcoderdata": "StarCoderData", "wikitext103": "WikiText-103"}
     for dataset, name in sets.items():
         all_rows = [row for row in states if row["dataset"] == dataset]
@@ -777,22 +825,27 @@ def plot_tables(states, tables, out):
             continue
         horizon = 960 if dataset == "starcoderdata" else 720
         chosen = [row for row in all_rows if row["steps"] == horizon]
-        fig, axes = plt.subplots(len(model_sizes), len(columns), figsize=(17, 2.6*len(model_sizes)),
+        fig, axes = plt.subplots(len(model_sizes), len(at_step), figsize=(19, 2.6*len(model_sizes)),
                                  squeeze=False, constrained_layout=True)
         for size, row_axes in zip(model_sizes, axes):
-            for (metric, title), ax in zip(columns.items(), row_axes):
+            by_size = [row for row in chosen if row["n_experts"] == size]
+            for (metric, title), ax in zip(at_step.items(), row_axes):
+                for boundary in ("warmup_steps", "decay_boundary_step"):
+                    values = {int(row[boundary]) for row in by_size if row.get(boundary) is not None}
+                    if len(values) == 1:
+                        ax.axvline(values.pop(), color=".55", linewidth=.6, linestyle=":")
                 for pair, color in pair_colors.items():
-                    block = [row for row in chosen if row["n_experts"] == size and
-                             (row["pretrain_optimizer"], row["ft_optimizer"]) == pair]
+                    block = [row for row in by_size
+                             if (row["pretrain_optimizer"], row["ft_optimizer"]) == pair]
                     lrs = sorted({row["lr"] for row in block})
                     label = f"{pair[0]}→{pair[1]} " + "/".join(f"{lr:.2g}" for lr in lrs)
                     draw_series(ax, block, "checkpoint_step", metric, color, label)
                 ax.set_title(f"E={size} · {title}", fontsize=9)
                 ax.set_xlabel("Training step", fontsize=8)
                 ax.grid(alpha=.2)
-            if row_axes[0].lines:
+            if row_axes[0].get_legend_handles_labels()[0]:
                 row_axes[0].legend(fontsize=6)
-        fig.suptitle(f"{name} · {horizon:,}-step selected-LR trajectories")
+        fig.suptitle(f"{name} · {horizon:,}-step selected-LR trajectories · dotted lines show schedule boundaries")
         fig.savefig(out/f"trajectories_{dataset}.png", dpi=150)
         plt.close(fig)
 
@@ -817,6 +870,30 @@ def plot_tables(states, tables, out):
         fig.suptitle(f"{name} · {horizon:,} steps · optimizer switch minus match")
         fig.savefig(out/f"paired_learning_{dataset}.png", dpi=150)
         plt.close(fig)
+
+        ep = endpoints(all_rows)
+        fig, axes = plt.subplots(len(model_sizes), 3, figsize=(11, 2.7*len(model_sizes)),
+                                 squeeze=False, constrained_layout=True)
+        for size, row_axes in zip(model_sizes, axes):
+            by_size = [row for row in ep if row["n_experts"] == size]
+            for metric, ax in zip(("forgetting", "F_route", "d0_flip_rate"), row_axes):
+                for pair, color in pair_colors.items():
+                    block = [row for row in by_size
+                             if (row["pretrain_optimizer"], row["ft_optimizer"]) == pair]
+                    draw_series(ax, block, "steps", metric, color, f"{pair[0]}→{pair[1]}")
+                ax.set_title(f"E={size} · {columns[metric]}", fontsize=9)
+                ax.set_xscale("log")
+                horizons = sorted({row["steps"] for row in by_size})
+                ax.set_xticks(horizons, [str(step) for step in horizons], fontsize=7)
+                ax.minorticks_off()
+                ax.grid(alpha=.18)
+            if row_axes[0].get_legend_handles_labels()[0]:
+                row_axes[0].legend(fontsize=6)
+        fig.suptitle(f"{name} · independently decayed selected-LR endpoints")
+        fig.savefig(out/f"endpoints_{dataset}.png", dpi=150)
+        plt.close(fig)
+    plot_displacement_slopes(tables, out, plt)
+
 
 
 def main():

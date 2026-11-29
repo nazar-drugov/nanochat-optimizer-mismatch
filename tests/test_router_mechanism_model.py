@@ -160,3 +160,40 @@ def test_model_tables_round_trip_with_missing_d1_intervals(tmp_path):
         parsed = list(csv.DictReader(handle))
     assert len(parsed) == len(tables["mismatch_steps"])
     assert parsed[0]["delta_d1_adjacent_flip"] == ""
+
+
+def test_figures_written_from_saved_state_tables(tmp_path):
+    states = [state(t, learning, .2*learning, run=str(ft_seed), ft_seed=ft_seed,
+                    horizon=960, previous=prev, previous_id=f"{ft_seed}-{prev}" if prev else "")
+              for ft_seed in (1, 2, 3) for t, prev, learning in [(30, 0, .5), (960, 30, 1.2)]]
+    tables = model.prepare_model_tables(states, [], [])
+    model.plot_tables(states, tables, tmp_path)
+    for stem in ("trajectories", "paired_learning", "endpoints"):
+        assert (tmp_path / f"{stem}_starcoderdata.png").stat().st_size > 1000
+
+
+def test_provisional_cache_keeps_short_endpoint_separate_from_complete_trajectory(monkeypatch):
+    from scripts import router_mechanism_provisional as adapter
+
+    def point(step):
+        return dict(point=dict(step=step, learning=.1, forgetting=.2, F_route=.05,
+                               F_fixed=.15, reverse_order=.02, tokens=64*step))
+
+    paths = {"long": tuple(range(1, 12)) + (960,), "short": (240,)}
+    raw = [dict(path=path, measurements=[point(step) for step in times])
+           for path, times in paths.items()]
+    selected = [dict(source_run=path, steps=max(times), lr=.001, dataset="starcoderdata")
+                for path, times in paths.items()]
+    saved = [dict(source_run="long", checkpoint_step=step, eval_set=split, flip_rate=.2)
+             for step in paths["long"] for split in ("D0", "D1")]
+    endpoints = {"short": {"layers": {split: [dict(layer=layer, flip_rate=flip) for layer in range(10)]
+                                      for split, flip in (("D0", .1), ("D1", .2))}}}
+    monkeypatch.setattr(adapter, "reduce_saved", lambda *_: (None, saved, endpoints, None))
+    *full, endpoint = adapter.fallback_states(raw, selected)
+    assert len(full) == 12
+    assert full[0]["prev_step"] == 0 and full[0]["prev_state_id"] == ""
+    assert full[1]["prev_state_id"] == full[0]["state_id"]
+    assert full[-1]["interval_phase"] == "mixed"
+    assert endpoint["prev_step"] == endpoint["prev_state_id"] == ""
+    assert endpoint["d0_flip_rate"] == .1
+    assert (endpoint["F_route"], endpoint["F_fixed"]) == (.05, .15)
