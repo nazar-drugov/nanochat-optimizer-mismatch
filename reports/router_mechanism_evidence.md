@@ -9,7 +9,7 @@ runs are not treated as complete.
 |---|---|
 | **1. Does optimizer mismatch worsen the learning–forgetting trade-off, and how does it scale with sparsity?** | Usually, but not universally. At the common endpoint targets, switching increases forgetting in all eight StarCoderData comparisons and six of eight WikiText-103 comparisons. The penalty does not grow monotonically with the number of experts. A penalty also exists in the dense control on StarCoderData. |
 | **2. Does mismatch increase instability or imbalance, and do those metrics track forgetting?** | It usually increases displacement from the pretrained hard routes: five of six sparse switch comparisons in each dataset. The exceptions matter. Across settings, changes in displacement track changes in forgetting more closely than changes in MaxVio, a measure of expert overload. This does not establish a causal effect of either metric. |
-| **3. Can replaying pretrained routes causally reverse forgetting?** | Yes, for these evaluated models and inputs. Forcing the original hard assignments reduces forgetting in every sparse cell at the common learning targets, but recovers only **5.6–12.0%** on StarCoderData and **2.7–9.2%** on WikiText-103. The extra recovery from switching optimizers is not uniformly positive. |
+| **3. Can replaying pretrained routes causally reduce forgetting?** | Yes, for these evaluated models and inputs. Forcing the original hard assignments reduces forgetting in every sparse cell at the common learning targets, but recovers only **5.6–12.0%** on StarCoderData and **2.7–9.2%** on WikiText-103. The extra recovery from switching optimizers is not uniformly positive. |
 
 ## Design and how to read the figures
 
@@ -77,10 +77,19 @@ reverses them too, while leaving the two arms at different learning levels.
 The dense result shows that nontrivial routing is not necessary for a mismatch
 penalty.
 
-Increasing E helps Muon→Muon relative to dense in both datasets. It changes
-AdamW→Muon much less, and the StarCoderData Muon→AdamW setting forgets most
-at E=4 rather than E=16. A four-point log₂(E) fit summarizes these patterns but
-cannot establish a scaling law. See [fit values](../results/cross_sparsity/log2_scaling.csv),
+Increasing E helps Muon→Muon relative to dense in both datasets, but the
+StarCoderData trend nearly vanishes when comparing only sparse models.
+AdamW→Muon is nearly flat across all E, and StarCoderData Muon→AdamW
+forgets most at E=4 rather than at E=16. The table fits F against log₂(E).
+Entries are changes in nats/token per doubling (all E / sparse E only).
+
+| Dataset | A → A | A → M | M → A | M → M |
+|---|---:|---:|---:|---:|
+| StarCoderData | −0.0259 / −0.0383 | +0.0032 / +0.0135 | −0.0371 / −0.1220 | −0.0508 / −0.0034 |
+| WikiText-103 | −0.0041 / +0.0009 | −0.0018 / +0.0107 | −0.0092 / +0.0049 | −0.0212 / −0.0249 |
+
+These three- or four-point fits summarize the tested designs, not a scaling
+law. See [fit values and R²](../results/cross_sparsity/log2_scaling.csv),
 [seed-paired F](../results/cross_sparsity/matched_per_seed.csv),
 [all endpoint curves](../results/cross_sparsity/endpoint_curves.png), and
 [learning-threshold sensitivity](../results/cross_sparsity/threshold_sensitivity.png).
@@ -94,8 +103,11 @@ between distributions, with shared draws across arms, horizons and FT seeds
 within each distribution. It recomputes **both** L and F, then reselects the
 minimum above the fixed target in each draw. LRs and models remain fixed.
 This accounts for uncertainty in the chosen endpoint or crossing, which
-the fixed-bracket replay intervals do not. At the primary targets, minimum
-complete pair support is 99.96% on StarCoderData and 100% on WikiText.
+the fixed-bracket replay intervals do not. The resampling uses 1,367 D₀
+documents, 1,357 StarCoderData D₁ documents, and 627 WikiText D₁ documents.
+At the primary targets, the seed-42 cross-E comparisons have complete pair
+support in all draws. The lowest three-base E=8 support is 99.96% on
+StarCoderData and 100% on WikiText.
 
 | Switch comparison | Target | ΔF | 95% interval with L and F reselected |
 |---|---:|---:|---:|
@@ -121,7 +133,9 @@ extrapolating. [2×2 bootstrap estimates](../results/router_mechanism/current/th
 ### Does it replicate across pretrained initializations?
 
 At **E=8**, it does for the available endpoint evidence. The corresponding
-three-base F(ℓ₀) table (means ± SD across pretrained-base means) is:
+three-base F(ℓ₀) table (means ± SD across pretrained-base means) uses five
+horizons through 3,200 for StarCoderData and the three replicated horizons
+through 720 for WikiText:
 
 | Dataset | A → A | A → M | M → A | M → M |
 |---|---:|---:|---:|---:|
@@ -203,62 +217,45 @@ drives the other. [All D₀/D₁ correlations](../results/cross_sparsity/router_
 
 ### Within runs and across independently decayed horizons
 
-We can distinguish training progress from checkpoint increments using the
-existing verified scalar cache. It covers **96 complete original-horizon
-trajectories** (12 measurements each) and **192 shorter endpoints** from
-their seed-42 pilot. The sparse comparison uses 36 trajectories and 12
-optimizer × E cells per dataset. The cumulative displacement-versus-F
-correlation is close to one, but that primarily reflects shared time.
-For the increment contrasts, the fit compares the three seed trajectories
-within a cell, accounting for learning change, the exact elapsed checkpoint
-interval, schedule phase, and run effects. These are descriptive cell fits,
-not independent checkpoint hypothesis tests.
+The combined audit covers **528 selected-LR runs**, with **4,296 distinct
+measured states** after deduplicating shared branches, plus **1,923 clean
+seed-42 LR-grid endpoints**. At the original longest pilot horizons, the
+median cumulative displacement–F Spearman correlation is 0.993 in both
+datasets. To avoid mistaking shared drift for prediction, we compare
+forgetting **increments** with routing changes, accounting for D₁ learning
+change, exact checkpoint interval, schedule phase and run effects.
 
-| Diagnostic | StarCoderData | WikiText-103 |
+| Diagnostic, sparse models | StarCoderData | WikiText-103 |
 |---|---:|---:|
-| Median within-trajectory Spearman, cumulative displacement vs F | +0.993 | +0.986 |
-| Positive adjusted ΔF slopes for change in displacement | 10/12 | 9/12 |
-| Median adjusted ΔF per +10 percentage points displacement | +0.0838 | +0.0116 |
-| Median adjusted replay contribution to that slope, ΔR | +0.0253 | +0.0028 |
-| Median adjusted ΔF per +0.1 change in MaxVio | +0.00074 | +0.00131 |
-| Hold-one-FT-trajectory-out: displacement improves prediction | 16/36 | 18/36 |
-| Positive adjusted F slopes across successive selected-LR endpoints | 10/12 | 7/12 |
+| Concurrent displacement slope for ΔF, positive cells | 11/12 | 8/12 |
+| Median concurrent slope per +10 percentage points displacement | +0.0393 | +0.0041 |
+| Median slope for change in MaxVio (per +0.1) | +0.00074 | +0.00144 |
+| Prior-interval displacement change predicting next ΔF, positive cells | 6/12 | 6/12 |
+| Holds out a full FT trajectory: displacement improves prediction | 31/60 | 30/60 |
+| Same exact LR, adjacent independently decayed horizons, positive displacement slopes | 10/12 | 7/12 |
+| Same horizon, adjacent LR grid settings, positive displacement slopes | 34/44 | 29/44 |
 
-Positive displacement slopes mostly survive excluding intervals that straddle
-schedule phases (11/12 and 9/12). But adding displacement did not improve
-median held-out prediction. Most of the slope is usually in W, the
-forgetting that remains with base routes. This is evidence for a partly
-routing-related association, **not** reliable incremental prediction or a
-mechanism for most forgetting. The across-horizon result changes both duration
-and the LR-selection policy and is weaker on WikiText. The same-LR grid
-analysis is needed to isolate duration under the existing schedule convention.
-[Controlled increment fits](../results/router_mechanism/current/provisional_model/within_run_slopes.csv)
-· [Held-out prediction](../results/router_mechanism/current/provisional_model/heldout_ft_prediction.csv)
-· [Endpoint-horizon fits](../results/router_mechanism/current/provisional_model/horizon_slopes.csv).
+Excluding intervals that cross schedule phases preserves the concurrent
+sign counts. The lagged median slopes are negative, and the median
+improvement in held-out prediction is negligible. The fit holds out
+whole trajectories, although its pilot LRs were chosen using the three-seed
+pilot. Within the exact-LR
+horizon sweep, longer runs often associate route displacement with more
+forgetting, more clearly on StarCoderData. This does not show that
+displacement drove the change: longer horizons also alter where decay
+begins. Replay slopes are less consistent than total-forgetting slopes,
+and more variation in horizon or LR does not make MaxVio a reliable
+predictor. In particular, E=8 StarCoderData Muon→AdamW has **negative
+controlled within-run displacement slopes at 1,920 and 3,200 for all
+three pretrained bases**, despite cumulative routes and losses drifting.
 
-![Adjusted displacement slopes and held-out fine-tuning prediction by dataset](../results/router_mechanism/current/provisional_model/displacement_slopes_and_prediction.png)
+![Controlled displacement slopes and held-out trajectory prediction in the full audited cohort](../results/router_mechanism/current/full_scalar/displacement_slopes_and_prediction.png)
 
-*Left: F and R slopes for the 12 sparse optimizer × E cells in each dataset.
-Right: positive improvement means the router metric lowers held-out
-trajectory RMSE. [Input provenance and cache coverage](../results/router_mechanism/current/provisional_model/input_provenance.json).*
-
-The broader audit covers **528 completed selected-LR runs**, with **4,296
-distinct measured states** after deduplicating shared branches, plus **1,923
-clean seed-42 LR-grid endpoints**. At the original long pilot horizons,
-the adjusted displacement–ΔF slope is positive in 11/12 StarCoderData
-and 8/12 WikiText cells. But lagged displacement predicting the **next**
-forgetting increment is positive in only 6/12 cells per dataset, with
-negative median slopes. In the sweep, comparing independent endpoints at
-the **same exact LR** gives positive slopes in 10/12 and 7/12 cells,
-respectively. Varying LR within horizon gives 34/44 and 29/44 positive
-displacement slopes; replay slopes are less consistent. More horizon or LR
-variation does not make MaxVio a reliable predictor. In particular, E=8
-StarCoderData Muon→AdamW has **negative adjusted within-run displacement
-slopes at both 1,920 and 3,200 across all three pretrained bases**.
-[Full-cohort association summaries](../results/router_mechanism/current/full_scalar/model_association_summary.csv)
+*Left: total forgetting and replay-reduction slopes in sparse optimizer
+× E cells at the original horizons. Right: positive values mean adding
+displacement reduces held-out trajectory RMSE. [All full-cohort association summaries](../results/router_mechanism/current/full_scalar/model_association_summary.csv)
 · [E=8 temporal effects by base](../results/router_mechanism/current/full_scalar/e8_temporal_base_signs.csv)
-· [Full-cohort slope and prediction figure](../results/router_mechanism/current/full_scalar/displacement_slopes_and_prediction.png)
-· [Input provenance](../results/router_mechanism/current/full_scalar/input_provenance.json).
+· [Input provenance](../results/router_mechanism/current/full_scalar/input_provenance.json).*
 
 Matching at the **first within-run learning crossing** (1.00 StarCoderData,
 0.12 WikiText) gives another counterexample to monotonicity. In the
@@ -323,8 +320,8 @@ expert-weight or hidden-representation changes.
 Each layer's hard displacement directly counts token assignments. The
 [per-layer endpoint records](../results/cross_sparsity/router_endpoint_layers.csv)
 already show that changes in load and changes in individual assignments are
-different. At the tested thresholds, the D₀ load-TV range across sparse
-cells is approximately **0.019–0.209**. Pretrained D₀–D₁ hard load overlap is
+different. At the tested thresholds, the D₀ load-TV range across individual sparse FT seeds is approximately
+**0.019–0.209** (0.022–0.200 across cell means). Pretrained D₀–D₁ hard load overlap is
 **0.48–0.61 on StarCoderData** and **0.89–0.95 on WikiText**. This is
 consistent with greater domain separation for StarCoderData but does not
 prove retained expert specialization. The aggregate expert-update row above
@@ -382,10 +379,13 @@ with the current fine-tuned weights but the base model's hard expert
 assignments. The current model still supplies soft gating probabilities.
 Define **R = natural loss − replay loss** and **W = replay loss − pretrained
 loss**, so F=R+W. Positive R is a causal reduction in loss from the particular
-inference-time intervention at those fixed weights. It does not show that
+inference-time intervention at those fixed weights, including any downstream
+activation changes caused by forcing the routes. It does not show that
 freezing routes during training would have the same effect, and it does not
-independently manipulate balance. Changes in expert weights, soft gate
-strengths, hidden representations and interactions remain in W.
+independently manipulate balance. W compares the whole fine-tuned and
+pretrained models under the same hard assignments, bundling changes in
+weights, soft gate strengths and representations. The decomposition
+allocates weight–route interactions differently depending on order.
 
 ![Signed replay benefit and optimizer switch-minus-match benefit, with paired document bootstrap intervals](../results/router_mechanism/current/figures/replay_conditional_intervals.png)
 
@@ -439,18 +439,23 @@ row averages three paired FT seeds. Δ means switch minus match.
 | 44 | −0.0045 | −0.0780 [−0.0811, −0.0747] | +0.0735 |
 
 The signed replay benefit is lower for the switched arm in **all nine**
-FT pairs at 1,920 and 3,200 steps. At 3,200, the absolute replay reductions
+FT pairs at 1,920 and 3,200 steps. At 960, the switch contrast is already
+negative for pretrained seeds 43 and 44, but positive for seed 42. At
+3,200, the absolute replay reductions
 R in the switched arm are **−0.760, −1.690, and −0.356** for bases 42,
 43 and 44; the corresponding matched-arm R values are −0.022, −0.158,
 and −0.278. All six conditional intervals exclude zero. The adverse ΔR spans
-approximately 100%, 100%, and 93% of scored-token weight across
-documents for seeds 42, 43, and 44, respectively. It is not a handful
+approximately 100%, 100%, and 93% of scored-token weight for bases 42, 43, and 44, respectively, after
+averaging each document's contrast across the three paired FT seeds. It is not a handful
 of outlier documents. This is a different estimand from seed-42
 matched-learning replay, which selects earlier or different-horizon
 states. No new counterfactual forward was run for this audit. We verified
 that the saved natural/replay/reverse loss arrays reduce to the logged
 values on identical scored D₀ documents. Old routes are not necessarily
-compatible with the fine-tuned experts and gating probabilities. These
+compatible with the fine-tuned experts and gating probabilities. In this
+switched 3,200-step cell, D₀ marginal load TV is 0.178–0.220 across
+individual seeds. Neither a low TV elsewhere nor a high TV here
+establishes whether the original assignments remain appropriate. These
 measurements establish the effect of the implemented replay at those
 states, not why it is adverse. Three of three pretrained bases agree in
 direction at both long horizons, with exact two-sided sign p=0.25.
@@ -494,7 +499,8 @@ approved pretrained-seed extension to check generalization. Isolating the
 causal effects of balance versus assignment changes would require a separate
 intervention that controls one while varying the other.
 
-**Reproducibility:** [Detailed verified cross-sparsity analysis](cross_sparsity_matched_learning_and_routing.md)
+**Reproducibility:** [Evidence and reproduction index](../results/router_mechanism/README.md)
+· [Detailed verified cross-sparsity analysis](cross_sparsity_matched_learning_and_routing.md)
 · [Mechanism methods and test families](router_mechanism_analysis_plan.md)
 · [Long-horizon replication design](sparsity_horizon_replication_plan.md)
 · [Selected-run manifest](../results/router_mechanism/current/selected_runs.csv)
