@@ -57,3 +57,5 @@ Sources: [raw comparison data](../results/e16/cross_sparsity_pretraining.csv),
 [dense pilot](sparsity_e1_finetune_pilot_complete.md),
 [E4 pilot](sparsity_e4_finetune_pilot_complete.md), and
 [E8 matched-learning analysis](matched_learning_analysis.md).
+
+**Update, 2026-11-29 09:26 Eastern:** The E16 pilot is complete with all 414 branches verified online. See the [E16 final pilot report](sparsity_e16_finetune_pilot_complete.md).

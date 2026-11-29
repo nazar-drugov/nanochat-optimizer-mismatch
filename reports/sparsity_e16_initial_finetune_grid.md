@@ -2,7 +2,7 @@
 
 **2026-11-29, 08:22 Eastern.** Seed-42 bases with fine-tuning seeds 1–3.
 All 360 initial branches completed successfully; six horizon analyses contain
-60 records each and zero divergent runs. Both rich-router capture policies
+60 records each and zero divergent runs. Rich-router capture
 passed the GPU canary (18 unique NPZs, 423,748,852 bytes). The first LR
 edge extension is running. W&B verification has confirmed the preceding 347
 branches; newer branches are syncing.
@@ -41,3 +41,5 @@ The coordinator will rerun selection after the extension.
 
 [Initial analysis JSON and extension plan](../results/e16/initial_grid/) ·
 [Pretraining manifest](../results/e16/base_manifest.json).
+
+**Final update, 09:26 Eastern:** Both extension waves completed, all 24 LR winners are interior, and 414/414 W&B histories verified. See [final pilot report](sparsity_e16_finetune_pilot_complete.md).

@@ -120,6 +120,8 @@ in 21–32 seconds. E16 data and seed-42 selection hashes confirmed. See
 reports/sparsity_e16_handoff.md.
 See `reports/nazar_e8_sparsity_pilot.md`.
 
+**2026-11-29 09:26 Eastern:** E16 coordinator 30865260 completed successfully at 09:22:12. All 414 branches, including 54 LR extension trials, verified in W&B. All 24 LR choices interior; 72 selected endpoint rows cross-checked. E1/E4/E16 pilot compute complete. See `reports/sparsity_e16_finetune_pilot_complete.md`. Cross-E matched-learning and router analyses remain.
+
 ## 1. Goal and where we are
 
 Measure whether fine-tuning a top-1 MoE language model with a different optimizer than it was
@@ -141,7 +143,7 @@ pretrained with (AdamW vs Muon) forgets more at matched learning, and how much o
 | Analysis (`scripts/analyze_finetune.py`) | Main-grid support done and reviewed; run without ℓ0 for every dataset/length |
 | Endpoint and within-run ℓ0 | **Agreed:** endpoint 1.50/0.25, within-run 1.00/0.12 (SC/WT) |
 | Forgetting contrast at ℓ0 | **Done**, paired seed SD and whole-support sensitivity; document bootstrap and routing share not yet run |
-| Other E (1, 4, 16) | All selected seed-42 bases complete. E1/E4 three-horizon FT pilots complete (405/414 verified W&B branches). E16 initial 360 branches complete, no divergence; four 2× edge jobs under Nazar coordinator 30865260. |
+| Other E (1, 4, 16) | All selected seed-42 bases complete. E1/E4 three-horizon FT pilots complete (405/414 verified W&B branches). E16 completed 414/414 branches and W&B verified at 09:26 Eastern Nov 29; all 24 choices bracketed. All three new sparsity pilots complete. |
 
 ## 2. Pretraining: design and results
 

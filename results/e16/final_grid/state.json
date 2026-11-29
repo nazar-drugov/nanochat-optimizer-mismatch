@@ -1,0 +1,21 @@
+{
+  "experts": 16,
+  "scratch": "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch",
+  "created": "2026-11-28T15:25:34",
+  "phase": "complete",
+  "updated": "2026-11-29T09:22:12",
+  "jobs": {},
+  "checkpoint_retention": "none",
+  "soft_router_policy": {
+    "capture": true,
+    "sample_size": 8192,
+    "sample_format": "logits"
+  },
+  "canary": {
+    "unique_npz": 18,
+    "npz_bytes": 423748852
+  },
+  "base_manifest": "/orcd/home/002/ndrugov/jobs/sparsity-20261127/e16/selection/base_manifest.json",
+  "selection": "/orcd/home/002/ndrugov/jobs/sparsity-20261127/e16/selection/lr_selection_3b.json",
+  "analysis": "/orcd/home/002/ndrugov/jobs/sparsity-20261127/e16/analysis"
+}
