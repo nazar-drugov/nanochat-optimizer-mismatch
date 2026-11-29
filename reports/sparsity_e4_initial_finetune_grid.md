@@ -41,3 +41,21 @@ learning and router inference await the finalized selections.
 
 Evidence: [initial grid analyses and next plan](../results/e4/initial_grid/),
 [pretraining manifest](../results/e4/base_manifest.json).
+
+## First LR extension, 2026-11-28 19:22 Eastern
+
+All 36 2× branches completed and are synced to W&B, bringing the grid to
+396 completed branches. The new 2× WikiText AdamW→Muon trial brackets the
+1× winner for all three lengths. Every StarCoderData 960-step winner is
+now interior. Three StarCoderData cells still choose the 2× Muon FT edge.
+
+| StarCoderData cell | Mean D1 NLL at 1× | Mean D1 NLL at 2× |
+|---|---:|---:|
+| AdamW→Muon, 60 steps | 1.655743 | 1.593501 |
+| AdamW→Muon, 240 steps | 1.327009 | 1.314648 |
+| Muon→Muon, 60 steps | 1.592253 | 1.562217 |
+
+Jobs 30887781 and 30887782 are testing 4× Muon FT on both pretraining
+bases at the three horizons and three FT seeds. This adds 18 branches.
+
+[First extension analyses and next plan](../results/e4/first_edge_round/).
