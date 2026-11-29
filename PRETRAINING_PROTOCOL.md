@@ -422,3 +422,20 @@ sbatch jobs/e8-main-adamw-s42.sbatch; sbatch jobs/e8-main-muon-s42.sbatch
 
 Each job runs its runs through `runs/pretrain_study.sh train` on one GPU, skips runs that
 already have `result.json`, and continues past a failed or diverged run.
+
+### Retrospective cross-sparsity analysis (2026-11-29)
+
+Harry requested a comparison with the already collected data, including all three
+research questions and router metrics. The seed-42 common cohort uses E=1/4/8/16
+with three FT seeds and the original three horizons in each dataset. Recompute
+D1-only selected LRs and verify source/paired data identity. The prior E8 endpoint
+targets 1.50 (SC) and 0.25 (WT) are proposed for cross-E because they fall inside
+all-seed common support [1.323367, 1.599343] and [0.169863, 0.329013]. Keep the
+paper's restricted minimum across endpoint polylines. Sensitivity over the
+whole common interval and measured-only/equality checks are included. Router
+metrics and signed replay terms use the same brackets; actual checkpoints and
+interpolated diagnostics are labeled distinctly. Pair the three FT seeds and
+bootstrap D0 documents conditional on selections; no seed-level population
+significance claimed. This is a retrospective analysis, not authorization for
+new training or a prospective threshold decision. See
+`reports/cross_sparsity_matched_learning_and_routing.md`.

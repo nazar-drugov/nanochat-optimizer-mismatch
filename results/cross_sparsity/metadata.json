@@ -1,0 +1,55 @@
+{
+  "expert_counts": [
+    1,
+    4,
+    8,
+    16
+  ],
+  "base_seed": 42,
+  "ft_seeds": [
+    1,
+    2,
+    3
+  ],
+  "horizons": {
+    "starcoderdata": [
+      60,
+      240,
+      960
+    ],
+    "wikitext103": [
+      60,
+      240,
+      720
+    ]
+  },
+  "analysis_paths": [
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e1/final_grid/starcoderdata-240.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e1/final_grid/starcoderdata-60.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e1/final_grid/starcoderdata-960.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e1/final_grid/wikitext103-240.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e1/final_grid/wikitext103-60.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e1/final_grid/wikitext103-720.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e4/final_grid/starcoderdata-240.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e4/final_grid/starcoderdata-60.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e4/final_grid/starcoderdata-960.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e4/final_grid/wikitext103-240.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e4/final_grid/wikitext103-60.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e4/final_grid/wikitext103-720.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e16/final_grid/starcoderdata-240.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e16/final_grid/starcoderdata-60.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e16/final_grid/starcoderdata-960.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e16/final_grid/wikitext103-240.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e16/final_grid/wikitext103-60.json",
+    "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/e16/final_grid/wikitext103-720.json"
+  ],
+  "manifest": "/home/hgo/jobs/cross-sparsity-analysis.UMzP4S/results/cross_sparsity/base_manifest.json",
+  "e8_included": true,
+  "explicit_targets": {
+    "endpoint": {
+      "starcoderdata": 1.5,
+      "wikitext103": 0.25
+    }
+  },
+  "note": "D1-only selected LR; support only unless caller supplies explicit approved targets"
+}

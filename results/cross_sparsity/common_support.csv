@@ -1,0 +1,9 @@
+expert_counts,dataset,estimand,horizon,support_min,support_max,supported
+"1,4,8,16",starcoderdata,endpoint,,1.3233666412215115,1.5993432161384995,True
+"1,4,8,16",starcoderdata,within-run,60,0.0,1.0354349296743828,True
+"1,4,8,16",starcoderdata,within-run,240,0.0,1.3781567122571479,True
+"1,4,8,16",starcoderdata,within-run,960,0.0,1.5993432161384995,True
+"1,4,8,16",wikitext103,endpoint,,0.16986332414588556,0.32901321919760695,True
+"1,4,8,16",wikitext103,within-run,60,0.0,0.11724244479824986,True
+"1,4,8,16",wikitext103,within-run,240,0.0,0.2207535942395915,True
+"1,4,8,16",wikitext103,within-run,720,0.0,0.32901321919760695,True

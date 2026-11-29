@@ -122,6 +122,8 @@ See `reports/nazar_e8_sparsity_pilot.md`.
 
 **2026-11-29 09:26 Eastern:** E16 coordinator 30865260 completed successfully at 09:22:12. All 414 branches, including 54 LR extension trials, verified in W&B. All 24 LR choices interior; 72 selected endpoint rows cross-checked. E1/E4/E16 pilot compute complete. See `reports/sparsity_e16_finetune_pilot_complete.md`. Cross-E matched-learning and router analyses remain.
 
+**2026-11-29 12:10 Eastern:** Cross-sparsity retrospective analysis complete on the common seed-42 cohort (288 selected endpoints, all source and data identities verified). Proposed endpoint targets SC 1.50 and WT 0.25 lie inside common support. Mismatch positive in all SC settings; WT Muon-base E1/E4 negative, no monotonic cross-E penalty. Router correlations and conditional paired-document replay analysis complete; hard routes account for 2.7–12.0% of forgetting in MoEs. New report `reports/cross_sparsity_matched_learning_and_routing.md` and `results/cross_sparsity/`. Additional pretraining-seed replication and any new checkpoint inference await scientific agreement.
+
 ## 1. Goal and where we are
 
 Measure whether fine-tuning a top-1 MoE language model with a different optimizer than it was

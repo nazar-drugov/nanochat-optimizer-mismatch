@@ -1,0 +1,39 @@
+{
+  "endpoint_runs": 288,
+  "endpoint_layer_records": 5760,
+  "matched_selections": 96,
+  "matched_layer_records": 1920,
+  "eval_set_identity": {
+    "D0/all": {
+      "sha256": "b1c09805d47c9535945c2c4dbf985a838e24b6bb3c7b2740e58b589e6bcce88a",
+      "rows": 512,
+      "seq_len": 2048,
+      "scored_tokens": 1047614,
+      "documents": 1474,
+      "packing": "bestfit"
+    },
+    "D1/starcoderdata": {
+      "sha256": "8f80101d2c4a81f802779402751408289933d8c9b3ad1de351e763687e01474d",
+      "rows": 512,
+      "seq_len": 2048,
+      "scored_tokens": 1047642,
+      "documents": 1446,
+      "packing": "bestfit"
+    },
+    "D1/wikitext103": {
+      "sha256": "2195d6c4869328e5e8e0d33a4529d4f598ef5bfb31a6d5f3703bf4d49ecb4d0a",
+      "rows": 512,
+      "seq_len": 2048,
+      "scored_tokens": 1048461,
+      "documents": 627,
+      "packing": "bestfit"
+    }
+  },
+  "support": "seed 42, original three horizons, per-horizon selected LR",
+  "interpolation": "same brackets/weights as matched forgetting; scalar diagnostic proxies, not measured states",
+  "correlation": "Spearman, equal mean across 10 layers then three FT seeds per design cell; E1 excluded; stratify dataset; no significance claims",
+  "soft_coverage": "E1/4/16 saved rich metrics; E8 missing; dense E1 excluded from correlations",
+  "hard_coverage": "all E have D0/D1 scored-token summary statistics; historical E8 lacks D1 endpoint hard IDs",
+  "flip_cause": "all-position attribution fractions comparable across sparsities; scored-only E4/16 additionally available",
+  "replay": "signed F_route and F_fixed interpolated linearly; cell share ratio of means"
+}

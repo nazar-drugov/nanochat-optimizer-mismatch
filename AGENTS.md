@@ -118,6 +118,9 @@ authors, not a single-agent project.
 
 ## Scientific reporting
 
+- Report negative, null, and contradictory results candidly, including
+  reversals across datasets, optimizers, and supported analysis choices.
+  Distinguish absence of a measured effect from insufficient evidence.
 - Preserve inexpensive potentially useful experimental evidence by default,
   even when it is not needed for the immediate analysis. In particular save
   actual model weights and optimizer state at measured intermediate as well as
