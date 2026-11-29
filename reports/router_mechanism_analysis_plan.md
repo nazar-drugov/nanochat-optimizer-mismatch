@@ -392,6 +392,56 @@ if inference interventions warrant it.
 
 ## 6. Inference, robustness and reporting
 
+### Proposed significance tests (2026-11-29 discussion)
+
+The unit of inference matters more than the choice of a nominal test.
+There are separate conditional-on-model document tests and tests that
+generalize over pretrained initializations.
+
+| Estimand | Proposed test | Unit and null hypothesis |
+|---|---|---|
+| D0 document Spearman association at an actual state | Two-sided, stratified permutation of document router scores, 10,000 draws | Document; no association under exchangeability within predetermined base-loss/length strata |
+| Document association across states, with fixed effects | Document-cluster bootstrap or null-centered cluster multiplier test for the regression slope | Complete document profiles; conditional slope = 0 at the evaluated model states |
+| Within-run/across-horizon association beyond progress | Fit conditional slopes within trajectories, aggregate paired FT trajectories within each base, assess consistency of base-level signs | Pretraining-seed block; association has no consistent direction across initializations |
+| Causal replay R at actual states | Paired D0 document bootstrap, 10,000 draws; null-centered cluster bootstrap if reporting a p-value | Same scored document in each intervention; expected token-weighted replay reduction = 0 |
+| Excess causal reduction ΔR under optimizer switch | Shared, paired document bootstrap for conditional contrast; base-level paired sign-randomization/sign test for generalization | Same document, same base and paired FT seeds, then independent pretrained-seed blocks; ΔR = 0 or no directional consistency |
+
+For document permutations, permute synchronized complete document profiles
+within a pretrained base and predetermined strata, across all paired states.
+Do not independently shuffle the same document at each checkpoint, or shuffle
+checkpoints/time labels (the trajectory is autocorrelated and nonstationary).
+Exchangeability within strata is an assumption; the adjusted fixed-effect
+slope and document-cluster resampling serve as the complementary check. Use
+the usual Monte Carlo permutation tail estimate with the observed statistic
+included in the denominator. A document test conditions on the trained models.
+
+For replay, the paired statistic is the difference of loss **sums** divided
+by the resampled scored-token count, not a mean of per-token or per-document
+ratios. Share the same document draw across natural/replay, optimizer arms,
+checkpoint times and paired seeds. Test signed absolute R and ΔR; use the
+bootstrap of the joint numerator/denominator only for meaningful R/F shares.
+An exact label-swap randomization test is not justified merely because two
+deterministic inference interventions were evaluated on the same documents.
+Use two-sided 95% intervals throughout and a prespecified directional R>0
+test if desired (a one-sided 5% test and a two-sided 95% interval have
+different cutoffs). Correlation and other signed contrasts are two-sided.
+
+The base-level sign test addresses whether the direction is consistently
+positive/negative, while sign-randomization of the mean requires symmetric
+or exchangeable signed effects under the null. Three independent paired
+base seeds permit only eight sign configurations: minimum attainable
+one-sided p=0.125, two-sided p=0.25. Five independent paired bases are the
+minimum for attainable one-sided p<.05, and six for two-sided. Three FT
+seeds per base are averaged for this generalization rather than counted as
+nine independent pretrained replicates. A tight document interval does not
+fix the lack of base-level power. Report all seed-level effects even where
+formal significance is unattainable. Predeclare a small family of primary
+D0 instability/balance metrics and apply Holm correction within the
+specified inferential family; layer/time and rich-metric discoveries are
+exploratory until replicated.
+
+### Interpretation and robustness
+
 | Proposed mechanism | Result that would strengthen it | Result that would weaken it |
 |---|---|---|
 | Loss of original routes causes forgetting | Displacement predicts document-level replay reduction and incremental F beyond learning; restoring assignments reduces loss | Association disappears after progress controls or mostly lies in W |
