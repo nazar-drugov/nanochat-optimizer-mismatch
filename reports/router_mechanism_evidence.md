@@ -87,6 +87,37 @@ cannot establish a scaling law. See [fit values](../results/cross_sparsity/log2_
 For E=8, see the separate [replicated long-horizon report](starcoderdata_long_main_report.md)
 and [endpoint versus within-run analysis](matched_learning_analysis.md).
 
+### How sensitive is the result to the validation sample?
+
+A secondary paired bootstrap resamples D₀ and D₁ documents independently
+between distributions, with shared draws across arms, horizons and FT seeds
+within each distribution. It recomputes **both** L and F, then reselects the
+minimum above the fixed target in each draw. LRs and models remain fixed.
+This accounts for uncertainty in the chosen endpoint or crossing, which
+the fixed-bracket replay intervals do not. At the primary targets, minimum
+complete pair support is 99.96% on StarCoderData and 100% on WikiText.
+
+| Switch comparison | Target | ΔF | 95% interval with L and F reselected |
+|---|---:|---:|---:|
+| StarCoderData, E=4 AdamW base | 1.50 | +0.145 | [+0.054, +0.146] |
+| WikiText, E=4 Muon base | 0.25 | −0.033 | [−0.039, −0.026] |
+| WikiText, E=1 Muon base | 0.25 | −0.004 | [−0.023, +0.018] |
+| WikiText, E=1 Muon base | 0.20 | −0.037 | [−0.039, −0.036] |
+| WikiText, E=1 Muon base | 0.30 | +0.052 | [+0.028, +0.079] |
+
+All eight StarCoderData contrasts still exclude zero on the positive side at
+1.50. The E=4 WikiText Muon-base reversal at 0.25 survives. The E=1 result
+at exactly 0.25 is uncertain even conditional on the trained models, though
+the sign robustly differs between targets 0.20 and 0.30. For E=16
+StarCoderData with an AdamW base, the positive ΔF remains while ΔR at 1.50
+is no longer clearly positive under reselection (95% interval
+[−0.0117, +0.0339]). At targets near the edge of support, many bootstrap
+draws can fail to bracket ℓ₀. We show those support fractions rather than
+extrapolating. [2×2 bootstrap estimates](../results/router_mechanism/current/threshold_bootstrap/threshold_bootstrap_arms.csv)
+· [Switch contrasts](../results/router_mechanism/current/threshold_bootstrap/threshold_bootstrap_switches.csv)
+· [Threshold support by seed](../results/router_mechanism/current/threshold_bootstrap/threshold_bootstrap_coverage.csv)
+· [Bootstrap input provenance](../results/router_mechanism/current/threshold_bootstrap/input_provenance.json).
+
 ### Does it replicate across pretrained initializations?
 
 At **E=8**, it does for the available endpoint evidence. The corresponding
@@ -127,6 +158,17 @@ is **+0.77 and +0.71**, compared with **+0.09 and +0.14** for MaxVio. This is a
 paired descriptive comparison, not a significance test over six independent
 training experiments. [Exact paired changes](../results/cross_sparsity/router_mismatch_cells.csv)
 · [Seed-level pairs](../results/cross_sparsity/router_mismatch_pairs.csv).
+
+At the actual E=8 StarCoderData endpoints, this displacement increase
+replicates across all three pretrained bases, both switch directions,
+and horizons 960, 1,920 and 3,200. At 3,200 the Muon-base switch changes
+D₀ displacement by **+7.0 to +12.6 percentage points** and MaxVio by
++0.231 to +0.510 across bases, yet total forgetting differs by only
+−0.0045 to +0.0349 at those equal-step endpoints. On WikiText the
+720-step displacement increase replicates, but seed-42 3,200-step
+comparisons reverse for both directions (−0.22 and −0.88 percentage
+points). Those are same-step checks, with uneven achieved learning.
+[All E=8 endpoint effects by pretrained base](../results/router_mechanism/current/full_scalar/e8_switch_at_actual_endpoints.csv).
 
 ### Does routing predict forgetting?
 
@@ -302,6 +344,18 @@ not confidence intervals.
 | Assignment flips from the preceding observation, mean across layers | 10.0–17.5% | 5.7–11.1% |
 | Per-expert retention of tokens routed there by the base, macro-average | 63.4–72.8% | 80.2–86.2% |
 | Cumulative FT expert-load CV, mean across layers | 0.074–0.100 | 0.040–0.046 |
+
+Using exact **adjacent** assignments rather than displacement changes
+also changes the answer. At E=4, after controlling learning, interval
+and run effects, the same-interval slope of ΔF on adjacent flips is
+negative in 2/4 StarCoderData settings and all 4 WikiText settings.
+For WikiText the earlier interval's flips have small positive associations
+with the following forgetting increment in all four settings. Neither
+pattern makes repeatable predictions across seeds: adding adjacent
+instability improves held-out FT predictions in only 6 of 12 folds per
+dataset. Including MaxVio alongside adjacent flips does not materially
+change the concurrent signs. [Adjacent and lagged controlled slopes](../results/router_mechanism/current/full_scalar/e4_adjacent_controlled_slopes.csv)
+· [Adjacent held-out test](../results/router_mechanism/current/full_scalar/e4_adjacent_heldout_ft_prediction.csv).
 
 The document-exposure fits separate two balance ideas: model-wide MaxVio
 and whether a particular document's tokens land on overloaded experts.

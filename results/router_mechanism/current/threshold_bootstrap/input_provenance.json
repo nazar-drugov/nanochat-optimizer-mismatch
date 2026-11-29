@@ -1,0 +1,13 @@
+{
+  "extraction_job": 30988948,
+  "n_complete_endpoint_curves": 144,
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 188341,
+  "inputs_sha256": {
+    "states.csv": "645a142c03aa2767d252d30a61ad701e7578e61e7f75a0b644361d94ed421432",
+    "documents_d0.npz": "f7a950ea4df1f47d29f8b1960e35804c8379c3e6812480c87dcfd6bed4535fdf",
+    "documents_d1_starcoderdata.npz": "542bedfe600715461235cef44935c13654be6e84ce571c1825e11585e30913db",
+    "documents_d1_wikitext103.npz": "50e65b2332f8adfecf9a0c9e6364ced950658f129d3957d51aecbac941d16ae4"
+  },
+  "source": "Verified archived selected endpoints, independent D0/D1 document draws; same draws across models, paired FT seeds, and horizon endpoints, with fixed tuned LRs."
+}

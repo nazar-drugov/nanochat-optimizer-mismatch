@@ -185,6 +185,68 @@ cannot establish a scaling law. See <a href="../results/cross_sparsity/log2_scal
 <a href="../results/cross_sparsity/threshold_sensitivity.png">learning-threshold sensitivity</a>.
 For E=8, see the separate <a href="starcoderdata_long_main_report.md">replicated long-horizon report</a>
 and <a href="matched_learning_analysis.md">endpoint versus within-run analysis</a>.</p>
+<h3 id="how-sensitive-is-the-result-to-the-validation-sample">How sensitive is the result to the validation sample?</h3>
+<p>A secondary paired bootstrap resamples D₀ and D₁ documents independently
+between distributions, with shared draws across arms, horizons and FT seeds
+within each distribution. It recomputes <strong>both</strong> L and F, then reselects the
+minimum above the fixed target in each draw. LRs and models remain fixed.
+This accounts for uncertainty in the chosen endpoint or crossing, which
+the fixed-bracket replay intervals do not. At the primary targets, minimum
+complete pair support is 99.96% on StarCoderData and 100% on WikiText.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Switch comparison</th>
+<th style="text-align:right">Target</th>
+<th style="text-align:right">ΔF</th>
+<th style="text-align:right">95% interval with L and F reselected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StarCoderData, E=4 AdamW base</td>
+<td style="text-align:right">1.50</td>
+<td style="text-align:right">+0.145</td>
+<td style="text-align:right">[+0.054, +0.146]</td>
+</tr>
+<tr>
+<td>WikiText, E=4 Muon base</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">−0.033</td>
+<td style="text-align:right">[−0.039, −0.026]</td>
+</tr>
+<tr>
+<td>WikiText, E=1 Muon base</td>
+<td style="text-align:right">0.25</td>
+<td style="text-align:right">−0.004</td>
+<td style="text-align:right">[−0.023, +0.018]</td>
+</tr>
+<tr>
+<td>WikiText, E=1 Muon base</td>
+<td style="text-align:right">0.20</td>
+<td style="text-align:right">−0.037</td>
+<td style="text-align:right">[−0.039, −0.036]</td>
+</tr>
+<tr>
+<td>WikiText, E=1 Muon base</td>
+<td style="text-align:right">0.30</td>
+<td style="text-align:right">+0.052</td>
+<td style="text-align:right">[+0.028, +0.079]</td>
+</tr>
+</tbody>
+</table></div>
+<p>All eight StarCoderData contrasts still exclude zero on the positive side at
+1.50. The E=4 WikiText Muon-base reversal at 0.25 survives. The E=1 result
+at exactly 0.25 is uncertain even conditional on the trained models, though
+the sign robustly differs between targets 0.20 and 0.30. For E=16
+StarCoderData with an AdamW base, the positive ΔF remains while ΔR at 1.50
+is no longer clearly positive under reselection (95% interval
+[−0.0117, +0.0339]). At targets near the edge of support, many bootstrap
+draws can fail to bracket ℓ₀. We show those support fractions rather than
+extrapolating. <a href="../results/router_mechanism/current/threshold_bootstrap/threshold_bootstrap_arms.csv">2×2 bootstrap estimates</a>
+· <a href="../results/router_mechanism/current/threshold_bootstrap/threshold_bootstrap_switches.csv">Switch contrasts</a>
+· <a href="../results/router_mechanism/current/threshold_bootstrap/threshold_bootstrap_coverage.csv">Threshold support by seed</a>
+· <a href="../results/router_mechanism/current/threshold_bootstrap/input_provenance.json">Bootstrap input provenance</a>.</p>
 <h3 id="does-it-replicate-across-pretrained-initializations">Does it replicate across pretrained initializations?</h3>
 <p>At <strong>E=8</strong>, it does for the available endpoint evidence. The corresponding
 three-base F(ℓ₀) table (means ± SD across pretrained-base means) is:</p>
@@ -241,6 +303,16 @@ is <strong>+0.77 and +0.71</strong>, compared with <strong>+0.09 and +0.14</stro
 paired descriptive comparison, not a significance test over six independent
 training experiments. <a href="../results/cross_sparsity/router_mismatch_cells.csv">Exact paired changes</a>
 · <a href="../results/cross_sparsity/router_mismatch_pairs.csv">Seed-level pairs</a>.</p>
+<p>At the actual E=8 StarCoderData endpoints, this displacement increase
+replicates across all three pretrained bases, both switch directions,
+and horizons 960, 1,920 and 3,200. At 3,200 the Muon-base switch changes
+D₀ displacement by <strong>+7.0 to +12.6 percentage points</strong> and MaxVio by
++0.231 to +0.510 across bases, yet total forgetting differs by only
+−0.0045 to +0.0349 at those equal-step endpoints. On WikiText the
+720-step displacement increase replicates, but seed-42 3,200-step
+comparisons reverse for both directions (−0.22 and −0.88 percentage
+points). Those are same-step checks, with uneven achieved learning.
+<a href="../results/router_mechanism/current/full_scalar/e8_switch_at_actual_endpoints.csv">All E=8 endpoint effects by pretrained base</a>.</p>
 <h3 id="does-routing-predict-forgetting">Does routing predict forgetting?</h3>
 <p>These rank correlations compare the 12 sparse optimizer × E cell means per
 dataset at the common endpoint learning target. They do not test temporal
@@ -523,6 +595,17 @@ not confidence intervals.</p>
 </tr>
 </tbody>
 </table></div>
+<p>Using exact <strong>adjacent</strong> assignments rather than displacement changes
+also changes the answer. At E=4, after controlling learning, interval
+and run effects, the same-interval slope of ΔF on adjacent flips is
+negative in 2/4 StarCoderData settings and all 4 WikiText settings.
+For WikiText the earlier interval's flips have small positive associations
+with the following forgetting increment in all four settings. Neither
+pattern makes repeatable predictions across seeds: adding adjacent
+instability improves held-out FT predictions in only 6 of 12 folds per
+dataset. Including MaxVio alongside adjacent flips does not materially
+change the concurrent signs. <a href="../results/router_mechanism/current/full_scalar/e4_adjacent_controlled_slopes.csv">Adjacent and lagged controlled slopes</a>
+· <a href="../results/router_mechanism/current/full_scalar/e4_adjacent_heldout_ft_prediction.csv">Adjacent held-out test</a>.</p>
 <p>The document-exposure fits separate two balance ideas: model-wide MaxVio
 and whether a particular document's tokens land on overloaded experts.
 In E=4, leave-one-document-out overload exposure has a positive
