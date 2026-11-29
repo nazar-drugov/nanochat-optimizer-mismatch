@@ -15,6 +15,7 @@ from nanochat.pretrain_sweep import (
     OPTIMIZERS, completed_base_manifest, load_base_manifest,
     render_finetune_job, resolve_base_pin,
 )
+from nanochat.train_config import file_sha256
 from scripts.finetune import checkpoint_steps
 from scripts.run_sparsity_workflow import (
     Coordinator, HORIZONS, ft_extensions, load, store, storage_requirements_gb,
@@ -124,16 +125,43 @@ def check_control(old, new):
 
 
 def check_control_configs(old, new):
-    for key in ('model_config','data','cell','warmup_steps','decay_steps','checkpoint_steps'):
+    for key in ('model_config','cell','warmup_steps','decay_steps','checkpoint_steps'):
         check(old[key]==new[key],f'repeated control configuration differs: {key}')
+    check(data_identity(old['data'])==data_identity(new['data']),
+          'repeated control data identity differs')
     for key in ('model_sha256','step'):
         check(old['base'][key]==new['base'][key],f'repeated control base differs: {key}')
     # Main length, branch list, and explicit warmup flag are scheduling syntax.
     # Resolved warmup/decay and the actual horizon were checked above.
-    excluded = {'base_manifest','train_tokens','branch_tokens','seeds','lrs','out_root','warmup_steps'}
+    excluded = {'base_manifest','train_tokens','branch_tokens','seeds','lrs','out_root','warmup_steps',
+                'ft_data_dir','d0_file'}
     a,b = old['args'],new['args']
     check({k:v for k,v in a.items() if k not in excluded}=={k:v for k,v in b.items() if k not in excluded},
           'repeated control scientific arguments differ')
+
+
+def data_identity(data):
+    """Compare actual file fingerprints, not account-local absolute input paths."""
+    return {'ft_train_files':data['ft_train_files'],
+            'eval_sets':{name:{k:v for k,v in ev.items() if k!='file'}
+                         for name,ev in data['eval_sets'].items()}}
+
+
+def verify_local_data(scratch, dataset, original):
+    """Rehash every input when reusing a pilot owned by the other account."""
+    folder=scratch/'finetune_data'/dataset
+    training=original['ft_train_files']
+    files=sorted(folder.glob('*.parquet'))
+    check(files and files[-1].name==Path(original['eval_sets']['D1']['file']).name,
+          'cross-owner D1 must be the same last parquet file')
+    paths=files[:-1]
+    check({p.name for p in paths}==set(training),'cross-owner training files differ')
+    for path in paths:
+        check(file_sha256(path)==training[path.name],f'cross-owner training hash differs: {path}')
+    for name,ev in original['eval_sets'].items():
+        path=(scratch/'heldout/fineweb-edu-100b/d0.parquet' if name=='D0'
+              else folder/Path(ev['file']).name)
+        check(file_sha256(path)==ev['sha256'],f'cross-owner {name} hash differs: {path}')
 
 
 class Continuation(Coordinator):
@@ -166,8 +194,10 @@ class Continuation(Coordinator):
 
     def load_original(self):
         state = load(self.prior/'state.json')
-        check(state['phase']=='complete' and state['experts']==self.e and Path(state['scratch'])==self.scratch,
-              'original workflow must be complete on this owner scratch')
+        check(state['phase']=='complete' and state['experts']==self.e,
+              'original workflow must be complete for this architecture')
+        original_scratch=Path(state['scratch'])
+        self.short_root=original_scratch/f'finetune_pilot_e{self.e}'
         pin = load(Path(state['base_manifest']))
         selection = load(Path(state['selection']))
         self.frozen(self.selection/'lr_selection_3b.json',selection)
@@ -184,6 +214,11 @@ class Continuation(Coordinator):
                 selected_rates(a,self.e,dataset,horizon)
                 original[dataset][horizon] = a
                 self.frozen(self.selection/f'{dataset}-{horizon}.json',a)
+            if original_scratch!=self.scratch:
+                # Previous authoritative configurations carry the exact input
+                # hashes, which remain valid across readable public roots.
+                example=Path(original[dataset][HORIZONS[dataset][-1]]['source_runs'][0])
+                verify_local_data(self.scratch,dataset,load(example/'config.json')['data'])
         return selection, pin, original
 
     def run_wave(self, label, generate, required):
@@ -298,8 +333,10 @@ class Continuation(Coordinator):
         else:
             selection,pin,decisions = self.load_original()
             status = load(self.long/'state.json')
-            check(status['phase']=='complete' and status['experts']==self.e and Path(status['pilot_root'])==self.pilot_root,
+            check(status['phase']=='complete' and status['experts']==self.e and
+                  Path(status['pilot_root']).name==f'finetune_pilot_long_e{self.e}',
                   'long pilot must be complete before replication')
+            self.pilot_root=Path(status['pilot_root'])
             datasets = DATASETS
             horizon_map = {d:(*HORIZONS[d], *LONG) for d in datasets}
             for d,t in itertools.product(datasets,LONG):

@@ -76,3 +76,17 @@ Work roots `/home/hgo/jobs/sparsity-continuation-20261129/e{E}-long`.
 Nazar acknowledged the E16 allocation request; launch confirmation pending
 via message `M-20261129-173434-harry`. Replica submissions remain gated
 on the completed long pilots. Hourly monitor resumed.
+
+## E16 fallback ownership (2026-11-29 14:38 Eastern)
+
+Nazar acknowledged both launch requests without claiming E16 while his
+GH130 work is active. Harry's previous unclaimed-E16 allocation preference
+authorizes queueing under hgo after E1/E4 at lower priority. The outstanding
+request was explicitly withdrawn through message M-20261129-193626-harry,
+read by the counterpart agent; no Nazar E16 continuation work directory or
+job exists. Hgo will reuse the two actual Nazar seed-42 model pins read-only
+(no checkpoint copying), use its own verified D0/D1 and training files, and
+save new E16 long-pilot evidence under HARRY_SCRATCH. All seven SC and three
+WT input hashes match the original E16 configuration; verify again before
+launch. New base-seed replication allocation remains subject to actual
+capacity after the global long-pilot barrier. No pretraining LR retune.

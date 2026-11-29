@@ -6,7 +6,7 @@ import pytest
 
 from scripts.run_sparsity_continuation import (
     DATASETS, HORIZONS, LONG, PAIRS, SEEDS, check_control, check_control_configs, group_selected,
-    initial_rates, render_trial, selected_rates, unique_states,
+    initial_rates, render_trial, selected_rates, unique_states, verify_local_data,
 )
 from scripts.run_sparsity_workflow import ft_extensions, storage_requirements_gb
 
@@ -70,18 +70,41 @@ def test_selected_rates_reject_edge():
 
 
 def test_repeat_config_ignores_schedule_syntax_but_not_science():
-    cfg = dict(model_config={'n_experts':4}, data={'ft_train_files':{'a':'sha'}}, cell={'ft_steps':240},
+    cfg = dict(model_config={'n_experts':4}, data={'ft_train_files':{'a':'sha'},
+               'eval_sets':{'D0':{'sha256':'d0','file':'/owner-a/input'}}}, cell={'ft_steps':240},
                warmup_steps=8,decay_steps=48,checkpoint_steps=[2,240],
                base={'model_sha256':'base-sha','step':11445},
                args={'train_tokens':15728640,'branch_tokens':[3932160], 'warmup_steps':None,
                      'total_batch_size':65536,'eval_packing':'bestfit'})
     repeated={**cfg,'args':{**cfg['args'],'train_tokens':3932160,'branch_tokens':[15728640,209715200],
                             'warmup_steps':8}}
+    repeated['data']={**cfg['data'],'eval_sets':{'D0':{'sha256':'d0','file':'/owner-b/input'}}}
     check_control_configs(cfg,repeated)
     with pytest.raises(ValueError,match='scientific arguments'):
         check_control_configs(cfg,{**repeated,'args':{**repeated['args'],'total_batch_size':32768}})
     with pytest.raises(ValueError,match='base differs'):
         check_control_configs(cfg,{**repeated,'base':{**cfg['base'],'model_sha256':'wrong'}})
+    with pytest.raises(ValueError,match='data identity differs'):
+        check_control_configs(cfg,{**repeated,'data':{**repeated['data'],'ft_train_files':{'a':'wrong'}}})
+
+
+def test_cross_owner_preflight_hashes_actual_local_inputs(tmp_path):
+    from nanochat.train_config import file_sha256
+    folder=tmp_path/'finetune_data/starcoderdata';folder.mkdir(parents=True)
+    d0=tmp_path/'heldout/fineweb-edu-100b/d0.parquet';d0.parent.mkdir(parents=True)
+    train=folder/'train_00000.parquet'; val=folder/'val_00000.parquet'
+    for p in (d0,train,val):p.write_text(p.name)
+    data={'ft_train_files':{train.name:file_sha256(train)},'eval_sets':{
+        'D0':{'file':'/old/d0.parquet','sha256':file_sha256(d0)},
+        'D1':{'file':'/old/val_00000.parquet','sha256':file_sha256(val)}}}
+    verify_local_data(tmp_path,'starcoderdata',data)
+    stray=folder/'other.parquet';stray.write_text('extra')
+    with pytest.raises(ValueError,match='training files differ'):
+        verify_local_data(tmp_path,'starcoderdata',data)
+    stray.unlink()
+    train.write_text('changed')
+    with pytest.raises(ValueError,match='training hash differs'):
+        verify_local_data(tmp_path,'starcoderdata',data)
 
 
 def test_replica_renderer_no_unselected_short_horizon(tmp_path):
