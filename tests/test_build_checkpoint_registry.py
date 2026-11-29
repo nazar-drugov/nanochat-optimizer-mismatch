@@ -234,6 +234,17 @@ def test_new_sparsity_pilot_roots_are_separate_from_legacy_archive(tmp_path):
     assert rows[str(wrong)]["validity"] == "needs_review"
 
 
+def test_long_pilot_and_replicated_stage_roots(tmp_path):
+    scratch, pool, nazar_ft, nazar_legacy = roots(tmp_path)
+    long = make_ft(nazar_legacy, stage="finetune_pilot_long_e16", n_experts=16, length=1920)
+    replicated = make_ft(scratch, stage="finetune_replicated_e4", n_experts=4, length=3200)
+    runs, _, warnings = r.build_registry(scratch, pool, nazar_ft, nazar_legacy)
+    assert not warnings
+    rows = {row["run_dir"]: row for row in runs}
+    assert rows[str(long)]["validity"] == "valid" and rows[str(long)]["owner"] == "ndrugov"
+    assert rows[str(replicated)]["validity"] == "valid"
+
+
 def test_nazar_public_pilot_keeps_distinct_paths_and_base_identity(tmp_path):
     scratch, pool, nazar_ft, nazar_legacy = roots(tmp_path)
     public = tmp_path / "nazar_public"

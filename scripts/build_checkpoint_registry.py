@@ -41,7 +41,9 @@ BASE_EVAL_NAMES = ("base_arrays.npz", "base_metrics.json", "eval_set_D0.pt", "ev
 SCIENTIFIC_FT_ROOTS = {"finetune_pilot", "finetune_main", "finetune_pilot_long",
                        "finetune_pilot_long_wikitext103", "finetune_main_long",
                        "finetune_pilot_e1", "finetune_pilot_e4", "finetune_pilot_e8", "finetune_pilot_e16"}
-NEW_E_FT_ROOT = re.compile(r"finetune_pilot_e(1|4|8|16)$")
+SCIENTIFIC_FT_ROOTS.update(f"finetune_{stage}_e{e}" for stage in ("pilot_long", "replicated")
+                           for e in (1, 4, 8, 16))
+NEW_E_FT_ROOT = re.compile(r"finetune_(?:pilot|pilot_long|replicated)_e(1|4|8|16)$")
 RUN_FIELDS = (
     "run_key", "owner", "relative_id", "stage", "run_type", "validity", "status", "run_name",
     "availability", "run_dir", "pool_run_dir", "dataset", "base_run", "base_seed", "pretrain_optimizer",

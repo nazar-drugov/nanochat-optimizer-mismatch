@@ -784,6 +784,8 @@ def main(argv=None):
     parser.add_argument("--total-batch-size", type=int, default=65_536)
     parser.add_argument("--device-batch-size", type=int, default=32)
     parser.add_argument("--warmup-ratio", type=float, default=0.03, help="same in every cell (spec: 2-5%%)")
+    parser.add_argument("--warmup-steps", type=int, default=None,
+                        help="explicit shared warmup length; defaults to ceil(warmup_ratio * main steps)")
     parser.add_argument("--warmdown-ratio", type=float, default=0.2, help="linear decay to 0 over the last fraction")
     parser.add_argument("--weight-decay", type=float, default=0.0, help="spec: 0 in fine-tuning")
     parser.add_argument("--grad-clip", type=float, default=1.0)
@@ -813,9 +815,14 @@ def main(argv=None):
     for name, grid in lrs.items():  # cell directories are named by lr_tag (3 significant digits)
         if len({lr_tag(lr) for lr in grid}) != len(grid):
             parser.error(f"--lrs {name}: learning rates must differ in their first 3 significant digits")
+    if args.warmup_steps is not None and args.warmup_steps < 0:
+        parser.error("--warmup-steps must be nonnegative")
     for tokens in (args.train_tokens, *args.branch_tokens):
         if tokens % args.total_batch_size:
             parser.error("--train-tokens and --branch-tokens must be multiples of --total-batch-size")
+        length = tokens // args.total_batch_size
+        if args.warmup_steps is not None and args.warmup_steps > length - round(args.warmdown_ratio * length):
+            parser.error("--warmup-steps overlaps a branch's decay phase")
 
     base_dir, base_step, model_path, model_sha256, pin = resolve_finetune_base(args, parser)
     device_type = autodetect_device_type() if args.device_type == "" else args.device_type
@@ -915,7 +922,8 @@ def main(argv=None):
         "main_steps": args.train_tokens // args.total_batch_size,
         "branch_steps": [t // args.total_batch_size for t in args.branch_tokens],
         # warmup is fixed in steps by the main length, so every branch length shares it
-        "warmup": math.ceil(args.warmup_ratio * (args.train_tokens // args.total_batch_size)),
+        "warmup": (args.warmup_steps if args.warmup_steps is not None else
+                   math.ceil(args.warmup_ratio * (args.train_tokens // args.total_batch_size))),
         "accum": args.total_batch_size // (args.device_batch_size * seq_len),
     }
     for optimizer_name, grid in lrs.items():

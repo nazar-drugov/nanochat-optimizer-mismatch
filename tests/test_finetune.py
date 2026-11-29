@@ -385,8 +385,10 @@ def test_decay_branches_equal_separate_runs(tiny_setup):
                        "--ft-data-dir", str(tiny_setup["ft"]), "--ft-name", "tiny", "--d0-file", str(tiny_setup["d0"]),
                        "--out-root", str(out), "--device-type", "cpu", "--eval-tokens", "512",
                        "--eval-batch-size", "4", "--train-tokens", str(tokens), "--total-batch-size", "128",
+                       "--warmup-steps", "1", "--warmup-ratio", ".5",
                        "--device-batch-size", "2", "--checkpoint-retention", "none", "--no-soft-router-capture", *common])
         single = json.loads((out / "tiny-base" / "tiny" / "muon-lr0.003-s1" / "result.json").read_text())
+        assert single["warmup_steps"] == 1
         branch_result = results[f"muon-lr0.003-s1-{branch}"]
         assert single["data_fingerprint"] == branch_result["data_fingerprint"]
         assert [c["step"] for c in single["curve"]] == [c["step"] for c in branch_result["curve"]]

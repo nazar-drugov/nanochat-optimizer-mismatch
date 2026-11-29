@@ -439,3 +439,13 @@ bootstrap D0 documents conditional on selections; no seed-level population
 significance claimed. This is a retrospective analysis, not authorization for
 new training or a prospective threshold decision. See
 `reports/cross_sparsity_matched_learning_and_routing.md`.
+
+### Long-horizon completion and pretrained-seed replication (2026-11-29)
+
+Harry approved the plan in `reports/sparsity_horizon_replication_plan.md`:
+E1/4/16 seed-42, 1,920/3,200-step independent D1 LR selections in both
+corpora, with short anchor controls; after all three pilots finish, seed43/44
+pretraining at existing selected full-budget LR and FT replication at the
+exact seed-42 optimal LR for every horizon, including missing E8 WikiText
+long replicas. No new pretraining or replica FT LR sweeps. Rich FT capture
+only under current storage limits; preserve current pretraining checkpoints.

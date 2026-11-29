@@ -1,0 +1,329 @@
+"""Continue approved sparsity pilots and fixed-LR replication in separate stages.
+
+Use the completed original workflow as the source of immutable seed-42 inputs.
+The long-pilot stage never submits pretraining. The replication stage requires a
+completed long pilot (E8 already has one) and never submits an LR sweep.
+"""
+import argparse
+from collections import defaultdict
+import fcntl
+import itertools
+import math
+from pathlib import Path
+
+from nanochat.pretrain_sweep import (
+    OPTIMIZERS, completed_base_manifest, load_base_manifest,
+    render_finetune_job, resolve_base_pin,
+)
+from scripts.finetune import checkpoint_steps
+from scripts.run_sparsity_workflow import (
+    Coordinator, HORIZONS, ft_extensions, load, store, storage_requirements_gb,
+    verify_soft_canary,
+)
+
+LONG = (1920, 3200)
+DATASETS = tuple(HORIZONS)
+PAIRS = tuple(itertools.product(OPTIMIZERS, repeat=2))
+SEEDS = (1, 2, 3)
+BATCH = 65536
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def selected_rates(analysis, experts, dataset, horizon):
+    check((analysis.get('dataset'), analysis.get('steps'), analysis.get('n_experts', 8)) ==
+          (dataset, horizon, experts), 'wrong LR selection cohort')
+    check(sorted(analysis.get('seeds', [])) == list(SEEDS) and
+          not analysis.get('lr_selection_source') and not analysis.get('edge_winners'),
+          'selection must be independent, bracketed, and use seeds 1–3')
+    expected = {f'e{experts}-main-{opt}-s42' for opt in OPTIMIZERS}
+    rates = {}
+    for row in analysis['lr_selection']:
+        if not row['selected']:
+            continue
+        check(row['base_run'] in expected and not row['edge'] and row['seeds'] == 3 and
+              not row['diverged_seeds'], 'bad selected pilot LR')
+        key = (row['base_run'].split('-')[2], row['ft_optimizer'])
+        check(key not in rates and math.isfinite(row['lr']) and row['lr'] > 0, 'invalid or duplicate LR')
+        rates[key] = row['lr']
+    check(set(rates) == set(PAIRS), 'incomplete four-pair LR selection')
+    return rates
+
+
+def initial_rates(short_analyses, experts):
+    return {dataset: {pair: tuple(lr * f for f in (.25, .5, 1.))
+                      for pair, lr in selected_rates(short_analyses[dataset], experts, dataset,
+                                                     HORIZONS[dataset][-1]).items()}
+            for dataset in DATASETS}
+
+
+def group_selected(analyses, experts, dataset, horizons):
+    """Group exactly equal winning rates; no unselected lengths or rounded identities."""
+    grouped = defaultdict(list)
+    for horizon in horizons:
+        for (pre, ft), lr in selected_rates(analyses[horizon], experts, dataset, horizon).items():
+            grouped[pre, ft, lr].append(horizon)
+    tags = defaultdict(set)
+    for pre, ft, lr in grouped:
+        tag = f'{lr:.3g}'
+        check(tag not in tags[pre, ft], 'selected rates collide in 3-digit run directory tags')
+        tags[pre, ft].add(tag)
+    return [(pre, ft, lr, tuple(steps)) for (pre, ft, lr), steps in sorted(grouped.items())]
+
+
+def unique_states(horizons):
+    """Count distinct measured states, sharing the pre-decay prefix only."""
+    return len({(step, horizon if step > horizon - round(.2*horizon) else 0)
+                for horizon in horizons for step in checkpoint_steps(horizon, round(.2*horizon))})
+
+
+def render_trial(experts, dataset, pre, ft, base_seed, lr, horizons, seeds, root, scratch, repo, manifest):
+    horizons = tuple(sorted(horizons))
+    check(horizons and len(set(horizons)) == len(horizons) and all(t in (*HORIZONS[dataset], *LONG) for t in horizons),
+          'unexpected or duplicate horizon')
+    base = f'e{experts}-main-{pre}-s{base_seed}'
+    name = f'ft-{base}-{dataset}-{ft}-lr{lr:.3g}'
+    extra = ['--out-root', root, '--train-tokens', horizons[0]*BATCH,
+             '--total-batch-size', BATCH, '--device-batch-size', 32,
+             '--warmup-steps', 8, '--warmdown-ratio', .2, '--weight-decay', 0,
+             '--grad-clip', 1, '--non-matrix-lr-scale', .1, '--eval-packing', 'bestfit',
+             '--eval-tokens', 1048576, '--checkpoint-spacing', 'log',
+             '--checkpoint-retention', 'none', '--soft-router-capture', '--soft-router-sample-size', 8192,
+             '--soft-router-sample-format', 'logits']
+    if len(horizons) > 1:
+        extra += ['--branch-tokens', *[t*BATCH for t in horizons[1:]]]
+    return name, render_finetune_job(name, base, dataset, scratch/'finetune_data'/dataset,
+                                    scratch/'heldout/fineweb-edu-100b/d0.parquet', ft, [lr], '06:00:00', repo,
+                                    seeds=seeds, scratch_base=scratch, extra_args=extra, base_manifest=manifest)
+
+
+def check_control(old, new):
+    """Validate repeated short branches with the exact same peak LR and stream."""
+    for key in ('status', 'lr', 'warmup_steps', 'decay_steps', 'data_fingerprint', 'steps_completed'):
+        check(old[key] == new[key], f'repeated short control differs in {key}')
+    check(old['status'] == 'completed', 'short control did not complete')
+    for key in ('loss_d0', 'loss_d1', 'learning', 'forgetting'):
+        check(math.isclose(old['curve'][-1][key], new['curve'][-1][key], rel_tol=0, abs_tol=5e-5),
+              f'repeated short control {key} differs beyond 5e-5 nats/token')
+
+
+class Continuation(Coordinator):
+    def __init__(self, args):
+        super().__init__(args)
+        self.mode = args.mode
+        self.prior = args.prior_work_dir.resolve() if args.prior_work_dir else None
+        self.long = args.long_work_dir.resolve() if args.long_work_dir else None
+        self.barrier = args.pilot_barrier.resolve() if args.pilot_barrier else None
+        self.pilot_root = self.scratch/f'finetune_pilot_long_e{self.e}'
+        self.replica_root = self.scratch/f'finetune_replicated_e{self.e}'
+        self.short_root = self.scratch/f'finetune_pilot_e{self.e}'
+        self.manifest = self.selection/'base_manifest.json' if self.e != 8 else None
+        check(self.checkpoint_retention == 'none' and self.soft_policy ==
+              {'capture': True, 'sample_size':8192, 'sample_format':'logits'}, 'continuation retention policy must match approved rich capture')
+        identity = dict(mode=self.mode, prior=str(self.prior), long=str(self.long), barrier=str(self.barrier),
+                        checkpoint_retention=self.checkpoint_retention, soft_policy=self.soft_policy)
+        p = self.work/'continuation.json'
+        if p.exists():
+            check(load(p) == identity, 'continuation plan changed on resume')
+        else:
+            store(p, identity)
+
+    def frozen(self, path, value):
+        if path.exists():
+            check(load(path) == value, f'input changed on resume: {path}')
+        else:
+            store(path, value)
+        return path
+
+    def load_original(self):
+        state = load(self.prior/'state.json')
+        check(state['phase']=='complete' and state['experts']==self.e and Path(state['scratch'])==self.scratch,
+              'original workflow must be complete on this owner scratch')
+        pin = load(Path(state['base_manifest']))
+        selection = load(Path(state['selection']))
+        self.frozen(self.selection/'lr_selection_3b.json',selection)
+        pins = load_base_manifest(self.frozen(self.selection/'seed42_manifest.json',pin))
+        for opt in OPTIMIZERS:
+            choice = selection[opt]; base = resolve_base_pin(f'e{self.e}-main-{opt}-s42', pins)
+            check(choice['status']=='selected' and choice['seed']==42 and choice['n_experts']==self.e and
+                  choice['full_lr']==base.matrix_lr, 'pretraining LR selection/pin disagreement')
+        original = {}
+        for dataset in DATASETS:
+            original[dataset] = {}
+            for horizon in HORIZONS[dataset]:
+                a = load(self.prior/'analysis'/f'{dataset}-{horizon}'/'analysis.json')
+                selected_rates(a,self.e,dataset,horizon)
+                original[dataset][horizon] = a
+                self.frozen(self.selection/f'{dataset}-{horizon}.json',a)
+        return selection, pin, original
+
+    def run_wave(self, label, generate, required):
+        done = self.work/label/'scheduler_complete.json'
+        if done.exists():
+            return
+        self.reserve_storage(required,label)
+        self.wave(label,generate)
+        self.release_ft_storage(label)
+        store(done, {'completed':True})
+
+    def ft_wave(self, label, specs, root):
+        # Each spec is (dataset, pre, ft, base seed, LR, lengths, FT seeds).
+        states = sum(unique_states(horizons)*len(seeds) for _,_,_,_,_,horizons,seeds in specs)
+        finals = sum(len(horizons)*len(seeds) for _,_,_,_,_,horizons,seeds in specs)
+        requirement = storage_requirements_gb(self.e,0,**self.soft_policy,retention='none',states=states,finals=finals)
+        requirement = {tier: value+2.0 for tier,value in requirement.items()}
+        def generate(directory):
+            names = set()
+            for dataset,pre,ft,base_seed,lr,horizons,seeds in specs:
+                name, job = render_trial(self.e,dataset,pre,ft,base_seed,lr,horizons,seeds,root,
+                                         self.scratch,self.repo,self.manifest)
+                check(name not in names,'duplicate job name')
+                names.add(name)
+                (directory/(name+'.sbatch')).write_text(job)
+        self.run_wave(label,generate,requirement)
+
+    def analyze(self, dataset, horizon, roots, out, bases, source=None):
+        args = [*itertools.chain.from_iterable(('--root',r) for r in roots),'--dataset',dataset,'--steps',horizon,
+                '--seeds',*SEEDS,'--bases',*bases,'--min-lrs',3,'--out',out]
+        if self.manifest is not None: args += ['--base-manifest',self.manifest]
+        if source is not None: args += ['--lr-selection',source]
+        self.module('scripts.analyze_finetune',args)
+        return load(out/'analysis.json')
+
+    def pilot(self):
+        selection,pin,original = self.load_original()
+        self.frozen(self.manifest,pin)
+        rates = initial_rates({d: original[d][HORIZONS[d][-1]] for d in DATASETS},self.e)
+        bases = [f'e{self.e}-main-{opt}-s42' for opt in OPTIMIZERS]
+        canary_lr = rates['starcoderdata']['adamw','adamw'][2]
+        canary_horizons = (*HORIZONS['starcoderdata'], *LONG)
+        if 'canary' not in self.state:
+            self.ft_wave('ft-long-canary',[('starcoderdata','adamw','adamw',42,canary_lr,canary_horizons,(1,))],self.pilot_root)
+            canary = verify_soft_canary(self.pilot_root,self.e,canary_lr,8192,'logits','none',branches=canary_horizons)
+            check(canary['unique_npz']==unique_states(canary_horizons),'unexpected physical long canary state count')
+            self.check_short_controls('starcoderdata','adamw','adamw',canary_lr,(1,))
+            self.phase('long-canary-verified',canary=canary,jobs={})
+        for dataset in DATASETS:
+            horizons = (*HORIZONS[dataset], *LONG)
+            initial = [(dataset,pre,ft,42,lr,horizons,SEEDS) for (pre,ft), grid in rates[dataset].items() for lr in grid]
+            self.ft_wave(f'ft-long-{dataset}-initial',initial,self.pilot_root)
+            for round_ in range(12):
+                plan_file = self.work/f'{dataset}-round-{round_:03d}.json'
+                if plan_file.is_file():
+                    plan = load(plan_file)
+                else:
+                    analyses = [(dataset,self.analyze(dataset,t,[self.pilot_root],
+                                 self.work/'analysis'/f'{dataset}-{t}',bases)) for t in LONG]
+                    extensions = ft_extensions(analyses,selection)
+                    plan = [[list(k), factors] for k,factors in sorted(extensions.items())]
+                    store(plan_file,plan)
+                if not plan: break
+                additions = [(dataset,pre,ft,42,selection[ft]['full_lr']*factor,horizons,SEEDS)
+                             for (name,pre,ft),factors in plan for factor in factors if name==dataset]
+                check(additions,'no progress in LR edge expansion')
+                self.ft_wave(f'ft-long-{dataset}-edge-{round_:03d}',additions,self.pilot_root)
+            else: raise RuntimeError('long LR bracket extensions did not converge')
+            for t in LONG:
+                selected_rates(load(self.work/'analysis'/f'{dataset}-{t}'/'analysis.json'),self.e,dataset,t)
+            for (pre,ft), grid in rates[dataset].items():
+                self.check_short_controls(dataset,pre,ft,grid[-1],SEEDS)
+            print(f'E={self.e} {dataset}: repeated short controls verified',flush=True)
+        self.phase('complete',jobs={},analysis=str(self.work/'analysis'),pilot_root=str(self.pilot_root))
+
+    def check_short_controls(self,dataset,pre,ft,lr,seeds):
+        for t,seed in itertools.product(HORIZONS[dataset],seeds):
+            rel = Path(f'e{self.e}-main-{pre}-s42')/dataset/f'{ft}-lr{lr:.3g}-s{seed}-T{t}'/'result.json'
+            check_control(load(self.short_root/rel),load(self.pilot_root/rel))
+
+    def replicate(self):
+        paths = load(self.barrier)
+        check(set(paths)=={'1','4','16'}, 'replication requires all three completed long pilots')
+        states = {e:load(Path(path)) for e,path in paths.items()}
+        check(all(s['phase']=='complete' and str(s['experts'])==e and
+                  Path(s.get('pilot_root','')).name==f'finetune_pilot_long_e{e}' and
+                  Path(s['analysis']).is_dir() for e,s in states.items()),
+              'at least one long pilot is incomplete')
+        self.frozen(self.selection/'pilot_barrier.json',states)
+        bases = [f'e{self.e}-main-{opt}-s{seed}' for opt,seed in itertools.product(OPTIMIZERS,(42,43,44))]
+        if self.e == 8:
+            datasets = ('wikitext103',)
+            old = self.scratch/'finetune_pilot_long_wikitext103'
+            decisions = {'wikitext103':{}}
+            for t in LONG:
+                out = self.selection/f'wikitext103-{t}'
+                path = out/'analysis.json'
+                a = load(path) if path.exists() else self.analyze('wikitext103',t,[old],out,[b for b in bases if b.endswith('-s42')])
+                selected_rates(a,8,'wikitext103',t)
+                decisions['wikitext103'][t] = a
+                self.frozen(self.selection/f'wikitext103-{t}-frozen.json',a)
+            horizon_map = {d:LONG for d in datasets}
+        else:
+            selection,pin,decisions = self.load_original()
+            status = load(self.long/'state.json')
+            check(status['phase']=='complete' and status['experts']==self.e and Path(status['pilot_root'])==self.pilot_root,
+                  'long pilot must be complete before replication')
+            datasets = DATASETS
+            horizon_map = {d:(*HORIZONS[d], *LONG) for d in datasets}
+            for d,t in itertools.product(datasets,LONG):
+                a = load(self.long/'analysis'/f'{d}-{t}'/'analysis.json')
+                selected_rates(a,self.e,d,t)
+                decisions[d][t] = a
+                self.frozen(self.selection/f'{d}-{t}.json',a)
+            # Reserve based on measured original checkpoint directories with margin.
+            previous = sum(sum(f.stat().st_size for f in Path(v['checkpoint_dir']).rglob('*') if f.is_file())
+                           for v in pin['bases'].values())
+            self.run_wave('base-replicates',lambda directory:self.pretrain_jobs(directory,'main',
+                          extra=('--seeds',43,44),selection=self.selection/'lr_selection_3b.json'),
+                          {'SCRATCH':2.4*previous/1e9,'POOL':2.0})
+            additional = completed_base_manifest(selection,self.checkpoints,self.e,seeds=(43,44))
+            check(not (pin['bases'].keys() & additional['bases'].keys()),'duplicate base pin')
+            self.frozen(self.manifest,{'version':1,'bases':{**pin['bases'],**additional['bases']}})
+            load_base_manifest(self.manifest)
+        for dataset in datasets:
+            grouped = group_selected(decisions[dataset],self.e,dataset,horizon_map[dataset])
+            for base_seed in (43,44):
+                specs = [(dataset,pre,ft,base_seed,lr,horizons,SEEDS) for pre,ft,lr,horizons in grouped]
+                self.ft_wave(f'ft-replicate-{dataset}-s{base_seed}',specs,self.replica_root)
+            for horizon in horizon_map[dataset]:
+                if self.e == 8:
+                    seed42_root,source = old,self.selection/f'{dataset}-{horizon}-frozen.json'
+                else:
+                    seed42_root = self.pilot_root if horizon in LONG else self.short_root
+                    source = self.selection/f'{dataset}-{horizon}.json'
+                self.analyze(dataset,horizon,[seed42_root,self.replica_root],self.work/'analysis'/f'{dataset}-{horizon}',bases,source)
+        self.phase('complete',jobs={},analysis=str(self.work/'analysis'),replica_root=str(self.replica_root))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--mode',choices=('pilot','replicate'),required=True)
+    parser.add_argument('--experts',type=int,choices=(1,4,8,16),required=True)
+    parser.add_argument('--work-dir',type=Path,required=True)
+    parser.add_argument('--prior-work-dir',type=Path)
+    parser.add_argument('--long-work-dir',type=Path)
+    parser.add_argument('--pilot-barrier',type=Path,help='JSON mapping 1/4/16 to completed long-pilot state paths')
+    parser.add_argument('--scratch-base',type=Path,required=True)
+    parser.add_argument('--poll-seconds',type=int,default=60)
+    parser.add_argument('--nice',type=int,default=0)
+    parser.set_defaults(checkpoint_retention='none',soft_router_capture=True,soft_router_sample_size=8192,soft_router_sample_format='logits')
+    args = parser.parse_args()
+    if (args.mode=='replicate' and not args.pilot_barrier or
+            args.experts==8 and args.mode!='replicate' or args.experts!=8 and (not args.prior_work_dir or
+            args.mode=='replicate' and not args.long_work_dir)):
+        parser.error('E8 replication only; other E require original workflow and replication requires completed long workflow')
+    args.work_dir.mkdir(parents=True,exist_ok=True)
+    with (args.work_dir/'coordinator.lock').open('w') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        c=Continuation(args)
+        try:
+            c.pilot() if args.mode=='pilot' else c.replicate()
+        except Exception as exc:
+            c.phase('blocked',error=str(exc))
+            raise
+
+
+if __name__=='__main__':
+    main()

@@ -71,7 +71,8 @@ def edge_args(extras, flag):
     return [flag, *[f'{o}={x!r}' for o in OPTS for x in sorted(extras[o])]] if any(extras.values()) else []
 
 
-def storage_requirements_gb(experts, trunks, capture, sample_size, sample_format, retention):
+def storage_requirements_gb(experts, trunks, capture, sample_size, sample_format, retention,
+                            *, states=None, finals=None):
     """Conservative uncompressed wave estimate; shared prefixes cost 18 states/trunk.
 
     Raw D0/D1 routes, document arrays and metadata are mirrored to pool. Model
@@ -79,17 +80,18 @@ def storage_requirements_gb(experts, trunks, capture, sample_size, sample_format
     are decimal GB, derived from the fixed 512x2048 eval sets and E1/4/16
     architecture; see reports/finetune_checkpoint_storage_plan.md.
     """
-    states = 18 * trunks
+    states = 18 * trunks if states is None else states
+    finals = 3 * trunks if finals is None else finals
     per_state_mb = 24.0
     if capture:
         # upper bound for the larger doc-count corpus, not compressed size
         per_state_mb += 4.0 + .25 * experts
         per_state_mb += 2 * sample_size * 10 * experts * 4 / 1e6 * (2 if sample_format=='both' else 1)
     evidence = states * per_state_mb / 1000
-    model = {1:.406,4:.849,16:2.618}[experts]
-    optim = {1:.812,4:1.697,16:5.237}[experts]  # AdamW upper bound for either optimizer
+    model = {1:.406,4:.849,8:1.439,16:2.618}[experts]
+    optim = {1:.812,4:1.697,8:2.877,16:5.237}[experts]  # AdamW upper bound for either optimizer
     weights = states*model if retention!='none' else 0
-    optimizer = states*optim if retention=='full' else (3*trunks*optim if retention=='weights+final_optimizer' else 0)
+    optimizer = states*optim if retention=='full' else (finals*optim if retention=='weights+final_optimizer' else 0)
     return {'SCRATCH':evidence+weights+optimizer,'POOL':evidence}
 
 
@@ -104,7 +106,8 @@ def quota_free_gb(report):
     return result
 
 
-def verify_soft_canary(root, experts, lr, sample_size, sample_format, retention):
+def verify_soft_canary(root, experts, lr, sample_size, sample_format, retention,
+                       branches=(60,240,960)):
     """Verify actual GPU-produced evidence before releasing the rest of a grid.
 
     The canary is one preapproved AdamW->AdamW SC trial (seed 1, fraction .25),
@@ -129,7 +132,6 @@ def verify_soft_canary(root, experts, lr, sample_size, sample_format, retention)
                 raise RuntimeError(f'canary {prefix} has incomplete or unordered sample positions')
             reference[prefix]=(digest,counts,expected,base[f'{prefix}_routes'].shape,base[f'{prefix}_soft_hist_edges'])
     physical={}; attempt_steps={}
-    branches=(60,240,960)
     for horizon in branches:
         folder=dataset/f'adamw-lr{lr:.3g}-s1-T{horizon}'
         result=load(folder/'result.json')
@@ -352,8 +354,11 @@ class Coordinator:
         self.module('scripts.pretrain_sweep', args)
 
     def check_ft_storage(self, trunks, label=None):
-        report = Path.home()/'orcd'/'.quota'
         need = storage_requirements_gb(self.e,trunks,**self.soft_policy,retention=self.checkpoint_retention)
+        self.reserve_storage(need, label)
+
+    def reserve_storage(self, need, label=None):
+        report = Path.home()/'orcd'/'.quota'
         ledger = self.work.parent/'ft-storage-reservations.json'
         # Serialize reservations between the three E coordinators. The quota
         # report may already include partial writes from ongoing waves, so
