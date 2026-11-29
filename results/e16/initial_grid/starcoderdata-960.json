@@ -1,0 +1,348 @@
+{
+  "dataset": "starcoderdata",
+  "steps": 960,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "n_experts": 16,
+  "base_manifest": "/orcd/home/002/ndrugov/jobs/sparsity-20261127/e16/selection/base_manifest.json",
+  "router_diagnostics": "active",
+  "eval_packing": "bestfit",
+  "runs_without_packing_field": 0,
+  "eval_sets": {
+    "D0": {
+      "sha256": "b1c09805d47c9535945c2c4dbf985a838e24b6bb3c7b2740e58b589e6bcce88a",
+      "scored_tokens": 1047614,
+      "rows": 512,
+      "seq_len": 2048,
+      "documents": 1474
+    },
+    "D1": {
+      "sha256": "8f80101d2c4a81f802779402751408289933d8c9b3ad1de351e763687e01474d",
+      "scored_tokens": 1047642,
+      "rows": 512,
+      "seq_len": 2048,
+      "documents": 1446
+    }
+  },
+  "ell0": null,
+  "common_learning_support": [
+    0.0,
+    1.661999654622765
+  ],
+  "lr_selection": [
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 6.820670820232857e-05,
+      "mean_final_d1_loss": 1.308268345083488,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.00013641341640465714,
+      "mean_final_d1_loss": 1.2442249831486538,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0002728268328093143,
+      "mean_final_d1_loss": 1.190282336650259,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0005456536656186286,
+      "mean_final_d1_loss": 1.1564768301151267,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0010913073312372572,
+      "mean_final_d1_loss": 1.1545193797028248,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 5.649567836127896e-05,
+      "mean_final_d1_loss": 1.3803953272400058,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.00011299135672255792,
+      "mean_final_d1_loss": 1.2915281563172252,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.00022598271344511584,
+      "mean_final_d1_loss": 1.2130957719894007,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0004519654268902317,
+      "mean_final_d1_loss": 1.154205556325717,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0009039308537804634,
+      "mean_final_d1_loss": 1.123658128462597,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 6.820670820232857e-05,
+      "mean_final_d1_loss": 1.2705202469351728,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.00013641341640465714,
+      "mean_final_d1_loss": 1.2184906419984634,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0002728268328093143,
+      "mean_final_d1_loss": 1.1789571702089832,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0005456536656186286,
+      "mean_final_d1_loss": 1.160893465671078,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0010913073312372572,
+      "mean_final_d1_loss": 1.1768334981139863,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 5.649567836127896e-05,
+      "mean_final_d1_loss": 1.3177063689625736,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.00011299135672255792,
+      "mean_final_d1_loss": 1.2361393988617688,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.00022598271344511584,
+      "mean_final_d1_loss": 1.167697423010784,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0004519654268902317,
+      "mean_final_d1_loss": 1.1210124647158464,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": false,
+      "edge": false
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0009039308537804634,
+      "mean_final_d1_loss": 1.10509587993657,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    }
+  ],
+  "edge_winners": [
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "adamw",
+      "lr": 0.0010913073312372572,
+      "mean_final_d1_loss": 1.1545193797028248,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    },
+    {
+      "base_run": "e16-main-adamw-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0009039308537804634,
+      "mean_final_d1_loss": 1.123658128462597,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    },
+    {
+      "base_run": "e16-main-muon-s42",
+      "ft_optimizer": "muon",
+      "lr": 0.0009039308537804634,
+      "mean_final_d1_loss": 1.10509587993657,
+      "seeds": 3,
+      "diverged_seeds": 0,
+      "selected": true,
+      "edge": true
+    }
+  ],
+  "matched_runs": [],
+  "contrasts": [],
+  "pooled_contrasts": {},
+  "bootstrap": null,
+  "bases": [
+    "e16-main-adamw-s42",
+    "e16-main-muon-s42"
+  ],
+  "lr_selection_source": null,
+  "diverged_runs": [],
+  "router_correlations": {},
+  "source_roots": [
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16"
+  ],
+  "source_runs": [
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000136-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000136-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000136-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000273-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000273-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000273-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000546-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000546-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.000546-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.00109-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.00109-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr0.00109-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr6.82e-05-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr6.82e-05-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/adamw-lr6.82e-05-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000113-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000113-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000113-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000226-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000226-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000226-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000452-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000452-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000452-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000904-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000904-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr0.000904-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr5.65e-05-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr5.65e-05-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-adamw-s42/starcoderdata/muon-lr5.65e-05-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000136-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000136-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000136-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000273-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000273-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000273-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000546-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000546-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.000546-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.00109-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.00109-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr0.00109-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr6.82e-05-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr6.82e-05-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/adamw-lr6.82e-05-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000113-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000113-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000113-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000226-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000226-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000226-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000452-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000452-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000452-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000904-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000904-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr0.000904-s3-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr5.65e-05-s1-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr5.65e-05-s2-T960",
+    "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/finetune_pilot_e16/e16-main-muon-s42/starcoderdata/muon-lr5.65e-05-s3-T960"
+  ],
+  "runs_without_checkpoint_hash": [],
+  "status": "needs_lr_extension",
+  "note": "Exploratory until ell0 and main length are fixed; bootstrap holds selected LRs fixed. LR selection and learning use the same D1 set."
+}

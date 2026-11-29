@@ -16,6 +16,7 @@ newer; these are snapshots taken 2026-11-26 (each file's header names its source
 | `sparsity_launch_report.md` | Local report | Reviewed implementation, pinned cluster checkout, E=1/4/16 launch IDs, workflow ledgers and pending gates | Submitted 2026-11-27; awaiting Slurm scheduling |
 | `sparsity_e1_pretraining_lr_sweep.md` | Local report | Dense E1 seed-42 0.5B independent LR selection and transfer jobs | Complete; 3B checks queued |
 | `sparsity_e4_pretraining_lr_sweep.md` | Local report | E4 seed-42 0.5B independent LR selection and transfer jobs | Complete; 3B checks queued |
+| `sparsity_e16_initial_finetune_grid.md` | Local report | E16 initial 360 branches and LR bracketing | Initial complete; 36 edge branches running |
 | `sparsity_pretraining_complete.md` | Local report | Final selected seed-42 base losses and LRs across all four sparsities, figure, W&B verification | All bases complete; E16 FT canary running |
 | `sparsity_e16_pretrain_lr_selected.md` | Local report | E16 final full-budget LR choices and comparison to E1/E4/E8 | Complete; see final-base report |
 | `sparsity_e16_handoff.md` | Local report | E16 transfer to Nazar and evidence reuse | Handoff confirmed, coordinator running and remaining GPU trials queued |

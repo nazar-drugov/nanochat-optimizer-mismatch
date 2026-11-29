@@ -141,7 +141,7 @@ pretrained with (AdamW vs Muon) forgets more at matched learning, and how much o
 | Analysis (`scripts/analyze_finetune.py`) | Main-grid support done and reviewed; run without ℓ0 for every dataset/length |
 | Endpoint and within-run ℓ0 | **Agreed:** endpoint 1.50/0.25, within-run 1.00/0.12 (SC/WT) |
 | Forgetting contrast at ℓ0 | **Done**, paired seed SD and whole-support sensitivity; document bootstrap and routing share not yet run |
-| Other E (1, 4, 16) | All selected seed-42 bases complete. E1/E4 three-horizon FT pilots complete (405/414 verified W&B branches). E16 canary running under Nazar coordinator 30865260. |
+| Other E (1, 4, 16) | All selected seed-42 bases complete. E1/E4 three-horizon FT pilots complete (405/414 verified W&B branches). E16 initial 360 branches complete, no divergence; four 2× edge jobs under Nazar coordinator 30865260. |
 
 ## 2. Pretraining: design and results
 
