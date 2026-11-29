@@ -6,10 +6,10 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-28, 19:23:29 Eastern.** 2,835 run/reference records:
-2,690 fine-tuning branch directories, 89 scientific pretraining runs, 15
+**Inventory snapshot: 2026-11-28, 20:23:45 Eastern.** 2,842 run/reference records:
+2,696 fine-tuning branch directories, 90 scientific pretraining runs, 15
 verification runs and 41 shared base-evaluation references. The checkpoint
-table has 28,042 step records: 220 model-weight checkpoints, 27,777
+table has 28,124 step records: 221 model-weight checkpoints, 27,858
 fine-tuning evaluation snapshots, 41 shared base-evaluation references and
 four model-related-only routing steps.
 
@@ -19,12 +19,12 @@ four model-related-only routing steps.
 physical 3B transfer-center checkpoints; the AdamW bases have newly trained
 weights. Fine-tuning pilot roots are `finetune_pilot_e1` and
 `finetune_pilot_e4` under `HARRY_SCRATCH`; E16 now runs under
-`NAZAR_PUBLIC`. This snapshot includes 405 completed E1 branches, 404
-completed and four incomplete E4 branches and no E16 FT branches. New
+`NAZAR_PUBLIC`. This snapshot includes 405 completed E1 branches, 414
+completed E4 branches and no E16 FT branches. New
 fine-tuning NPZs contain evaluation evidence; binary FT states are deferred.
 The 13 reused E16 pretraining dirs stay attributed to Harry, with symlink
-aliases excluded from Nazar's inventory. Four new E16 transfer runs are
-completed on Nazar's account and one is in progress. See [E16 handoff](reports/sparsity_e16_handoff.md)
+aliases excluded from Nazar's inventory. Five new E16 transfer runs are
+completed on Nazar's account and the AdamW extension is in progress. See [E16 handoff](reports/sparsity_e16_handoff.md)
 and [completed dense pilot](reports/sparsity_e1_finetune_pilot_complete.md).
 
 **Nazar's independent E8 pilot:** `NAZAR_PUBLIC/base_checkpoints/` contains

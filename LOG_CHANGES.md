@@ -575,3 +575,5 @@ Decisions in `PRETRAINING_PROTOCOL.md`: λ = 0.1 for both optimizers (option A),
 - **Dense E1 pilot complete (2026-11-28 18:22 Eastern).** Coordinator complete at 18:11:26, 405 branches and W&B 405/405, all 24 LR winners interior, no divergence in selected analyses. 72 selected endpoint rows reproduced exact D1 selection means; F_route zero and F_fixed=F at every selected endpoint, as expected at E1. See reports/sparsity_e1_finetune_pilot_complete.md. E4 371 saved, E16 3/6 transfer.
 
 - **E4 first FT LR extension complete (2026-11-28 19:22 Eastern).** 396/396 synced, three SC Muon-FT cells remain upper-edge, all WikiText/960-step SC selections bracketed. Two 4× jobs 30887781/82 running. E16 5/6 transfer, Muon half/center 0.899506/0.895983 bpb; 2× running. Both watchers healthy.
+
+- **E4 pilot complete and E16 initial 3B checks complete (2026-11-28 20:22 Eastern).** E4 coordinator finished at 19:40:19, 414/414 W&B, all 24 LR selections interior and 72 selected endpoint records. E16 Muon center retained at 9.039309e-4 with val 0.895983 bpb; AdamW upper-edge 0.906442 at 2× triggers 4× job 30893396. Independent E16 runs have offline W&B records pending sync.

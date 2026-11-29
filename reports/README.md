@@ -18,6 +18,7 @@ newer; these are snapshots taken 2026-11-26 (each file's header names its source
 | `sparsity_e4_pretraining_lr_sweep.md` | Local report | E4 seed-42 0.5B independent LR selection and transfer jobs | Complete; 3B checks queued |
 | `sparsity_e16_handoff.md` | Local report | E16 transfer to Nazar and evidence reuse | Handoff confirmed, coordinator running and remaining GPU trials queued |
 | `nazar_e8_sparsity_pilot.md` | Local report | Independent E8 pilot purpose, LR comparison, provenance and offline W&B | Short sweep complete; 2/6 3B trials complete, remainder cancelled |
+| `sparsity_e4_finetune_pilot_complete.md` | Local report | Final E4 LR selections and 72 selected endpoints | Complete; 414/414 W&B |
 | `sparsity_e4_initial_finetune_grid.md` | Local report | E4 initial FT grid and provisional LR selections | 360/360 synced; 36 extension branches submitted |
 | `sparsity_e1_finetune_pilot_complete.md` | Local report | Final dense-control LR picks, 72 selected endpoints, and replay identity check | Complete; 405/405 W&B |
 | `sparsity_e1_initial_finetune_grid.md` | Local report | Dense initial FT grid, provisional LR winners and first edge extension | 360/360, WikiText bracketed; SC extensions queued |

@@ -82,3 +82,22 @@ Nazar reported a read-only lock-descriptor portability issue for
 write access; regression tests include this case. Automatic replies
 also recheck the shared status transactionally to avoid sending a
 response to a request resolved or declined concurrently.
+
+## Initial full-length calibration, 2026-11-28 20:22 Eastern
+
+All six seed-42 trials completed. The 2× AdamW point is best at the high
+edge. Its 4× trial at LR 0.002530970 is running as 30893396.
+
+| Factor | AdamW LR | AdamW val bpb | Muon LR | Muon val bpb |
+|---:|---:|---:|---:|---:|
+| 0.5 | 0.000316371 | 0.920545 | 0.000451965 | 0.899506 |
+| 1 | 0.000632742 | 0.910525 | 0.000903931 | 0.895983 |
+| 2 | 0.001265485 | 0.906442 | 0.001807862 | 0.902466 |
+
+Muon selects the transferred center 0.000903931. The 3B fitted vertex
+0.000815854 is -0.148 octaves from it, inside the 0.25-octave tolerance.
+Validation losses beat the corresponding E8 seed-42 bases at the current
+best trial for both optimizers, with AdamW still awaiting its final LR.
+New trials have offline W&B histories pending shared cloud sync.
+
+[Initial E16 transfer checks and LR selections](../results/e16/initial_transfer/).
