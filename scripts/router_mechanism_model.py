@@ -324,14 +324,14 @@ def lagged_models(intervals):
                                                    "phase", "lag_phase")))
 
 
-def cross_validation(intervals):
+def cross_validation(intervals, models=("adjacent_flip", "displacement_change", "imbalance_change",
+                                       "instability_balance_joint", "load_drift_change")):
     """Predict held-out FT replicates whose time/phase cells exist in training."""
     for key, group in groups(intervals, (*DESIGN, "steps")).items():
         if key[1] == 1:
             continue
         group = [row for row in group if row["prev_step"] > 0]
-        for name in ("adjacent_flip", "displacement_change", "imbalance_change",
-                     "instability_balance_joint", "load_drift_change"):
+        for name in models:
             metrics = INTERVAL_METRICS[name]
             sample = deduplicate_intervals(finite_rows(group, (*metrics, "delta_learning", "delta_forgetting")))
             for (base_seed, ft_seed), test in groups(sample, ("base_seed", "ft_seed")).items():

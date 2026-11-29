@@ -1,0 +1,25 @@
+{
+  "states_sha256": "645a142c03aa2767d252d30a61ad701e7578e61e7f75a0b644361d94ed421432",
+  "route_intervals_sha256": {
+    ".codex/mechanism-full/combined/all/route_intervals.csv": "b3c79a87aa3d481c8d584315e00cc374f1072258e9cd0bbaa66e805f8c368b1c"
+  },
+  "original_horizons": {
+    "starcoderdata": [
+      60,
+      240,
+      960
+    ],
+    "wikitext103": [
+      60,
+      240,
+      720
+    ]
+  },
+  "e8_long_horizons": [
+    1920,
+    3200
+  ],
+  "original_cross_sparsity_base_seed": 42,
+  "coefficients": "nats/token per 0.10 predictor increment",
+  "held_out": "Complete fine-tuning trajectory, using matched interval controls"
+}

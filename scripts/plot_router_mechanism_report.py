@@ -91,6 +91,38 @@ def draw_replay_order(document_table, out):
     plt.close(fig)
 
 
+def draw_document_weighting(fits, out):
+    subset = [r for r in rows(fits)
+              if r['base_seed'] == '42' and r['horizon_scope'] == 'original'
+              and r['metric'] == 'displacement' and r['outcome'] == 'F']
+    if len(subset) != 48:
+        raise ValueError('expected two weightings for 24 seed-42 sparse cells')
+    weighting = (('token', 'Equal weight per scored token'),
+                 ('equal_document', 'Equal weight per document'))
+    shorthand = {'adamw': 'A', 'muon': 'M'}
+    fig, axes = plt.subplots(2, 2, figsize=(10.7, 7.6), sharex='col', layout='constrained')
+    for line, (dataset, name) in zip(axes, CORPORA):
+        for ax, (weight, title) in zip(line, weighting):
+            cells = sorted((r for r in subset if r['dataset'] == dataset and r['weighting'] == weight),
+                           key=lambda r:(int(r['n_experts']), r['pretrain_optimizer'], r['ft_optimizer']))
+            for j, r in enumerate(cells):
+                center, lo, hi = (.1*float(r[k]) for k in ('slope_per_unit', 'lo', 'hi'))
+                ax.errorbar(center, j, xerr=[[center-lo], [hi-center]], color=COLORS[r['pretrain_optimizer']],
+                            fmt='o', markersize=4, capsize=2)
+            labels = [f"E{r['n_experts']}  {shorthand[r['pretrain_optimizer']]} → {shorthand[r['ft_optimizer']]}" for r in cells]
+            ax.set_yticks(range(len(cells)), labels, fontsize=8)
+            ax.invert_yaxis()
+            ax.axvline(0, color='#6f7b86', lw=.8)
+            apply_style(ax)
+            ax.set_title(f'{name} · {title}', fontsize=10, loc='left')
+    for ax in axes[-1]:
+        ax.set_xlabel('Forgetting slope per +10 pp D₀ displacement (nats/token)', fontsize=8)
+    fig.suptitle('The apparent document association depends on how documents are weighted',
+                 fontsize=13, fontweight='bold')
+    fig.savefig(out/'document_weighting_sensitivity.png', dpi=170, facecolor='white')
+    plt.close(fig)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cross-sparsity',type=Path,default=Path('results/cross_sparsity'))
@@ -100,6 +132,7 @@ def main():
     args.out.mkdir(parents=True,exist_ok=True)
     draw_conditional(args.cross_sparsity,args.out)
     draw_replay_order(args.documents/'document_replay_trajectory.csv',args.out)
+    draw_document_weighting(args.documents/'document_fixed_effects.csv',args.out)
 
 
 if __name__=='__main__':

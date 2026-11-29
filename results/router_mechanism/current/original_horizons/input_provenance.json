@@ -1,0 +1,31 @@
+{
+  "selected_states_sha256": "645a142c03aa2767d252d30a61ad701e7578e61e7f75a0b644361d94ed421432",
+  "route_tables_sha256": {
+    "router_state_diagnostics.csv": "e8da7822c364c75a8f3fe5ef889f15553eb7ada12c39f86519cf1d123c83befd",
+    "route_coverage.csv": "11f7d57d241332c7878a9830b8d0cb05543022d9a9b0f5a3e9d1ca1c737f4f54",
+    "route_intervals.csv": "b3c79a87aa3d481c8d584315e00cc374f1072258e9cd0bbaa66e805f8c368b1c",
+    "route_token_histograms.csv.gz": "f4c21a58c9b6075b1a844047212efb61e34df42e4bc431f643ee520bebf80283",
+    "router_experts.csv.gz": "64fc4bc1f16f611c72810be1bbc547974144482371551337473058b5459cfdbe"
+  },
+  "endpoints": 288,
+  "original_horizons": {
+    "starcoderdata": [
+      60,
+      240,
+      960
+    ],
+    "wikitext103": [
+      60,
+      240,
+      720
+    ]
+  },
+  "hard_route_endpoints": {
+    "D0": 288,
+    "D1": 216
+  },
+  "stage": "original selected-LR common-horizon seed42 endpoints",
+  "n_ft_seeds_per_arm": 3,
+  "figure_aggregation": "equal weight across four optimizer pairs within FT seed, then mean and sample SD across FT seeds",
+  "terminal_interval": "last two actual measured checkpoints within the independently decayed horizon"
+}

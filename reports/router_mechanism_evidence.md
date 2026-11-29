@@ -2,14 +2,14 @@
 
 **Evidence through November 29, 2026.** A report on the three experiments in
 [the study specification](../docs/report.tex). This snapshot uses the completed
-cross-sparsity pilot and the existing E=8 replicas. The newer long-horizon
-runs are not treated as complete.
+cross-sparsity pilot and the existing E=8 replicas. The still-running E=1/4/16 long-horizon
+sweeps and follow-on replicas are excluded.
 
 | Question | What the data say now |
 |---|---|
 | **1. Does optimizer mismatch worsen the learning–forgetting trade-off, and how does it scale with sparsity?** | Usually, but not universally. At the common endpoint targets, switching increases forgetting in all eight StarCoderData comparisons and six of eight WikiText-103 comparisons. The penalty does not grow monotonically with the number of experts. A penalty also exists in the dense control on StarCoderData. |
 | **2. Does mismatch increase instability or imbalance, and do those metrics track forgetting?** | It usually increases displacement from the pretrained hard routes: five of six sparse switch comparisons in each dataset. The exceptions matter. Across settings, changes in displacement track changes in forgetting more closely than changes in MaxVio, a measure of expert overload. This does not establish a causal effect of either metric. |
-| **3. Can replaying pretrained routes causally reduce forgetting?** | Yes, for these evaluated models and inputs. Forcing the original hard assignments reduces forgetting in every sparse cell at the common learning targets, but recovers only **5.6–12.0%** on StarCoderData and **2.7–9.2%** on WikiText-103. The extra recovery from switching optimizers is not uniformly positive. |
+| **3. Can replaying pretrained routes causally reduce forgetting?** | Yes at the common learning targets. Forcing the original hard assignments recovers **5.6–12.0%** of forgetting on StarCoderData and **2.7–9.2%** on WikiText-103. But it substantially **increases** loss at some long E=8 StarCoderData checkpoints. The causal effect depends on the model state. |
 
 ## Design and how to read the figures
 
@@ -315,6 +315,11 @@ expert-weight or hidden-representation changes.
 · [Document and checkpoint fixed-effects fits](../results/router_mechanism/current/documents/document_fixed_effects.csv)
 · [Data checks and provenance](../results/router_mechanism/current/documents/input_provenance.json).
 
+![Document and checkpoint fixed-effects slopes under token and equal-document weighting](../results/router_mechanism/current/figures/document_weighting_sensitivity.png)
+
+*Pointwise 95% document-cluster multiplier intervals, conditional on the
+model states. The weighting columns have different horizontal scales.*
+
 ### What token- and expert-level evidence can distinguish
 
 Each layer's hard displacement directly counts token assignments. The
@@ -327,50 +332,116 @@ consistent with greater domain separation for StarCoderData but does not
 prove retained expert specialization. The aggregate expert-update row above
 does not tell us which documents rely on the modified experts.
 
-The [saved-data extraction](router_mechanism_analysis_plan.md) pairs
-the same tokens across checkpoints and records how many layers change,
-whether tokens return to their base route, which experts gain/lose tokens,
-and how those experts' weights and training-token allocations change.
-Here is a verified **E=4** example at the actual 960-/720-step endpoints.
-The ranges are across the four optimizer pair means (three FT seeds each),
-not confidence intervals.
+The exact analysis covers **4,296 physical checkpoints**. For the
+common seed-42 endpoints, all 288 runs have D₀ hard-route arrays. Of these,
+216 have D₁ arrays, because historical E=8 has D₁ marginal summaries
+but no exact D₁ routes. E=1 has no routing variation by construction.
 
-| Diagnostic on D₀ | StarCoderData | WikiText-103 |
-|---|---:|---:|
-| Tokens displaced from their base expert in at least two layers | 80.3–92.9% | 39.1–63.4% |
-| Assignment flips from the preceding observation, mean across layers | 10.0–17.5% | 5.7–11.1% |
-| Per-expert retention of tokens routed there by the base, macro-average | 63.4–72.8% | 80.2–86.2% |
-| Cumulative FT expert-load CV, mean across layers | 0.074–0.100 | 0.040–0.046 |
+The table uses D₀ at the **longest original horizon** (960 SC / 720 WT),
+averaging the four optimizer-pair means. Each mean uses three FT seeds.
+The terminal interval is the last 96 SC or 72 WT training steps. The
+token columns count whether an event happens in *any* layer, except
+the first, which requires two or more layers. Macro retention is the
+average, over experts and layers, of the fraction of each expert's base
+tokens that it still receives. Training CV measures dispersion in
+**cumulative fine-tuning assignments**, not validation loads.
 
-Using exact **adjacent** assignments rather than displacement changes
-also changes the answer. At E=4, after controlling learning, interval
-and run effects, the same-interval slope of ΔF on adjacent flips is
-negative in 2/4 StarCoderData settings and all 4 WikiText settings.
-For WikiText the earlier interval's flips have small positive associations
-with the following forgetting increment in all four settings. Neither
-pattern makes repeatable predictions across seeds: adding adjacent
-instability improves held-out FT predictions in only 6 of 12 folds per
-dataset. Including MaxVio alongside adjacent flips does not materially
-change the concurrent signs. [Adjacent and lagged controlled slopes](../results/router_mechanism/current/full_scalar/e4_adjacent_controlled_slopes.csv)
-· [Adjacent held-out test](../results/router_mechanism/current/full_scalar/e4_adjacent_heldout_ft_prediction.csv).
+| Corpus | E | Base displacement in ≥2 layers | Any terminal flip | Any terminal return to base | Per-expert macro retention | FT load CV |
+|---|---:|---:|---:|---:|---:|---:|
+| StarCoderData | 4 | 88.1% | 71.6% | 38.8% | 67.8% | 0.087 |
+| StarCoderData | 8 | 91.2% | 69.2% | 32.1% | 65.4% | 0.112 |
+| StarCoderData | 16 | 97.6% | 79.6% | 30.7% | 56.6% | 0.176 |
+| WikiText-103 | 4 | 56.2% | 54.2% | 27.7% | 82.0% | 0.044 |
+| WikiText-103 | 8 | 67.1% | 56.0% | 26.2% | 78.6% | 0.090 |
+| WikiText-103 | 16 | 82.7% | 62.1% | 24.4% | 72.0% | 0.123 |
 
-The document-exposure fits separate two balance ideas: model-wide MaxVio
-and whether a particular document's tokens land on overloaded experts.
-In E=4, leave-one-document-out overload exposure has a positive
-conditional level slope in 4/4 StarCoderData and 3/4 WikiText settings,
-but the slope for **changes** is positive in 3/4 and 1/4. Exposure to
-expert weight updates also changes direction across datasets: its level
-slope is positive in 1/4 and 4/4 settings, respectively. These
-exploratory associations do not establish a dataset-independent balance
-mechanism. [Per-seed E=4 token and expert endpoints](../results/router_mechanism/current/token_expert/e4_endpoint_token_expert.csv)
-· [Document-level exposure fits](../results/router_mechanism/current/token_expert/e4_document_exposure_effects.csv)
-· [Token and expert trajectory correlations](../results/router_mechanism/current/token_expert/e4_trajectory_token_expert_correlations.csv).
+![Exact token displacement, late instability, and returns to base routes by sparsity](../results/router_mechanism/current/original_horizons/cross_e_original_horizons.png)
 
-The remaining architectures' exact transitions are being processed.
-We have losses per **document**, not per token, so none of these results
-claims a correlation of per-token loss with per-token flips. Historical
-E=8 D₁ has marginal statistics but not raw D₁ IDs for exact adjacent
-token transitions or historical soft-probability drift.
+*Each point pools the four optimizer pairs equally. The final intervals
+are longer at longer horizons, so terminal flip and return fractions are
+not rates per training step. Dashed curves show D₁ where raw routes exist.*
+
+Switching increases D₀ multi-layer displacement and the share of tokens
+with any final flip in **all six sparse WikiText comparisons** (all 18
+paired FT seeds) and four of six StarCoderData comparisons. Yet at 720
+the Muon-base switch reduces total F at E=4 and E=16, and increases it at
+E=8. The direction of training load CV follows the **FT optimizer** more
+closely than the presence of a switch: across all three original horizons,
+Muon FT has lower CV than AdamW FT in **all 108 sparse paired comparisons**.
+Switching therefore lowers CV for AdamW bases and raises it for Muon
+bases, despite inconsistent directions of ΔF. These comparisons are at the same step;
+the arms retain their selected LRs and need not achieve equal learning.
+
+The raw expert table illustrates why load and assignment stability differ.
+For E=4 StarCoderData, AdamW→Muon FT seed 1, layer 5 at 960, expert 0
+loses 231,291 of its original D₁ assignments and gains 41,158.
+Expert 1 gains 195,757 and loses 41,618. Yet each expert received
+24.51–25.43% of cumulative training assignments. Near-uniform
+training load can coexist with large validation reassignment.
+[All horizons, arms and splits](../results/router_mechanism/current/original_horizons/cross_e_horizon_metrics.csv)
+· [Paired optimizer contrasts](../results/router_mechanism/current/original_horizons/paired_router_switches.csv)
+· [Example layer's raw expert transitions](../results/router_mechanism/current/original_horizons/example_expert_transitions.csv).
+
+### Do adjacent flips or expert balance predict the next forgetting increment?
+
+The signs of the **exact adjacent** slopes depend on the architecture.
+The entries show positive controlled slopes out of the four optimizer
+settings, and prediction improvements when each of the 12 FT trajectories
+is held out in turn. The fit controls learning, interval and phase; the
+lagged slope uses the preceding measured interval's flips.
+
+| Corpus / E | Same-interval D₀ adjacent flip vs ΔF | Previous interval vs next ΔF | Held-out improvement |
+|---|---:|---:|---:|
+| StarCoderData / 4 | 2/4 | 2/4 | 6/12 |
+| StarCoderData / 8 | 1/4 | 1/4 | 2/12 |
+| StarCoderData / 16 | 3/4 | 2/4 | 3/12 |
+| WikiText-103 / 4 | 0/4 | 4/4 | 6/12 |
+| WikiText-103 / 8 | 2/4 | 2/4 | 2/12 |
+| WikiText-103 / 16 | 3/4 | 2/4 | 4/12 |
+
+In long E=8 StarCoderData, the concurrent adjacent slope changes sign
+across pretrained bases in every optimizer × horizon cell. Adding
+MaxVio alongside adjacent instability also fails to improve predictions
+consistently. We do not find a stable incremental predictor from either
+imbalance or recent changes alone. D₁ slopes are similarly mixed where
+measured. [Concurrent and lagged slopes, both splits](../results/router_mechanism/current/adjacent/original_horizon_slopes.csv)
+· [Held-out comparisons](../results/router_mechanism/current/adjacent/original_horizon_heldout.csv)
+· [Long E=8 signs by base](../results/router_mechanism/current/adjacent/e8_long_base_signs.csv)
+· [Coverage and dense zeros](../results/router_mechanism/current/adjacent/coverage.csv).
+
+### Is forgetting concentrated on documents routed to particular experts?
+
+Using the paired document and checkpoint regression, each document's
+**overload exposure** is the average load of its assigned experts relative
+to uniform, calculated without that document's own tokens. **Update-norm
+exposure** uses the document's base routes to weight expert weight changes.
+These are separate from global MaxVio and from cumulative training load.
+The table gives positive slope counts for total forgetting in the
+12 seed-42 sparse cells per corpus (token-weighted).
+
+| Document predictor | SC, levels | SC, changes | WT, levels | WT, changes |
+|---|---:|---:|---:|---:|
+| Leave-one-document-out overload exposure | 8/12 | 5/12 | 9/12 | 3/12 |
+| Base-route-weighted expert update norm | 4/12 | 4/12 | 12/12 | 12/12 |
+| Base-route-weighted cumulative training overload | 8/12 | 1/12 | 3/12 | 0/12 |
+
+WikiText gives a lead: all 12 update-exposure slopes are positive for
+both levels and increments, though the corresponding paired
+switch-minus-match slopes are positive in only three of six settings.
+StarCoderData does not reproduce the level/increment pattern. In both
+corpora, greater cumulative training exposure tends to accompany
+**smaller**, not larger, forgetting increments. This does not establish
+a protective effect of training exposure; the metrics track different
+parts of the training dynamics. Meanwhile the document-level adjacent
+flip slope is positive in 10/12 StarCoderData and 6/12 WikiText settings
+for actual increments. That within-state, within-document comparison is
+not the same as predicting *model-wide* increments in the table above.
+[Full document exposure and adjacent fits](../results/router_mechanism/current/documents/document_expert_exposure_effects.csv).
+
+Losses are stored per **document**, not per token; none of these analyses
+claim a per-token loss correlation. Hard-token trajectory counts are
+exact on the scored prefixes, and soft-probability drift is available
+only where the historical capture supports it.
 
 ## 3. What route replay establishes causally
 
