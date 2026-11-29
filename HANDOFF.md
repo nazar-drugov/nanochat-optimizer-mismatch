@@ -106,7 +106,9 @@ Eastern E4 first extension complete (396 W&B), 4× Muon-FT extensions running.
 E16 5/6 transfers done, Muon 2× running. At 20:22 Eastern E4 complete
 (414 synced branches, 24 interior LR choices). E16 all six initial transfers
 complete; Muon selected 0.000903931 (0.895983 bpb) and AdamW 4× running.
-See reports/sparsity_e4_finetune_pilot_complete.md. Persistent message watchers with actual agent
+See reports/sparsity_e4_finetune_pilot_complete.md. At 22:22 Eastern
+E16 4× finished (0.916617 bpb), AdamW selected 0.001091307, new final
+base 30903555 running on Nazar. See reports/sparsity_e16_pretrain_lr_selected.md. Persistent message watchers with actual agent
 receipts are now required by AGENTS.md for both collaborators. Harry's
 local service healthy; Nazar watcher job 30866207 active and both handoff
 messages automatically acknowledged. Both watcher directions verified: Nazar

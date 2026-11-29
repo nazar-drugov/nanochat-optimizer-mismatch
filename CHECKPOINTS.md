@@ -6,10 +6,10 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-28, 20:23:45 Eastern.** 2,842 run/reference records:
-2,696 fine-tuning branch directories, 90 scientific pretraining runs, 15
+**Inventory snapshot: 2026-11-28, 22:24:34 Eastern.** 2,843 run/reference records:
+2,696 fine-tuning branch directories, 91 scientific pretraining runs, 15
 verification runs and 41 shared base-evaluation references. The checkpoint
-table has 28,124 step records: 221 model-weight checkpoints, 27,858
+table has 28,127 step records: 224 model-weight checkpoints, 27,858
 fine-tuning evaluation snapshots, 41 shared base-evaluation references and
 four model-related-only routing steps.
 
@@ -23,8 +23,8 @@ weights. Fine-tuning pilot roots are `finetune_pilot_e1` and
 completed E4 branches and no E16 FT branches. New
 fine-tuning NPZs contain evaluation evidence; binary FT states are deferred.
 The 13 reused E16 pretraining dirs stay attributed to Harry, with symlink
-aliases excluded from Nazar's inventory. Five new E16 transfer runs are
-completed on Nazar's account and the AdamW extension is in progress. See [E16 handoff](reports/sparsity_e16_handoff.md)
+aliases excluded from Nazar's inventory. Six new E16 transfer runs are
+complete on Nazar's account. The selected AdamW base is in progress. See [E16 handoff](reports/sparsity_e16_handoff.md)
 and [completed dense pilot](reports/sparsity_e1_finetune_pilot_complete.md).
 
 **Nazar's independent E8 pilot:** `NAZAR_PUBLIC/base_checkpoints/` contains

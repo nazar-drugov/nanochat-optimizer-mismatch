@@ -577,3 +577,7 @@ Decisions in `PRETRAINING_PROTOCOL.md`: λ = 0.1 for both optimizers (option A),
 - **E4 first FT LR extension complete (2026-11-28 19:22 Eastern).** 396/396 synced, three SC Muon-FT cells remain upper-edge, all WikiText/960-step SC selections bracketed. Two 4× jobs 30887781/82 running. E16 5/6 transfer, Muon half/center 0.899506/0.895983 bpb; 2× running. Both watchers healthy.
 
 - **E4 pilot complete and E16 initial 3B checks complete (2026-11-28 20:22 Eastern).** E4 coordinator finished at 19:40:19, 414/414 W&B, all 24 LR selections interior and 72 selected endpoint records. E16 Muon center retained at 9.039309e-4 with val 0.895983 bpb; AdamW upper-edge 0.906442 at 2× triggers 4× job 30893396. Independent E16 runs have offline W&B records pending sync.
+
+- **E16 final pretraining LRs selected (2026-11-28 22:22 Eastern).** AdamW 4× loss 0.916617, brackets 2× best measured 0.906442, log₂ vertex 0.001091307 selected. Final AdamW base 30903555 running. Selected Muon center 0.000903931 already complete. See reports/sparsity_e16_pretrain_lr_selected.md.
+
+- **Nazar E16 transfer W&B histories verified (2026-11-28 22:28 Eastern).** Six unique offline transfer records replayed under original IDs in the shared E16 group after sync CLI did not expose the histories. Verified all validation metrics and final losses; both center records contain one identical duplicate cloud validation row at 8000. Existing hgo half-rate record untouched.
