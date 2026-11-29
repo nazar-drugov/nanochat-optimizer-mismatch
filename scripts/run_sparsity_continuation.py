@@ -101,13 +101,39 @@ def render_trial(experts, dataset, pre, ft, base_seed, lr, horizons, seeds, root
 
 
 def check_control(old, new):
-    """Validate repeated short branches with the exact same peak LR and stream."""
+    """Validate repeated short branches and record signed numerical variation.
+
+    GPU training is not bitwise deterministic (see the E8 long-main report).
+    Matching the scientific recipe and data stream is a hard requirement;
+    endpoint differences are preserved as repeat measurements.
+    """
     for key in ('status', 'lr', 'warmup_steps', 'decay_steps', 'data_fingerprint', 'steps_completed'):
         check(old[key] == new[key], f'repeated short control differs in {key}')
     check(old['status'] == 'completed', 'short control did not complete')
-    for key in ('loss_d0', 'loss_d1', 'learning', 'forgetting'):
-        check(math.isclose(old['curve'][-1][key], new['curve'][-1][key], rel_tol=0, abs_tol=5e-5),
-              f'repeated short control {key} differs beyond 5e-5 nats/token')
+    check([p['step'] for p in old['curve']] == [p['step'] for p in new['curve']], 'repeated checkpoint schedule differs')
+    deltas = {}
+    for key in ('loss_d0', 'loss_d1', 'learning', 'forgetting', 'F_route'):
+        a,b = old['curve'][-1][key],new['curve'][-1][key]
+        check(math.isfinite(a) and math.isfinite(b), f'nonfinite repeat {key}')
+        deltas[key] = b-a
+    for loss, change, sign in [('loss_d0','forgetting',-1),('loss_d1','learning',1)]:
+        a,b = old['curve'][-1],new['curve'][-1]
+        check(math.isclose(a[loss]+sign*a[change],b[loss]+sign*b[change],rel_tol=0,abs_tol=1e-10),
+              f'repeated control {loss} base baseline differs')
+    return deltas
+
+
+def check_control_configs(old, new):
+    for key in ('model_config','data','cell','warmup_steps','decay_steps','checkpoint_steps'):
+        check(old[key]==new[key],f'repeated control configuration differs: {key}')
+    for key in ('model_sha256','step'):
+        check(old['base'][key]==new['base'][key],f'repeated control base differs: {key}')
+    # Main length, branch list, and explicit warmup flag are scheduling syntax.
+    # Resolved warmup/decay and the actual horizon were checked above.
+    excluded = {'base_manifest','train_tokens','branch_tokens','seeds','lrs','out_root','warmup_steps'}
+    a,b = old['args'],new['args']
+    check({k:v for k,v in a.items() if k not in excluded}=={k:v for k,v in b.items() if k not in excluded},
+          'repeated control scientific arguments differ')
 
 
 class Continuation(Coordinator):
@@ -204,7 +230,8 @@ class Continuation(Coordinator):
             self.ft_wave('ft-long-canary',[('starcoderdata','adamw','adamw',42,canary_lr,canary_horizons,(1,))],self.pilot_root)
             canary = verify_soft_canary(self.pilot_root,self.e,canary_lr,8192,'logits','none',branches=canary_horizons)
             check(canary['unique_npz']==unique_states(canary_horizons),'unexpected physical long canary state count')
-            self.check_short_controls('starcoderdata','adamw','adamw',canary_lr,(1,))
+            controls = self.check_short_controls('starcoderdata','adamw','adamw',canary_lr,(1,))
+            store(self.work/'short_control_canary.json',controls)
             self.phase('long-canary-verified',canary=canary,jobs={})
         for dataset in DATASETS:
             horizons = (*HORIZONS[dataset], *LONG)
@@ -228,15 +255,23 @@ class Continuation(Coordinator):
             else: raise RuntimeError('long LR bracket extensions did not converge')
             for t in LONG:
                 selected_rates(load(self.work/'analysis'/f'{dataset}-{t}'/'analysis.json'),self.e,dataset,t)
+            controls = []
             for (pre,ft), grid in rates[dataset].items():
-                self.check_short_controls(dataset,pre,ft,grid[-1],SEEDS)
+                controls.extend(self.check_short_controls(dataset,pre,ft,grid[-1],SEEDS))
+            store(self.work/f'short_controls_{dataset}.json',controls)
             print(f'E={self.e} {dataset}: repeated short controls verified',flush=True)
         self.phase('complete',jobs={},analysis=str(self.work/'analysis'),pilot_root=str(self.pilot_root))
 
     def check_short_controls(self,dataset,pre,ft,lr,seeds):
+        controls = []
         for t,seed in itertools.product(HORIZONS[dataset],seeds):
-            rel = Path(f'e{self.e}-main-{pre}-s42')/dataset/f'{ft}-lr{lr:.3g}-s{seed}-T{t}'/'result.json'
-            check_control(load(self.short_root/rel),load(self.pilot_root/rel))
+            rel = Path(f'e{self.e}-main-{pre}-s42')/dataset/f'{ft}-lr{lr:.3g}-s{seed}-T{t}'
+            old,new = self.short_root/rel,self.pilot_root/rel
+            check_control_configs(load(old/'config.json'),load(new/'config.json'))
+            delta = check_control(load(old/'result.json'),load(new/'result.json'))
+            controls.append(dict(dataset=dataset,pre=pre,ft=ft,lr=lr,steps=t,seed=seed,delta=delta))
+            print(f'E={self.e} repeated control {rel} signed deltas {delta}',flush=True)
+        return controls
 
     def replicate(self):
         paths = load(self.barrier)

@@ -5,7 +5,7 @@ import subprocess
 import pytest
 
 from scripts.run_sparsity_continuation import (
-    DATASETS, HORIZONS, LONG, PAIRS, SEEDS, check_control, group_selected,
+    DATASETS, HORIZONS, LONG, PAIRS, SEEDS, check_control, check_control_configs, group_selected,
     initial_rates, render_trial, selected_rates, unique_states,
 )
 from scripts.run_sparsity_workflow import ft_extensions, storage_requirements_gb
@@ -52,12 +52,14 @@ def test_checkpoint_state_bound_and_repeated_controls():
     cost=storage_requirements_gb(16,0,True,8192,'logits','none',states=26*72,finals=360)
     assert cost['SCRATCH']==pytest.approx(79.53,abs=.1) and cost['SCRATCH']==cost['POOL']
     row=dict(status='completed',lr=.01,warmup_steps=8,decay_steps=12,data_fingerprint='fp',steps_completed=60,
-             curve=[dict(loss_d0=3.,loss_d1=2.,learning=.5,forgetting=.3)])
-    check_control(row,row)
+             curve=[dict(step=60,loss_d0=3.,loss_d1=2.,learning=.5,forgetting=.3,F_route=.01)])
+    assert check_control(row,row)['loss_d0']==0
     with pytest.raises(ValueError,match='data_fingerprint'):
         check_control(row,{**row,'data_fingerprint':'bad'})
-    with pytest.raises(ValueError,match='loss_d0'):
+    with pytest.raises(ValueError,match='loss_d0 base baseline'):
         check_control(row,{**row,'curve':[{**row['curve'][0],'loss_d0':3.1}]})
+    repeat={**row,'curve':[{**row['curve'][0],'loss_d0':3.013,'forgetting':.313}]}
+    assert check_control(row,repeat)['loss_d0']==pytest.approx(.013)
 
 
 def test_selected_rates_reject_edge():
@@ -65,6 +67,21 @@ def test_selected_rates_reject_edge():
     next(x for x in a['lr_selection'] if x['selected'])['edge']=True
     with pytest.raises(ValueError,match='bad selected'):
         selected_rates(a,4,'wikitext103',720)
+
+
+def test_repeat_config_ignores_schedule_syntax_but_not_science():
+    cfg = dict(model_config={'n_experts':4}, data={'ft_train_files':{'a':'sha'}}, cell={'ft_steps':240},
+               warmup_steps=8,decay_steps=48,checkpoint_steps=[2,240],
+               base={'model_sha256':'base-sha','step':11445},
+               args={'train_tokens':15728640,'branch_tokens':[3932160], 'warmup_steps':None,
+                     'total_batch_size':65536,'eval_packing':'bestfit'})
+    repeated={**cfg,'args':{**cfg['args'],'train_tokens':3932160,'branch_tokens':[15728640,209715200],
+                            'warmup_steps':8}}
+    check_control_configs(cfg,repeated)
+    with pytest.raises(ValueError,match='scientific arguments'):
+        check_control_configs(cfg,{**repeated,'args':{**repeated['args'],'total_batch_size':32768}})
+    with pytest.raises(ValueError,match='base differs'):
+        check_control_configs(cfg,{**repeated,'base':{**cfg['base'],'model_sha256':'wrong'}})
 
 
 def test_replica_renderer_no_unselected_short_horizon(tmp_path):
