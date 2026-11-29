@@ -1,6 +1,6 @@
 # Router dynamics and the optimizer mismatch mechanism — analysis plan
 
-**Proposed 2026-11-29.** Analysis of the completed and already-approved
+**Approved 2026-11-29.** Harry approved the analysis and significance tests, including per-token and per-expert statistics, using existing three FT seeds rather than relying on additional FT seeds. Analysis of the completed and already-approved
 continuation runs in [the study specification](../docs/report.tex),
 [common-horizon pilot analysis](cross_sparsity_matched_learning_and_routing.md),
 and [long-horizon replication plan](sparsity_horizon_replication_plan.md).

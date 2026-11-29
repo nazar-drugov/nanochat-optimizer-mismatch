@@ -449,3 +449,15 @@ pretraining at existing selected full-budget LR and FT replication at the
 exact seed-42 optimal LR for every horizon, including missing E8 WikiText
 long replicas. No new pretraining or replica FT LR sweeps. Rich FT capture
 only under current storage limits; preserve current pretraining checkpoints.
+
+### Router mechanism analysis (2026-11-29)
+
+Harry approved `reports/router_mechanism_analysis_plan.md` and its significance
+choices, including per-token route and per-expert exposure/load diagnostics.
+Use currently saved trajectories and the three existing paired FT seeds; do
+not rely on increased FT-seed replication. Conditional document inference
+uses paired document resampling/permutations at fixed model states. Report
+pretrained-base effects separately, including exact sign-test resolution and
+negative results. Extend the same frozen analysis to the already-approved
+long-horizon and pretrained-seed cohorts as they complete. No new interventions
+or training runs beyond the previously approved continuation are authorized.
