@@ -288,14 +288,38 @@ consistent with greater domain separation for StarCoderData but does not
 prove retained expert specialization. The aggregate expert-update row above
 does not tell us which documents rely on the modified experts.
 
-The [approved saved-data extraction](router_mechanism_analysis_plan.md) also
-recovers how many layers flipped per token, adjacent flips and returns
-to base, per-expert arrivals/departures, training allocation, relative
-updates, and document exposure to heavily updated or overloaded experts.
-Those extracts are queued and not used as completed results in this report.
-We have losses per **document**, not per token. Historical E=8 D₁ has
-marginal statistics but not raw D₁ IDs for exact adjacent token transitions
-or historical soft-probability drift.
+The [saved-data extraction](router_mechanism_analysis_plan.md) pairs
+the same tokens across checkpoints and records how many layers change,
+whether tokens return to their base route, which experts gain/lose tokens,
+and how those experts' weights and training-token allocations change.
+Here is a verified **E=4** example at the actual 960-/720-step endpoints.
+The ranges are across the four optimizer pair means (three FT seeds each),
+not confidence intervals.
+
+| Diagnostic on D₀ | StarCoderData | WikiText-103 |
+|---|---:|---:|
+| Tokens displaced from their base expert in at least two layers | 80.3–92.9% | 39.1–63.4% |
+| Assignment flips from the preceding observation, mean across layers | 10.0–17.5% | 5.7–11.1% |
+| Per-expert retention of tokens routed there by the base, macro-average | 63.4–72.8% | 80.2–86.2% |
+| Cumulative FT expert-load CV, mean across layers | 0.074–0.100 | 0.040–0.046 |
+
+The document-exposure fits separate two balance ideas: model-wide MaxVio
+and whether a particular document's tokens land on overloaded experts.
+In E=4, leave-one-document-out overload exposure has a positive
+conditional level slope in 4/4 StarCoderData and 3/4 WikiText settings,
+but the slope for **changes** is positive in 3/4 and 1/4. Exposure to
+expert weight updates also changes direction across datasets: its level
+slope is positive in 1/4 and 4/4 settings, respectively. These
+exploratory associations do not establish a dataset-independent balance
+mechanism. [Per-seed E=4 token and expert endpoints](../results/router_mechanism/current/token_expert/e4_endpoint_token_expert.csv)
+· [Document-level exposure fits](../results/router_mechanism/current/token_expert/e4_document_exposure_effects.csv)
+· [Token and expert trajectory correlations](../results/router_mechanism/current/token_expert/e4_trajectory_token_expert_correlations.csv).
+
+The remaining architectures' exact transitions are being processed.
+We have losses per **document**, not per token, so none of these results
+claims a correlation of per-token loss with per-token flips. Historical
+E=8 D₁ has marginal statistics but not raw D₁ IDs for exact adjacent
+token transitions or historical soft-probability drift.
 
 ## 3. What route replay establishes causally
 

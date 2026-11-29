@@ -595,3 +595,15 @@ Decisions in `PRETRAINING_PROTOCOL.md`: λ = 0.1 for both optimizers (option A),
 - **Long pilot canaries complete (2026-11-29 13:22 Eastern).** E1/E4 each five branches and 26 unique rich NPZs; all 10 W&B histories verified. Overly strict 5e-5 repeat-loss gate stopped coordinators. Independent identity/schedule/fingerprint checks pass, differences start at step2 pre-branch, max endpoint D0 delta 0.00534/0.01360, consistent with previous E8 GPU repeat variation. Record deltas instead of demanding bitwise equality and resume same canaries. See reports/sparsity_long_canary_repeat_check.md.
 
 - **E16 continuation fallback (2026-11-29 14:38 Eastern).** No Nazar claim after two hours; withdrawal note M-20261129-193626-harry read and done. Prior hgo fallback allocation applies. E16 will queue at nice 1000 using shared read-only seed42 pins and hgo training/eval inputs, ten rehashed matches. Added source-root-independent provenance and cross-owner path/hash verification. E1/E4 remain under hgo active.
+
+### 2026-11-29 — current router mechanism evidence
+
+Harry approved saved-data document, time-course, horizon and replay tests using
+existing FT seeds, including token- and expert-level diagnostics. Published
+`reports/router_mechanism_evidence.md` and matching HTML with traceable figures
+and tables. Audited selected and complete clean grid cohorts. Negative and
+heterogeneous findings include weak held-out incremental prediction, reversal
+under equal-document weighting on StarCoderData, and strongly adverse replay
+at actual E8 long states despite positive replay at common matched learning.
+Fixed the analyzer's dense sampled-logit position alignment and deterministic
+memory-map cleanup on NFS. Existing fit runs and saved arrays are unmodified.
