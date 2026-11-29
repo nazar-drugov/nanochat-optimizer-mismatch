@@ -6,26 +6,27 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-28, 22:24:34 Eastern.** 2,843 run/reference records:
-2,696 fine-tuning branch directories, 91 scientific pretraining runs, 15
-verification runs and 41 shared base-evaluation references. The checkpoint
-table has 28,127 step records: 224 model-weight checkpoints, 27,858
-fine-tuning evaluation snapshots, 41 shared base-evaluation references and
+**Inventory snapshot: 2026-11-28, 23:29:22 Eastern.** 2,847 run/reference records:
+2,699 fine-tuning branch directories, 91 scientific pretraining runs, 15
+verification runs and 42 shared base-evaluation references. The checkpoint
+table has 28,134 step records: 230 model-weight checkpoints, 27,858
+fine-tuning evaluation snapshots, 42 shared base-evaluation references and
 four model-related-only routing steps.
 
-**New sparsities:** E1 and E4 seed-42 3B bases are pinned in the checked-in
-[E1 manifest](results/e1/base_manifest.json) and
-[E4 manifest](results/e4/base_manifest.json). The logical Muon bases reuse
+**New sparsities:** E1, E4 and E16 seed-42 3B bases are pinned in the checked-in
+[E1 manifest](results/e1/base_manifest.json),
+[E4 manifest](results/e4/base_manifest.json) and
+[E16 manifest](results/e16/base_manifest.json). The logical Muon bases reuse
 physical 3B transfer-center checkpoints; the AdamW bases have newly trained
 weights. Fine-tuning pilot roots are `finetune_pilot_e1` and
-`finetune_pilot_e4` under `HARRY_SCRATCH`; E16 now runs under
+`finetune_pilot_e4` under `HARRY_SCRATCH`, and `finetune_pilot_e16` under
 `NAZAR_PUBLIC`. This snapshot includes 405 completed E1 branches, 414
-completed E4 branches and no E16 FT branches. New
-fine-tuning NPZs contain evaluation evidence; binary FT states are deferred.
+completed E4 branches and three incomplete E16 canary branch directories.
+New fine-tuning NPZs contain evaluation evidence; binary FT states are deferred.
 The 13 reused E16 pretraining dirs stay attributed to Harry, with symlink
-aliases excluded from Nazar's inventory. Six new E16 transfer runs are
-complete on Nazar's account. The selected AdamW base is in progress. See [E16 handoff](reports/sparsity_e16_handoff.md)
-and [completed dense pilot](reports/sparsity_e1_finetune_pilot_complete.md).
+aliases excluded from Nazar's inventory. All new E16 transfer runs and the
+selected final AdamW base are complete on Nazar's account. See the
+[pretraining milestone](reports/sparsity_pretraining_complete.md).
 
 **Nazar's independent E8 pilot:** `NAZAR_PUBLIC/base_checkpoints/` contains
 two completed smoke runs, ten completed sweep runs, two completed AdamW

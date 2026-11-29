@@ -108,7 +108,10 @@ E16 5/6 transfers done, Muon 2× running. At 20:22 Eastern E4 complete
 complete; Muon selected 0.000903931 (0.895983 bpb) and AdamW 4× running.
 See reports/sparsity_e4_finetune_pilot_complete.md. At 22:22 Eastern
 E16 4× finished (0.916617 bpb), AdamW selected 0.001091307, new final
-base 30903555 running on Nazar. See reports/sparsity_e16_pretrain_lr_selected.md. Persistent message watchers with actual agent
+base 30903555 completed at 23:26 Eastern (0.906924 validation bpb), final
+Muon base 0.895983. All four sparsities have both selected seed-42 bases.
+E16 rich-router canary 30912906 running, all seven Nazar transfer/main histories
+verified in W&B. See reports/sparsity_pretraining_complete.md. Persistent message watchers with actual agent
 receipts are now required by AGENTS.md for both collaborators. Harry's
 local service healthy; Nazar watcher job 30866207 active and both handoff
 messages automatically acknowledged. Both watcher directions verified: Nazar
@@ -138,7 +141,7 @@ pretrained with (AdamW vs Muon) forgets more at matched learning, and how much o
 | Analysis (`scripts/analyze_finetune.py`) | Main-grid support done and reviewed; run without ℓ0 for every dataset/length |
 | Endpoint and within-run ℓ0 | **Agreed:** endpoint 1.50/0.25, within-run 1.00/0.12 (SC/WT) |
 | Forgetting contrast at ℓ0 | **Done**, paired seed SD and whole-support sensitivity; document bootstrap and routing share not yet run |
-| Other E (1, 4, 16) | E1/E4 0.5B sweeps complete, 3B checks running/queued; E16 smoke queued; coordinators healthy |
+| Other E (1, 4, 16) | All selected seed-42 bases complete. E1/E4 three-horizon FT pilots complete (405/414 verified W&B branches). E16 canary running under Nazar coordinator 30865260. |
 
 ## 2. Pretraining: design and results
 

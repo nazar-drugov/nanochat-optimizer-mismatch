@@ -581,3 +581,5 @@ Decisions in `PRETRAINING_PROTOCOL.md`: λ = 0.1 for both optimizers (option A),
 - **E16 final pretraining LRs selected (2026-11-28 22:22 Eastern).** AdamW 4× loss 0.916617, brackets 2× best measured 0.906442, log₂ vertex 0.001091307 selected. Final AdamW base 30903555 running. Selected Muon center 0.000903931 already complete. See reports/sparsity_e16_pretrain_lr_selected.md.
 
 - **Nazar E16 transfer W&B histories verified (2026-11-28 22:28 Eastern).** Six unique offline transfer records replayed under original IDs in the shared E16 group after sync CLI did not expose the histories. Verified all validation metrics and final losses; both center records contain one identical duplicate cloud validation row at 8000. Existing hgo half-rate record untouched.
+
+- **All pretraining bases complete (2026-11-28 23:31 Eastern).** E16 final AdamW 0.906924 validation / 0.895128 D0 bpb, Muon 0.895983 / 0.884656. Pinned SHA256 manifest, final cross-E plot and raw table; W&B main jtag4230 verified all 147 history steps and 24 validation records. E16 canary 30912906 running. Registry refreshed. See reports/sparsity_pretraining_complete.md.

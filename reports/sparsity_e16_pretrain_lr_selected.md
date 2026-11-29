@@ -60,3 +60,5 @@ additional identical step-8,000 validation row in the cloud history.
 
 The reused Harry AdamW half-rate run already had an online history
 ([i96ejcma](https://wandb.ai/hgo-mit/nanochat/runs/i96ejcma)).
+
+**Update, 23:31 Eastern:** AdamW final base completed at 0.906924 validation bpb. See the [final cross-sparsity comparison](sparsity_pretraining_complete.md).

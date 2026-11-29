@@ -1,0 +1,9 @@
+experts,optimizer,seed,lr,validation_bpb,d0_bpb,run_dir
+1,adamw,42,0.0016869377688714634,0.9330506660913821,0.9204226702090493,/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-main-adamw-s42
+1,muon,42,0.0017715514499580744,0.9262424071856548,0.9137111711091724,/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-xfer-muon-lr0.00177-s42
+4,adamw,42,0.0012802607825742431,0.921024359001786,0.9091787111115195,/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e4-main-adamw-s42
+4,muon,42,0.0008793401868608549,0.910101521102569,0.8982471432835664,/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e4-xfer-muon-lr0.000879-s42
+8,adamw,42,0.0013107633470681728,0.9126423142517137,0.9010144459455427,/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-adamw-s42
+8,muon,42,0.000887386032940754,0.9015106625871171,0.8902452335802288,/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-muon-s42
+16,adamw,42,0.0010913073312372572,0.9069235722210581,0.8951283637776742,/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/base_checkpoints/e16-main-adamw-s42
+16,muon,42,0.0009039308537804634,0.8959829554221668,0.8846555564620386,/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/base_checkpoints/e16-xfer-muon-lr0.000904-s42
