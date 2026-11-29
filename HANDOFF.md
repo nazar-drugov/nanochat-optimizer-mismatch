@@ -126,6 +126,8 @@ See `reports/nazar_e8_sparsity_pilot.md`.
 
 **2026-11-29 12:35 Eastern:** Approved both-corpus horizon extensions on E1/4/16 and subsequent complete seed43/44 fixed-LR replicas (including E8 WikiText longs), rich eval-only retention. Pin 45d882a, reviewed and tested. E1/E4 coordinators 30965956/30965957 submitted; E16 request acknowledged, coordinator confirmation pending from Nazar. Stage 2 gated on all three long pilot completions. See `reports/sparsity_horizon_replication_plan.md`.
 
+**2026-11-29 14:40 Eastern:** E1/E4 long canaries completed and verified; numerical repeat deltas retained with exact provenance checks (see `reports/sparsity_long_canary_repeat_check.md`), resumed coordinators 30969884/30969885 with active initial grids. E16 unclaimed, Nazar notified and withdrawal read; hgo fallback 30977722 queued nice1000 at 445d626. All ten E16 FT input hashes verified for cross-owner pinned base reuse.
+
 ## 1. Goal and where we are
 
 Measure whether fine-tuning a top-1 MoE language model with a different optimizer than it was

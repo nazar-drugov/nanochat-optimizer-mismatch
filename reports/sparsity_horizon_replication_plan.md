@@ -90,3 +90,7 @@ save new E16 long-pilot evidence under HARRY_SCRATCH. All seven SC and three
 WT input hashes match the original E16 configuration; verify again before
 launch. New base-seed replication allocation remains subject to actual
 capacity after the global long-pilot barrier. No pretraining LR retune.
+
+E16 fallback coordinator **30977722** submitted 14:40 Eastern at reviewed
+pin `445d626`, with hgo output ownership. E1/E4 remain active at pin
+`518a423` after canary diagnostics.
