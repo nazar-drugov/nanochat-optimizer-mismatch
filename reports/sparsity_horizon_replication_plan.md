@@ -65,3 +65,14 @@ capacity blockers before further submission. Keep Harry E1/E4 and E8; seek
 Nazar's coordination/normal-priority capacity for E16 (already on his
 account). Do not launch duplicate work. W&B, checkpoint registry, reports and
 hourly monitoring continue through successor stages.
+
+## Launch (2026-11-29 12:35 Eastern)
+
+Implementation pinned at `45d882a`, 70 targeted regression tests passed and
+independent review passed. Hgo coordinators E1 30965956 and E4 30965957
+submitted to mit_preemptable CPU (2 CPU, 8 GB, 48h, requeue); actual GPU
+children are B200 with job-specific logs and normal/preemptable partitions.
+Work roots `/home/hgo/jobs/sparsity-continuation-20261129/e{E}-long`.
+Nazar acknowledged the E16 allocation request; launch confirmation pending
+via message `M-20261129-173434-harry`. Replica submissions remain gated
+on the completed long pilots. Hourly monitor resumed.

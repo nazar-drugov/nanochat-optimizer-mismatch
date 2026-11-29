@@ -124,6 +124,8 @@ See `reports/nazar_e8_sparsity_pilot.md`.
 
 **2026-11-29 12:10 Eastern:** Cross-sparsity retrospective analysis complete on the common seed-42 cohort (288 selected endpoints, all source and data identities verified). Proposed endpoint targets SC 1.50 and WT 0.25 lie inside common support. Mismatch positive in all SC settings; WT Muon-base E1/E4 negative, no monotonic cross-E penalty. Router correlations and conditional paired-document replay analysis complete; hard routes account for 2.7–12.0% of forgetting in MoEs. New report `reports/cross_sparsity_matched_learning_and_routing.md` and `results/cross_sparsity/`. Additional pretraining-seed replication and any new checkpoint inference await scientific agreement.
 
+**2026-11-29 12:35 Eastern:** Approved both-corpus horizon extensions on E1/4/16 and subsequent complete seed43/44 fixed-LR replicas (including E8 WikiText longs), rich eval-only retention. Pin 45d882a, reviewed and tested. E1/E4 coordinators 30965956/30965957 submitted; E16 request acknowledged, coordinator confirmation pending from Nazar. Stage 2 gated on all three long pilot completions. See `reports/sparsity_horizon_replication_plan.md`.
+
 ## 1. Goal and where we are
 
 Measure whether fine-tuning a top-1 MoE language model with a different optimizer than it was
