@@ -564,7 +564,7 @@ def horizon_models(contrasts):
         rows = [dict(row, run_id=row["upper_run_id"]) for row in rows]
         details = dict(**group_fields(keys, parts))
         categories = (("lower_steps", "upper_steps"),)
-        if rows[0]["cohort"] == "same_lr_grid":
+        if rows[0]["cohort"].startswith("same_lr"):
             categories = (*categories, ("lower_lr",))
         for metric in PRIMARY:
             pairs = finite_rows(rows, ("delta_" + metric, "delta_forgetting"))
@@ -693,8 +693,12 @@ def prepare_model_tables(states, routes, grid):
         list(paired_switch(headline, ("scope", "target"),
                            fields=(*SCORES, *ROUTER, "measured_only_F", "exact_learning_F"))),
         minimum_key)
-    horizon = [*horizon_pairs(all_endpoints, "selected_lr"),
-               *horizon_pairs(endpoints(grid), "same_lr_grid")]
+    selected_horizon_changes = list(horizon_pairs(all_endpoints, "selected_lr"))
+    horizon = [
+        *selected_horizon_changes,
+        *(dict(row, cohort="same_lr_selected") for row in selected_horizon_changes if row["same_lr"]),
+        *horizon_pairs(endpoints(grid), "same_lr_grid"),
+    ]
     lr = list(lr_grid_changes(endpoints(grid)))
     fits = [*temporal_models(intervals), *lagged_models(intervals)]
     horizon_fits = list(horizon_models(horizon))

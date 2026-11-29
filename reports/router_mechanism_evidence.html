@@ -375,6 +375,23 @@ analysis is needed to isolate duration under the existing schedule convention.
 <p><em>Left: F and R slopes for the 12 sparse optimizer × E cells in each dataset.
 Right: positive improvement means the router metric lowers held-out
 trajectory RMSE. <a href="../results/router_mechanism/current/provisional_model/input_provenance.json">Input provenance and cache coverage</a>.</em></p>
+<p>The broader audit covers <strong>528 completed selected-LR runs</strong>, with <strong>4,296
+distinct measured states</strong> after deduplicating shared branches, plus <strong>1,923
+clean seed-42 LR-grid endpoints</strong>. At the original long pilot horizons,
+the adjusted displacement–ΔF slope is positive in 11/12 StarCoderData
+and 8/12 WikiText cells. But lagged displacement predicting the <strong>next</strong>
+forgetting increment is positive in only 6/12 cells per dataset, with
+negative median slopes. In the sweep, comparing independent endpoints at
+the <strong>same exact LR</strong> gives positive slopes in 10/12 and 7/12 cells,
+respectively. Varying LR within horizon gives 34/44 and 29/44 positive
+displacement slopes; replay slopes are less consistent. More horizon or LR
+variation does not make MaxVio a reliable predictor. In particular, E=8
+StarCoderData Muon→AdamW has <strong>negative adjusted within-run displacement
+slopes at both 1,920 and 3,200 across all three pretrained bases</strong>.
+<a href="../results/router_mechanism/current/full_scalar/model_association_summary.csv">Full-cohort association summaries</a>
+· <a href="../results/router_mechanism/current/full_scalar/e8_temporal_base_signs.csv">E=8 temporal effects by base</a>
+· <a href="../results/router_mechanism/current/full_scalar/displacement_slopes_and_prediction.png">Full-cohort slope and prediction figure</a>
+· <a href="../results/router_mechanism/current/full_scalar/input_provenance.json">Input provenance</a>.</p>
 <p>Matching at the <strong>first within-run learning crossing</strong> (1.00 StarCoderData,
 0.12 WikiText) gives another counterexample to monotonicity. In the
 original-horizon sparse models, the Muon-base switch increases F by
@@ -389,6 +406,75 @@ replace the paper's minimum-forgetting estimand. See
 and <a href="../results/router_mechanism/current/provisional_model/mismatch_step_seed_blocks.csv">seed-level same-step contrasts</a>.</p>
 <p><img src="../results/router_mechanism/current/provisional_model/paired_learning_starcoderdata.png" alt="StarCoderData paired switch-minus-match effects at first crossings of the learning targets" /></p>
 <p><img src="../results/router_mechanism/current/provisional_model/paired_learning_wikitext103.png" alt="WikiText paired switch-minus-match effects at first crossings of the learning targets" /></p>
+<h3 id="do-the-same-documents-forget-when-their-routes-change">Do the same documents forget when their routes change?</h3>
+<p>Yes under the <strong>token-weighted</strong> estimand, but not uniformly across
+documents. At the original longest endpoints, the median within-state
+Spearman between D₀ displacement and F is +0.063 (StarCoderData) and
++0.207 (WikiText). We permute whole document profiles synchronously
+within pretraining-loss and length strata, shared across the three FT
+seeds. After Holm adjustment across the 24 seed-42 sparse settings,
+10/12 and 11/12 of the conditional two-sided tests reject exchangeability
+at 0.05. Rejection includes some <strong>negative</strong> coefficients. It is not
+evidence of a uniform positive effect.</p>
+<p>A separate analysis removes both each document's average and the mean
+at each actual checkpoint. The table shows the median coefficient
+across 12 sparse optimizer × E cells per dataset, in nats/token per
+additional <strong>10 percentage points</strong> of displacement. F=R+W holds for each
+fit. The medians of the component coefficients need not add exactly.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>D₀ document test, seed-42 pilot</th>
+<th style="text-align:right">StarCoderData</th>
+<th style="text-align:right">WikiText-103</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F, token-weighted, original horizon</td>
+<td style="text-align:right">+0.206 (12/12 positive)</td>
+<td style="text-align:right">+0.189 (12/12)</td>
+</tr>
+<tr>
+<td>R, token-weighted, original horizon</td>
+<td style="text-align:right">+0.035 (12/12)</td>
+<td style="text-align:right">+0.022 (12/12)</td>
+</tr>
+<tr>
+<td>W, token-weighted, original horizon</td>
+<td style="text-align:right">+0.177 (11/12)</td>
+<td style="text-align:right">+0.169 (12/12)</td>
+</tr>
+<tr>
+<td>F, equal weight per document, original horizon</td>
+<td style="text-align:right"><strong>−0.461</strong> (4/12)</td>
+<td style="text-align:right">+0.745 (7/12)</td>
+</tr>
+<tr>
+<td>Incremental F, token-weighted over actual intervals</td>
+<td style="text-align:right">+0.122 (12/12)</td>
+<td style="text-align:right">+0.030 (12/12)</td>
+</tr>
+<tr>
+<td>Incremental F, equal weight per document</td>
+<td style="text-align:right">+0.011 (6/12)</td>
+<td style="text-align:right">+0.047 (8/12)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The token-weighted F association survives the exploratory Holm family
+in 23/24 cases under the document-cluster multiplier test. The difference
+between weighting schemes is scientifically important: the observation that
+<em>scored tokens</em> in more displaced documents forget more does not generalize
+to a typical <em>document</em> in StarCoderData. And most of the conditional
+association is with <strong>W</strong>, not replay recovery. Likewise, in paired
+switch-minus-match documents more displacement usually accompanies more
+forgetting when weighted by tokens, but results are less consistent when
+documents get equal weight. That leaves open a common cause, such as
+expert-weight or hidden-representation changes.
+<a href="../results/router_mechanism/current/documents/document_permutations.csv">Permutation tests</a>
+· <a href="../results/router_mechanism/current/documents/document_fixed_effects.csv">Document and checkpoint fixed-effects fits</a>
+· <a href="../results/router_mechanism/current/documents/input_provenance.json">Data checks and provenance</a>.</p>
 <h3 id="what-token-and-expert-level-evidence-can-distinguish">What token- and expert-level evidence can distinguish</h3>
 <p>Each layer's hard displacement directly counts token assignments. The
 <a href="../results/cross_sparsity/router_endpoint_layers.csv">per-layer endpoint records</a>
@@ -443,6 +529,73 @@ switch increases total forgetting by 0.0750, with ΔR=+0.0790 and
 learning; the signed decomposition matters more than a replay percentage
 when the fixed-route and hard-route terms offset. <a href="../results/router_mechanism/current/provisional_model/mismatch_step_seed_blocks.csv">Actual endpoint and
 checkpoint contrasts</a>.</p>
+<p>At the seed-42 <strong>actual original-horizon endpoints</strong> (960 and 720),
+the conditional paired-document replay tests also find positive R in all
+24 sparse cells after Holm correction. The separate switch-minus-match
+family is mixed: significant positive ΔR in 5/6 StarCoderData and 3/6
+WikiText comparisons, significant negative ΔR in one per dataset, and
+two WikiText contrasts that do not clear adjusted 0.05. These are not
+tests over pretrained seeds.</p>
+<h3 id="a-major-counterexample-at-long-horizons">A major counterexample at long horizons</h3>
+<p><strong>Restoring the old routes can increase loss, not just fail to help.</strong> For
+E=8 StarCoderData with a Muon-pretrained model, the table compares
+Muon→AdamW with Muon→Muon at the <strong>actual 3,200-step checkpoints</strong>. Each
+row averages three paired FT seeds. Δ means switch minus match.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Pretrained seed</th>
+<th style="text-align:right">ΔF</th>
+<th style="text-align:right">ΔR (95% paired document interval)</th>
+<th style="text-align:right">ΔW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">42</td>
+<td style="text-align:right">−0.0017</td>
+<td style="text-align:right">−0.7385 [−0.7504, −0.7267]</td>
+<td style="text-align:right">+0.7368</td>
+</tr>
+<tr>
+<td style="text-align:right">43</td>
+<td style="text-align:right">+0.0349</td>
+<td style="text-align:right">−1.5321 [−1.5508, −1.5136]</td>
+<td style="text-align:right">+1.5670</td>
+</tr>
+<tr>
+<td style="text-align:right">44</td>
+<td style="text-align:right">−0.0045</td>
+<td style="text-align:right">−0.0780 [−0.0811, −0.0747]</td>
+<td style="text-align:right">+0.0735</td>
+</tr>
+</tbody>
+</table></div>
+<p>The signed replay benefit is lower for the switched arm in <strong>all nine</strong>
+FT pairs at 1,920 and 3,200 steps. At 3,200, the absolute replay reductions
+R in the switched arm are <strong>−0.760, −1.690, and −0.356</strong> for bases 42,
+43 and 44; the corresponding matched-arm R values are −0.022, −0.158,
+and −0.278. All six conditional intervals exclude zero. The adverse ΔR spans
+approximately 100%, 100%, and 93% of scored-token weight across
+documents for seeds 42, 43, and 44, respectively. It is not a handful
+of outlier documents. This is a different estimand from seed-42
+matched-learning replay, which selects earlier or different-horizon
+states. No new counterfactual forward was run for this audit. We verified
+that the saved natural/replay/reverse loss arrays reduce to the logged
+values on identical scored D₀ documents. Old routes are not necessarily
+compatible with the fine-tuned experts and gating probabilities. These
+measurements establish the effect of the implemented replay at those
+states, not why it is adverse. Three of three pretrained bases agree in
+direction at both long horizons, with exact two-sided sign p=0.25.
+At 3,200, the reverse-order contrast ΔR₀ is instead positive for all
+three bases (+0.8493, +0.8253, +0.3244). The sign depends on whether we
+change hard assignments at pretrained or fine-tuned weights. That is
+evidence of an interaction, not a unique optimizer mediation fraction.
+<img src="../results/router_mechanism/current/figures/replay_order_e8_starcoderdata.png" alt="Switch-minus-match replay contrasts in each of the three pretrained E=8 StarCoderData Muon bases" /></p>
+<p><em>Points are means over three paired FT seeds. Bars are paired 95% document
+intervals at each measured endpoint, not across-base uncertainty.</em></p>
+<p><a href="../results/router_mechanism/current/documents/document_replay_trajectory.csv">All per-checkpoint conditional replay tables</a>
+· <a href="../results/router_mechanism/current/full_scalar/e8_starcoderdata_muon_replay.csv">Raw per-FT-seed and document prevalence audit</a>.</p>
 <p>The bootstrap uses <strong>10,000</strong> shared draws of <strong>1,367 scored D₀ documents</strong>
 (<strong>1,047,614</strong> scored tokens). Each draw recomputes the token-weighted loss
 difference with paired documents across replay conditions, optimizer arms and
@@ -452,8 +605,9 @@ The two decompositions can differ, so R/F is the share attributable to the
 specific intervention, not a unique decomposition into independent causes.</p>
 <h2 id="what-the-current-replication-can-and-cannot-settle">What the current replication can and cannot settle</h2>
 <p>The clean common cohort establishes that mismatch can worsen the trade-off,
-hard route displacement often increases under switching, and replay recovers a
-small but detectable fraction of forgetting. The data do <strong>not</strong> show a
+hard route displacement often increases under switching, and replay recovers a small but detectable fraction of forgetting at the
+common learning targets. At some long-run states the intervention is
+strongly adverse. The data do <strong>not</strong> show a
 universal mismatch penalty, a monotonic sparsity law, a general balance effect,
 or a predominantly hard-router mechanism.</p>
 <p>There is no need for additional fine-tuning seeds to obtain the paired

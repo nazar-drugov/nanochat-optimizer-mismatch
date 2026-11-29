@@ -22,7 +22,7 @@ primary temporal models for adjustment by interval duration and schedule phase.
 
 import argparse
 from collections import Counter, defaultdict
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import csv
 import gzip
 from itertools import groupby
@@ -33,7 +33,7 @@ import numpy as np
 
 from scripts.cross_sparsity_router import read_csv
 from scripts.router_mechanism_model import correlation, ranks, write_csv
-from scripts.router_mechanism_tokens import DOC_FIELDS, SPLITS, TABLES, link_states, require
+from scripts.router_mechanism_tokens import DOC_FIELDS, SPLITS, TABLES, link_states, open_document_matrix, require
 
 
 TABLE_KEYS = {
@@ -167,7 +167,7 @@ def merge_tables(states, intervals, directories, out):
     return coverage
 
 
-def merge_documents(states, intervals, directories, coverage, out):
+def merge_documents(states, intervals, directories, coverage, out, mappings):
     expected_fields = ("state_ids", "interval_state_ids", "interval_prev_state_ids", "doc_counts", "doc_rows",
                        "doc_identity", "adjacent_flip", *DOC_FIELDS)
     expected_intervals = {(state, prev) for state, previous in intervals.items() for prev in previous}
@@ -181,10 +181,9 @@ def merge_documents(states, intervals, directories, coverage, out):
             n_docs = len(docs["doc_counts"])
             if reference is None:
                 reference = docs
-                arrays = {name: np.lib.format.open_memmap(out / f"{name}.npy", mode="w+", dtype=np.float32,
-                                                             shape=(len(states), n_docs)) for name in DOC_FIELDS}
-                arrays["adjacent_flip"] = np.lib.format.open_memmap(out / "adjacent_flip.npy", mode="w+", dtype=np.float32,
-                                                                  shape=(len(expected_intervals), n_docs))
+                arrays = {name: open_document_matrix(out / f"{name}.dat", (len(states), n_docs), mappings)
+                          for name in DOC_FIELDS}
+                arrays["adjacent_flip"] = open_document_matrix(out / "adjacent_flip.dat", (len(expected_intervals), n_docs), mappings)
             require(all(np.array_equal(reference[name], docs[name]) for name in docs), f"D0 document axis differs: {path}")
             ids = shard["state_ids"].tolist()
             pairs = list(zip(shard["interval_state_ids"].tolist(), shard["interval_prev_state_ids"].tolist(), strict=True))
@@ -357,15 +356,15 @@ def combine(rows, shards, output, include_documents=False, include_diagnostics=T
     require(states, "no states to merge")
     directories = [shards / name for name in sorted({shard_name(row) for row in states.values()})]
     output.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".route-shard-merge-", dir=output) as tmp:
+    with TemporaryDirectory(prefix=".route-shard-merge-", dir=output) as tmp, ExitStack() as mappings:
         tmp = Path(tmp)
         coverage = merge_tables(states, intervals, directories, tmp)
         if include_documents:
-            merge_documents(states, intervals, directories, coverage, tmp)
+            merge_documents(states, intervals, directories, coverage, tmp, mappings)
         if include_diagnostics:
             diagnostics(rows, states, tmp)
         for file in tmp.iterdir():
-            if file.suffix != ".npy":
+            if file.suffix != ".dat":
                 file.replace(output / file.name)
     print(f"Merged {len(directories)} shards covering {len(states)} physical routing states", flush=True)
 

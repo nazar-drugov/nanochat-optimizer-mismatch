@@ -1,0 +1,13 @@
+{
+  "selected_sha256": "645a142c03aa2767d252d30a61ad701e7578e61e7f75a0b644361d94ed421432",
+  "lr_grid_sha256": "4c3bf8dfb23e302bc9cd587e458b6a239d7182840d61f3e0a10c6a621ec4a11f",
+  "d0_archive_sha256": "f7a950ea4df1f47d29f8b1960e35804c8379c3e6812480c87dcfd6bed4535fdf",
+  "selected_references": 5616,
+  "selected_states": 4296,
+  "selected_runs": 528,
+  "lr_grid_endpoints": 1923,
+  "estimator": "scripts/router_mechanism_model.py",
+  "cohort": "Audited completed runs",
+  "saved_data_only": true,
+  "adjacent_route_reduction_pending": true
+}

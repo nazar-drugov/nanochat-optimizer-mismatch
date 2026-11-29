@@ -1,0 +1,15 @@
+{
+  "extraction_pin": "65b0f5d",
+  "selected_job": "30988948",
+  "n_runs": 528,
+  "n_references": 5616,
+  "n_unique_states": 4296,
+  "scored_d0_docs": 1367,
+  "scored_d0_tokens": 1047614,
+  "draws": 10000,
+  "inputs_sha256": {
+    "selected/states.csv": "645a142c03aa2767d252d30a61ad701e7578e61e7f75a0b644361d94ed421432",
+    "selected/documents_d0.npz": "f7a950ea4df1f47d29f8b1960e35804c8379c3e6812480c87dcfd6bed4535fdf"
+  },
+  "scope": "Saved D0 document loss and D0 base displacement. Exact adjacent-route and expert exposure shards are separate."
+}

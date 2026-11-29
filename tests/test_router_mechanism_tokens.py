@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 import torch
 
+from scripts import router_mechanism_tokens as tokens
 from scripts.router_mechanism_tokens import (coflip_fraction, doc_expert_counts, link_states, overload_exposure,
                                              reduce_routes, route_events, sample_probs, transition_counts)
 from scripts.router_mechanism_route_shards import combine, trajectory_correlation
@@ -47,12 +48,12 @@ def read_rows(path):
         return list(csv.DictReader(handle))
 
 
-def write_fixture(root, old_d1):
+def write_fixture(root, old_d1, dense=False):
     source = root / "run"
     source.mkdir()
     base = root / "base"
     base.mkdir()
-    n_experts = 2
+    n_experts = 1 if dense else 2
     layers = [0, 2]
     doc_ids = np.array([0, 0, -1, 1, 1, 0])
     mask = doc_ids >= 0
@@ -60,6 +61,9 @@ def write_fixture(root, old_d1):
     before = np.array([[0, 0, 99, 1, 1, 0], [0, 1, 99, 0, 1, 1]], dtype=np.uint8)
     mid = np.array([[1, 0, 99, 1, 0, 0], [1, 1, 99, 1, 1, 1]], dtype=np.uint8)
     end = np.array([[1, 1, 99, 0, 1, 0], [0, 0, 99, 1, 1, 1]], dtype=np.uint8)
+    if dense:
+        for routes in (before, mid, end):
+            routes[:, mask] = 0
     config = {}
     for split in ("D0", "D1"):
         sha = split + " synthetic sha"
@@ -70,17 +74,21 @@ def write_fixture(root, old_d1):
         config[split] = {"sha256": sha, "packing": "bestfit", "rows": 1, "seq_len": 6,
                          "scored_tokens": int(mask.sum()), "documents": len(counts)}
     (source / "config.json").write_text(json.dumps({"data": {"eval_sets": config}}))
-    before_load = [np.bincount(r[mask], minlength=2)/mask.sum() for r in before]
+    before_load = [np.bincount(r[mask], minlength=n_experts)/mask.sum() for r in before]
     (base / "base_metrics.json").write_text(json.dumps({"layers": {
         layer: {"load_d0": p.tolist(), "load_d1": p.tolist()} for layer, p in zip(layers, before_load)}}))
     positions = np.array([1, 3, 5], dtype="<i8")
     digest = hashlib.sha256(positions.tobytes()).hexdigest()
     base_soft = {"d0_soft_sample_positions": positions, "d0_soft_sample_doc_ids": doc_ids[positions],
-                 "d0_soft_sample_positions_sha256": digest, "d0_soft_sample_logits": np.zeros((2, 3, 2), dtype=np.float32)}
+                 "d0_soft_sample_positions_sha256": digest,
+                 "d0_soft_sample_logits": np.zeros((2, 3, n_experts), dtype=np.float32),
+                 "d0_soft_sample_probs": np.empty((2, 0, n_experts), dtype=np.float32)}
     base_arrays = {"layers": layers, "d0_doc_tokens": counts, "d1_doc_tokens": counts,
                    "d0_routes": before[:, None, :], **base_soft}
     if not old_d1:
         base_arrays["d1_routes"] = before[:, None, :]
+        if dense:
+            base_arrays.update({"d1"+key[2:]: value for key, value in base_soft.items()})
     np.savez_compressed(base / "base_arrays.npz", **base_arrays)
     rows, records = [], []
     prev, prev_step = "", 0
@@ -90,20 +98,26 @@ def write_fixture(root, old_d1):
         doc_flips = np.stack([np.bincount(doc_ids[f & mask], minlength=len(counts)) for f in flip], axis=1)
         arrays = {"layers": layers, "d0_routes": current[:, None, :], "d0_doc_flips": doc_flips,
                   "d0_soft_sample_positions_sha256": digest,
-                  "d0_soft_sample_logits": (np.broadcast_to([0, 2], (2, 3, 2))*step).astype(np.float32)}
+                  "d0_soft_sample_logits": (np.broadcast_to([0, 2][:n_experts], (2, 3, n_experts))*step).astype(np.float32),
+                  "d0_soft_sample_probs": np.empty((2, 0, n_experts), dtype=np.float32)}
         if not old_d1:
             arrays.update(d1_routes=current[:, None, :], d1_doc_flips=doc_flips)
+            if dense:
+                arrays.update({"d1"+key[2:]: value for key, value in arrays.items() if key.startswith("d0_soft_")})
         np.savez_compressed(path, **arrays)
         for split in ("D0", "D1"):
             for i, layer in enumerate(layers):
-                p = np.bincount(current[i, mask], minlength=2)/mask.sum()
+                p = np.bincount(current[i, mask], minlength=n_experts)/mask.sum()
                 records.append({"step": step, "eval_set": split, "layer": layer, "tokens": 16*step,
                                 "load": p.tolist(), "flip_rate": float(flip[i, mask].mean()),
-                                "tv": float(.5*np.abs(p-before_load[i]).sum()), "maxvio": float(2*p.max()-1),
-                                "rho": [float(step), float(step*2)], "ft_tokens_per_expert": [12*step, 4*step]})
+                                "tv": float(.5*np.abs(p-before_load[i]).sum()), "maxvio": float(n_experts*p.max()-1),
+                                "rho": [float(step), float(step*2)][:n_experts],
+                                "ft_tokens_per_expert": [16*step] if dense else [12*step, 4*step]})
         rows.append({"state_id": ident, "prev_state_id": prev, "prev_step": str(prev_step),
                      "checkpoint_step": str(step), "checkpoint_path": str(path), "n_experts": str(n_experts),
                      "source_run": str(source), "base_dir": str(base), "dataset": "starcoderdata"})
+        if dense:
+            rows[-1]["soft_capture"] = "True"
         prev, prev_step = ident, step
     (source / "metrics.jsonl").write_text("\n".join(map(json.dumps, records)))
     # One physical state repeated across two length branches must be emitted once.
@@ -170,12 +184,43 @@ def test_conflicting_predecessor_rejected(tmp_path):
         link_states(rows)
 
 
-def test_rich_state_rejects_missing_d1_routes(tmp_path):
+def test_rich_state_failure_closes_mappings_before_staging_cleanup(tmp_path, monkeypatch):
+    tracked = []
+    open_matrix = tokens.open_document_matrix
+
+    def inspect_matrix(path, shape, stack):
+        matrix = open_matrix(path, shape, stack)
+        tracked.append(matrix.base)
+        return matrix
+
+    class VerifyNfsCleanup(tokens.TemporaryDirectory):
+        def cleanup(self):
+            assert tracked and all(mapping.closed for mapping in tracked)
+            super().cleanup()
+
+    monkeypatch.setattr(tokens, "open_document_matrix", inspect_matrix)
+    monkeypatch.setattr(tokens, "TemporaryDirectory", VerifyNfsCleanup)
     rows = write_fixture(tmp_path, old_d1=True)
     for row in rows:
         row["soft_capture"] = "True"
     with pytest.raises(ValueError, match="missing rich D1 hard or soft route evidence"):
         reduce_routes(rows, tmp_path / "extract")
+    assert not list((tmp_path / "extract").iterdir())
+
+
+def test_dense_logit_sample_keeps_positions_at_both_base_and_checkpoint(tmp_path):
+    rows = write_fixture(tmp_path, old_d1=False, dense=True)
+    output = tmp_path / "extract"
+    reduce_routes(rows, output)
+    assert {int(r["soft_sample"]) for r in read_rows(output / "route_coverage.csv")} == {3}
+    for r in read_rows(output / "route_intervals.csv"):
+        assert float(r["adjacent_flip_fraction"]) == 0
+        assert r["sample_gate"] == ""
+    for r in read_rows(output / "route_states.csv"):
+        assert r["sample_gate"] == ""
+        assert float(r["displacement_fraction"]) == 0
+    with np.load(output / "document_router.npz", allow_pickle=False) as docs:
+        np.testing.assert_array_equal(docs["adjacent_flip"][:, :2], 0)
 
 
 def test_misaligned_sample_rejected():

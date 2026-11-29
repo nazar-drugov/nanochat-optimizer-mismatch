@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import json
 import math
+import mmap
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -139,10 +140,11 @@ def sample_probs(saved, split, n_experts, info, routes, base_info):
     values = logits if has_logits else saved[prefix+"probs"]
     require(values.ndim == 3 and values.shape[0] == len(routes) and values.shape[2] == n_experts
             and np.isfinite(values).all(), f"{split} malformed soft sample")
-    if n_experts == 1:
-        require(values.shape[1] in (0, len(sample_idx)), f"{split} dense sample count mismatch")
-        return actual, sample_idx[:0], values[:, :0, :]
     require(values.shape[1] == len(sample_idx), f"{split} soft sample count mismatch")
+    if n_experts == 1:
+        # Raw logits retain their sampled positions at E1. Preserve those
+        # coordinates for checkpoint validation, with no probability geometry.
+        return actual, sample_idx, values[:, :0, :]
     if has_logits:
         probs = np.exp(values - values.max(axis=-1, keepdims=True))
         probs /= probs.sum(axis=-1, keepdims=True)
@@ -311,7 +313,7 @@ def state_summary(writers, key, layers, info, capture, records, d0_records):
     current = capture["routes"] if capture is not None else None
     base_soft = info["soft"]
     current_soft = capture["soft"] if capture is not None else None
-    have_sample = base_soft is not None and current_soft is not None and len(current_soft[1]) > 0
+    have_sample = base_soft is not None and current_soft is not None and current_soft[2].shape[1] > 0
     displacement_counts = np.zeros(tokens, dtype=np.uint8) if current is not None else None
     all_layers = []
     doc = {name: [] for name in DOC_FIELDS if name not in ("base_overload_loo", "overload_change_loo")}
@@ -385,7 +387,7 @@ def interval_summary(writers, key, layers, info, old, current, old_loads, curren
         if key["eval_set"] == "D0":
             doc_flip_count += np.bincount(doc_index[flip], minlength=len(counts))
         previous_soft, current_soft = old["soft"], current["soft"]
-        if previous_soft is not None and current_soft is not None and len(current_soft[1]):
+        if previous_soft is not None and current_soft is not None and current_soft[2].shape[1] > 0:
             sample = current_soft[1]
             means.update(soft_summary(previous_soft[2][i], current_soft[2][i], end[sample], flip[sample]))
         writers["interval_layer"].writerow({**key, "layer": layer, **means})
@@ -421,6 +423,16 @@ def open_outputs(directory, stack):
         writers[label] = csv.DictWriter(handle, fieldnames=fields)
         writers[label].writeheader()
     return writers
+
+
+def open_document_matrix(path, shape, stack):
+    """Back a temporary matrix with a mapping that closes before NFS cleanup."""
+    dtype = np.dtype(np.float32)
+    size = math.prod(shape)*dtype.itemsize
+    with path.open("w+b") as handle:
+        handle.truncate(size)
+        backing = stack.enter_context(mmap.mmap(handle.fileno(), size))
+    return np.ndarray(shape, dtype=dtype, buffer=backing)
 
 
 def link_states(rows):
@@ -483,10 +495,9 @@ def reduce_routes(rows, destination):
         writers = open_outputs(tmp, files)
         # The D0 bundles share a single ordered document axis. Memory map the
         # potentially large state-by-document matrices until final compression.
-        matrices = {name: np.lib.format.open_memmap(tmp / f"{name}.npy", mode="w+", dtype=np.float32,
-                                                   shape=(len(states), len(docs))) for name in DOC_FIELDS}
-        adjacent = np.lib.format.open_memmap(tmp / "adjacent_flip.npy", mode="w+", dtype=np.float32,
-                                            shape=(len(interval_ids), len(docs)))
+        matrices = {name: open_document_matrix(tmp / f"{name}.dat", (len(states), len(docs)), files)
+                    for name in DOC_FIELDS}
+        adjacent = open_document_matrix(tmp / "adjacent_flip.dat", (len(interval_ids), len(docs)), files)
         d1_ref = {}
         for index, (ident, row) in enumerate(states.items()):
             n_experts = int(row["n_experts"])
