@@ -15,6 +15,7 @@ estimands and the limits of each significance test.
 | [full_scalar/](current/full_scalar) | Temporal, horizon, optimizer-pair and seed-block summaries from the complete extraction |
 | [documents/](current/documents) | Stratified document permutations, document × checkpoint fixed effects, and signed paired replay contrasts at actual measured states |
 | [threshold_bootstrap/](current/threshold_bootstrap) | Independent D₀ and D₁ document resampling with fixed LRs and, as a sensitivity, reselected minimum-forgetting brackets |
+| [adjacent/interval_measurements.csv.gz](current/adjacent/interval_measurements.csv.gz) | Full per-branch/per-split adjacent interval measurements with explicit physical ID, availability, token-layer and any-layer fractions |
 | [token_expert/](current/token_expert) | Exact hard-route transitions and expert-load/exposure summaries, with dataset and checkpoint coverage |
 | [provisional_model/](current/provisional_model) | Independently auditable seed-42 analysis of the prior scalar cache. It remains useful for first-crossing comparisons on the common horizon, not as a substitute for the full extraction. |
 
@@ -35,7 +36,8 @@ Selected-run references retain their own predecessor and horizon even when
 a physical prefix checkpoint is shared. Use `scripts.router_mechanism_tokens`
 with its `--expert-count` and `--dataset` filters to reduce each of the eight
 (E, corpus) partitions. Use `scripts.router_mechanism_route_shards` to validate
-and combine shard tables. Model and document tests use
+and combine shard tables, then `scripts.router_mechanism_interval_export`
+to export the full branch-referenced interval table. Model and document tests use
 `scripts.router_mechanism_model` and `scripts.router_mechanism_documents`.
 Endpoint selection sensitivity uses
 `scripts.router_mechanism_threshold_bootstrap`. In each case, use the script's

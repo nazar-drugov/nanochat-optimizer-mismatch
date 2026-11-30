@@ -400,6 +400,22 @@ training load can coexist with large validation reassignment.
 · [Paired optimizer contrasts](../results/router_mechanism/current/original_horizons/paired_router_switches.csv)
 · [Example layer's raw expert transitions](../results/router_mechanism/current/original_horizons/example_expert_transitions.csv).
 
+### Complete adjacent-checkpoint measurements
+
+[Download the interval table](../results/router_mechanism/current/adjacent/interval_measurements.csv.gz)
+for all 528 selected runs. It gives each optimizer pair, LR, pretrained
+and FT seed, horizon, actual previous/current checkpoint step, fraction of
+scored token-layer assignments that changed, fraction of distinct tokens
+that changed in any layer, and the corresponding return, new displacement,
+persistent displacement and lateral-flip statistics. The first interval
+compares with the actual pretrained base. Fractions are in [0,1]; multiply
+by 100 for percentages. There are 4,296 physical D₀ intervals and 1,545
+measured D₁ intervals. Historical E8 D₁ stays explicitly unavailable
+(blank, not zero); E1 is a measured structural zero. A shared-prefix
+physical interval can appear on multiple independently decayed branches:
+deduplicate by `physical_interval_id` and `eval_set` for physical-state
+statistics, rather than treating repeated branch references as independent.
+
 ### Do adjacent flips or expert balance predict the next forgetting increment?
 
 The signs of the **exact adjacent** slopes depend on the architecture.
