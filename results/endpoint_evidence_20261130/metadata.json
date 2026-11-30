@@ -1,0 +1,15 @@
+{
+  "source_sha256": {
+    "results/cross_sparsity/selected_endpoints.csv": "2eed03530d906a9486bef988170455fdf034488b15c35a163bf8c56550336cc1",
+    "results/sparsity_long_starcoderdata_e1_e4/selected_endpoints.csv": "114f7ee697fb9eef5dbd7149ca252a491de76eb5902ccbbaa1e2195a9bc89751",
+    "results/e8/finetune_endpoint_runs.csv": "b4bac66e0e4446a44c61bbd7bfaafc9b2543081fdbc35f4e4ad9f78de575d53a",
+    "results/checkpoint_registry/runs.csv": "a5dfc341bb2a534ae383144216a9494567db2ee0ba42a13e385d36e62b89b5b8"
+  },
+  "targets": {
+    "starcoderdata": 1.5,
+    "wikitext103": 0.25
+  },
+  "n_unique_endpoints": 576,
+  "n_seed42_endpoints": 384,
+  "note": "Final horizon endpoint evidence only; E1/E4 long StarCoderData complete; E16 only original horizons. All E8 replicated horizons complete (SC five; WT three). E8 WikiText long seed42 separate. Priors exact-duplicate verified on same key, source and numeric values; only distinct extensions merged. SD of three FT seeds conditional on base42 or SD of three base means."
+}

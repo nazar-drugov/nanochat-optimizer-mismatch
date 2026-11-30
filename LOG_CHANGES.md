@@ -616,3 +616,7 @@ matched-learning and signed replay outcomes in
 estimates are unchanged at five horizons; E4 adverse replay extends the
 long E8 counterexample. Refreshed the actual checkpoint index (4,140 run
 records and 41,896 step records) while the other pilot waves run.
+
+### 2026-11-30 — Endpoint-only cross-sparsity evidence report
+
+Merged and audited all 576 distinct selected-LR fine-tuning endpoints, including E1/E4 long StarCoderData. Produced `reports/endpoint_tradeoff_evidence.md` and HTML, ten matched-learning 2×2 tables, log2-E fits, endpoint trade-offs and per-layer routing/replay plots. Exact seed-level minima match the original common cohorts; bootstrap, cohort nesting, endpoint identities and per-layer ranks independently reviewed. No new compute launched for this analysis.
