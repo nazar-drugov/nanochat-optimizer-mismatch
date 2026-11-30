@@ -20,6 +20,17 @@ Muon. The first optimizer pretrained the model, and the second fine-tuned it.
 E is the number of experts per layer, with active parameter count held fixed
 by design. E=1 is the dense control and disables the routing loss.
 
+**Dataset separation.** The FineWeb-Edu pretraining validation shard
+(`shard_01822.parquet`) excludes the 1,881 documents reserved for D₀.
+Pretraining LRs are selected on that separate validation set; D₀ is only
+logged. The fine-tuning LR selector uses final loss on the held-out D₁
+set, averaged over the three FT seeds, never D₀. D₁ therefore serves as
+both FT validation and the learning evaluation set, not an independent
+post-LR-selection test. The minimum-F analysis below does choose among
+already-trained points using D₀; that is distinct from tuning the model.
+[Pretraining split protocol](../PRETRAINING_PROTOCOL.md)
+· [FT LR-selection code](../scripts/analyze_finetune.py).
+
 For cross-E comparisons, we use one pretrained seed (42) per E × pretraining
 optimizer and three paired fine-tuning seeds. Each fine-tuning optimizer and
 horizon uses its independently selected D₁ LR. The common pilot endpoints are
