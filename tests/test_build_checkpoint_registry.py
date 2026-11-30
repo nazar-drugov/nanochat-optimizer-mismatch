@@ -245,6 +245,29 @@ def test_long_pilot_and_replicated_stage_roots(tmp_path):
     assert rows[str(replicated)]["validity"] == "valid"
 
 
+def test_pool_authoritative_pretrain_and_replicated_finetune(tmp_path):
+    scratch, pool, nazar_ft, nazar_legacy = roots(tmp_path)
+    directory=pool/'base_checkpoints/e16-main-adamw-s43'
+    model=touch(directory/'model_011445.pt')
+    optimizer=touch(directory/'optim_011445_rank0.pt')
+    write_json(directory/'result.json',{'status':'completed','num_iterations':11445,
+                                         'steps_trained':11445,'settings':{'matrix_lr':.00109}})
+    cell=make_ft(pool,stage='finetune_replicated_e16',n_experts=16,base_seed=43,length=3200,model=model)
+    runs, checks, warnings=r.build_registry(scratch,pool,nazar_ft,nazar_legacy)
+    assert not warnings
+    by_dir={row['run_dir']:row for row in runs}
+    assert by_dir[str(directory)]['availability']=='pool_only'
+    assert by_dir[str(directory)]['validity']=='valid'
+    assert by_dir[str(cell)]['availability']=='pool_only'
+    assert by_dir[str(cell)]['base_model_path']==str(model)
+    assert by_dir[str(cell)]['validity']=='valid'
+    pt=next(row for row in checks if row['run_dir']==str(directory))
+    assert pt['has_model_weights']=='yes' and pt['model_path']==str(model)
+    assert pt['has_optimizer_state']=='yes' and json.loads(pt['optimizer_paths'])==[str(optimizer)]
+    assert all(row['eval_npz_path'] and row['checkpoint_kind']=='finetune_eval_arrays'
+               for row in checks if row['run_dir']==str(cell))
+
+
 def test_nazar_public_pilot_keeps_distinct_paths_and_base_identity(tmp_path):
     scratch, pool, nazar_ft, nazar_legacy = roots(tmp_path)
     public = tmp_path / "nazar_public"

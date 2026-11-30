@@ -9,6 +9,7 @@ from collections import defaultdict
 import fcntl
 import itertools
 import math
+import os
 from pathlib import Path
 
 from nanochat.pretrain_sweep import (
@@ -27,6 +28,7 @@ DATASETS = tuple(HORIZONS)
 PAIRS = tuple(itertools.product(OPTIMIZERS, repeat=2))
 SEEDS = (1, 2, 3)
 BATCH = 65536
+POOL_INPUTS = ('base_data_fineweb_edu_100b', 'heldout', 'finetune_data')
 
 
 def check(condition, message):
@@ -164,6 +166,52 @@ def verify_local_data(scratch, dataset, original):
         check(file_sha256(path)==ev['sha256'],f'cross-owner {name} hash differs: {path}')
 
 
+def verify_pool_input_links(output, pool_results, scratch):
+    """Use canonical pool results as an output root with read-only input aliases.
+
+    Creating links is a separate, owner-side preparation step. Never replace
+    any existing directories or silently accept a link to another dataset.
+    """
+    check(output.resolve() == pool_results.resolve() and output.is_dir(),
+          'pool-backed output must be the canonical pool results directory')
+    check(scratch.is_dir() and scratch.resolve() != output.resolve(),
+          'pool-backed inputs must reference the existing scratch study root')
+    for name in POOL_INPUTS:
+        link, source = output/name, scratch/name
+        check(source.is_dir() and link.is_symlink() and link.is_dir() and
+              link.resolve() == source.resolve(), f'missing or incompatible pool input link: {link}')
+
+
+def replica_paths(root, experts):
+    stage = root/f'finetune_replicated_e{experts}'
+    if experts == 8:
+        return [stage]
+    return [stage, *[root/'base_checkpoints'/f'e{experts}-main-{opt}-s{seed}'
+                    for opt, seed in itertools.product(OPTIMIZERS,(43,44))]]
+
+
+def check_new_replica_paths(roots, experts):
+    for root in roots:
+        for path in replica_paths(root,experts):
+            check(not (path.exists() or path.is_symlink()), f'pre-existing replica output requires review: {path}')
+
+
+def pool_requirements(required, *, pretraining=False):
+    """Move authoritative output storage to pool; avoid counting its mirror twice."""
+    # For FT the existing scratch/pool estimates represent the same rich
+    # evaluation arrays. For PT the pool estimate is extra metadata overhead.
+    return {'SCRATCH':0.0, 'POOL':required['SCRATCH']+(required['POOL'] if pretraining else 0.0)}
+
+
+def pretrain_data_identity(data):
+    """Preserve recorded pretraining and tokenizer provenance across storage tiers."""
+    identity = {k:v for k,v in data.items() if k not in ('train_data_dir','val_data_dir','heldout_data_dir')}
+    for key in ('val_data_file','heldout_data_file'):
+        identity[key] = Path(identity[key]).name
+    identity['tokenizer'] = {k:v for k,v in identity['tokenizer'].items() if k!='dir'}
+    return identity
+
+
 class Continuation(Coordinator):
     def __init__(self, args):
         super().__init__(args)
@@ -171,6 +219,14 @@ class Continuation(Coordinator):
         self.prior = args.prior_work_dir.resolve() if args.prior_work_dir else None
         self.long = args.long_work_dir.resolve() if args.long_work_dir else None
         self.barrier = args.pilot_barrier.resolve() if args.pilot_barrier else None
+        self.pool_output = getattr(args,'pool_output',False)
+        self.pool_results = (Path(os.environ.get('NANOCHAT_POOL_BASE',Path.home()/'orcd/pool/nanochat-optimizer-mismatch'))/'results').resolve()
+        self.source_scratch = (Path.home()/'orcd/scratch/public/nanochat-optimizer-mismatch').resolve() if self.pool_output else self.scratch
+        check(self.pool_output == (self.scratch==self.pool_results),
+              'canonical pool results output requires explicit --pool-output')
+        if self.pool_output:
+            check(self.mode=='replicate','pool-backed output is for stage2 replication only')
+            verify_pool_input_links(self.scratch,self.pool_results,self.source_scratch)
         self.pilot_root = self.scratch/f'finetune_pilot_long_e{self.e}'
         self.replica_root = self.scratch/f'finetune_replicated_e{self.e}'
         self.short_root = self.scratch/f'finetune_pilot_e{self.e}'
@@ -179,6 +235,8 @@ class Continuation(Coordinator):
               {'capture': True, 'sample_size':8192, 'sample_format':'logits'}, 'continuation retention policy must match approved rich capture')
         identity = dict(mode=self.mode, prior=str(self.prior), long=str(self.long), barrier=str(self.barrier),
                         checkpoint_retention=self.checkpoint_retention, soft_policy=self.soft_policy)
+        if self.pool_output:
+            identity.update(pool_output=True,source_scratch=str(self.source_scratch),pool_results=str(self.pool_results))
         p = self.work/'continuation.json'
         if p.exists():
             check(load(p) == identity, 'continuation plan changed on resume')
@@ -230,12 +288,28 @@ class Continuation(Coordinator):
         self.release_ft_storage(label)
         store(done, {'completed':True})
 
+    def prepare_replica_storage(self):
+        """Reject an unexpected run on either storage tier before the first wave."""
+        plan = self.selection/'replica_storage.json'
+        identity = dict(experts=self.e,output_root=str(self.scratch),source_scratch=str(self.source_scratch),
+                        pool_results=str(self.pool_results),pool_output=self.pool_output,
+                        planned_outputs=[str(p) for p in replica_paths(self.scratch,self.e)])
+        if not plan.exists():
+            check_new_replica_paths((self.source_scratch,self.pool_results),self.e)
+        elif self.pool_output:
+            # Pool-backed runs never write a scratch mirror. An unexpected
+            # duplicate on scratch would otherwise mask the canonical registry.
+            check_new_replica_paths((self.source_scratch,),self.e)
+        self.frozen(plan,identity)
+
     def ft_wave(self, label, specs, root):
         # Each spec is (dataset, pre, ft, base seed, LR, lengths, FT seeds).
         states = sum(unique_states(horizons)*len(seeds) for _,_,_,_,_,horizons,seeds in specs)
         finals = sum(len(horizons)*len(seeds) for _,_,_,_,_,horizons,seeds in specs)
         requirement = storage_requirements_gb(self.e,0,**self.soft_policy,retention='none',states=states,finals=finals)
         requirement = {tier: value+2.0 for tier,value in requirement.items()}
+        if self.pool_output:
+            requirement = pool_requirements(requirement)
         def generate(directory):
             names = set()
             for dataset,pre,ft,base_seed,lr,horizons,seeds in specs:
@@ -317,10 +391,11 @@ class Continuation(Coordinator):
                   Path(s['analysis']).is_dir() for e,s in states.items()),
               'at least one long pilot is incomplete')
         self.frozen(self.selection/'pilot_barrier.json',states)
+        self.prepare_replica_storage()
         bases = [f'e{self.e}-main-{opt}-s{seed}' for opt,seed in itertools.product(OPTIMIZERS,(42,43,44))]
         if self.e == 8:
             datasets = ('wikitext103',)
-            old = self.scratch/'finetune_pilot_long_wikitext103'
+            old = self.source_scratch/'finetune_pilot_long_wikitext103'
             decisions = {'wikitext103':{}}
             for t in LONG:
                 out = self.selection/f'wikitext103-{t}'
@@ -347,11 +422,19 @@ class Continuation(Coordinator):
             # Reserve based on measured original checkpoint directories with margin.
             previous = sum(sum(f.stat().st_size for f in Path(v['checkpoint_dir']).rglob('*') if f.is_file())
                            for v in pin['bases'].values())
+            requirement = {'SCRATCH':2.4*previous/1e9,'POOL':2.0}
+            if self.pool_output:
+                requirement = pool_requirements(requirement,pretraining=True)
             self.run_wave('base-replicates',lambda directory:self.pretrain_jobs(directory,'main',
                           extra=('--seeds',43,44),selection=self.selection/'lr_selection_3b.json'),
-                          {'SCRATCH':2.4*previous/1e9,'POOL':2.0})
+                          requirement)
             additional = completed_base_manifest(selection,self.checkpoints,self.e,seeds=(43,44))
             check(not (pin['bases'].keys() & additional['bases'].keys()),'duplicate base pin')
+            for name, base in additional['bases'].items():
+                prior = pin['bases'][f"e{self.e}-main-{base['optimizer']}-s42"]
+                expected = pretrain_data_identity(load(Path(prior['checkpoint_dir'])/'config.json')['data'])
+                actual = pretrain_data_identity(load(Path(base['checkpoint_dir'])/'config.json')['data'])
+                check(actual==expected,f'pretraining data/tokenizer identity differs: {name}')
             self.frozen(self.manifest,{'version':1,'bases':{**pin['bases'],**additional['bases']}})
             load_base_manifest(self.manifest)
         for dataset in datasets:
@@ -378,10 +461,14 @@ def main():
     parser.add_argument('--long-work-dir',type=Path)
     parser.add_argument('--pilot-barrier',type=Path,help='JSON mapping 1/4/16 to completed long-pilot state paths')
     parser.add_argument('--scratch-base',type=Path,required=True)
+    parser.add_argument('--pool-output',action='store_true',
+                        help='stage2 only: --scratch-base is the canonical pool results directory with verified input links')
     parser.add_argument('--poll-seconds',type=int,default=60)
     parser.add_argument('--nice',type=int,default=0)
     parser.set_defaults(checkpoint_retention='none',soft_router_capture=True,soft_router_sample_size=8192,soft_router_sample_format='logits')
     args = parser.parse_args()
+    if args.pool_output and args.mode!='replicate':
+        parser.error('--pool-output is only supported for stage2 replication')
     if (args.mode=='replicate' and not args.pilot_barrier or
             args.experts==8 and args.mode!='replicate' or args.experts!=8 and (not args.prior_work_dir or
             args.mode=='replicate' and not args.long_work_dir)):

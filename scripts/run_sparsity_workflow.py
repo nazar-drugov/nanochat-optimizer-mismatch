@@ -358,6 +358,8 @@ class Coordinator:
         self.reserve_storage(need, label)
 
     def reserve_storage(self, need, label=None):
+        if set(need)!={'SCRATCH','POOL'} or any(not math.isfinite(v) or v < 0 for v in need.values()):
+            raise ValueError('storage reservation needs nonnegative finite SCRATCH and POOL amounts')
         report = Path.home()/'orcd'/'.quota'
         ledger = self.work.parent/'ft-storage-reservations.json'
         # Serialize reservations between the three E coordinators. The quota
@@ -377,7 +379,7 @@ class Coordinator:
             others = {tier:sum(r['required'][tier] for k,r in reservations.items() if k!=key) for tier in need}
             print(f'E={self.e} FT wave uncompressed GB estimate {need}; reported free GB {free}; other reservations {others}',flush=True)
             for tier in need:
-                if free[tier] < need[tier]+others[tier]:
+                if need[tier] > 0 and free[tier] < need[tier]+others[tier]:
                     raise RuntimeError(f'{tier} quota cannot fit proposed FT wave: need estimated {need[tier]:.1f} GB plus {others[tier]:.1f} GB reserved, reported free {free[tier]:.1f} GB')
             if label is not None:
                 reservations[key]={'required':need,'completed_at':None}; store(ledger,reservations)

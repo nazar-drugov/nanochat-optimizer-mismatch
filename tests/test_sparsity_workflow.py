@@ -120,6 +120,26 @@ def test_soft_router_storage_estimate_and_actual_quota_guard(monkeypatch,tmp_pat
         c.check_ft_storage(120)
 
 
+def test_pool_only_storage_does_not_consume_scratch(monkeypatch,tmp_path):
+    cfg=SimpleNamespace(experts=4,work_dir=tmp_path/'pool_work',scratch_base=tmp_path/'pool_results',
+                        poll_seconds=10,nice=0)
+    pool=w.Coordinator(cfg)
+    quota=tmp_path/'orcd'/'.quota';quota.parent.mkdir()
+    quota.write_text('SCRATCH | 900 | 1024\nPOOL | 100 | 1024\n')
+    monkeypatch.setattr(w.Path,'home',lambda:tmp_path)
+    scratch=w.Coordinator(SimpleNamespace(experts=1,work_dir=tmp_path/'scratch_work',
+                          scratch_base=tmp_path/'scratch',poll_seconds=10,nice=0))
+    scratch.reserve_storage({'SCRATCH':120.,'POOL':40.},'active')
+    # Current scratch writes may reduce reported free below the prior
+    # conservative reservation. Pool-only jobs add no scratch allocation.
+    quota.write_text('SCRATCH | 1000 | 1024\nPOOL | 100 | 1024\n')
+    pool.reserve_storage({'SCRATCH':0.,'POOL':100.},'pool-replica')
+    with pytest.raises(RuntimeError,match='POOL quota'):
+        pool.reserve_storage({'SCRATCH':0.,'POOL':900.})
+    with pytest.raises(ValueError,match='nonnegative finite'):
+        pool.reserve_storage({'SCRATCH':-1.,'POOL':1.})
+
+
 def test_gpu_canary_evidence_gate_accepts_valid_hardlinked_arrays_rejects_corruption(tmp_path):
     import hashlib, os
     import numpy as np

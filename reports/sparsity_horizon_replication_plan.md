@@ -94,3 +94,41 @@ capacity after the global long-pilot barrier. No pretraining LR retune.
 E16 fallback coordinator **30977722** submitted 14:40 Eastern at reviewed
 pin `445d626`, with hgo output ownership. E1/E4 remain active at pin
 `518a423` after canary diagnostics.
+
+## Stage 2 storage fallback prepared (2026-11-30)
+
+The approved long pilots still run; **no stage-two jobs or new cluster
+directories have been created**. With approximately 356 GB scratch and 903 GB
+pool headroom on hgo before the remaining pilot waves, putting all new
+pretraining and rich FT evidence on scratch risks exhaustion. The
+storage-only fallback keeps E1/E8 new output on scratch and places E4/E16 new
+output directly under the canonical
+`/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results` root. The estimate
+for the two pool-direct tiers, including conservative pretraining margin and
+FT evidence, is about 597 GB; E1/E8 scratch output is about 171 GB, with
+approximately 102 GB of pool mirrors. These estimates are planning bounds;
+refresh quotas and shared reservations after the pilots before accepting each
+wave. Reuse Nazar's E16 ownership only if independently claimed/confirmed.
+
+For pool-direct work, prepare three **new directory symlinks only** in the
+canonical pool results root (`base_data_fineweb_edu_100b`, `heldout`,
+`finetune_data`) pointing to the existing frozen Harry scratch inputs. Check
+that the paths are absent, do not replace files, and verify all existing input
+hashes and checkpoint pins. The new continuation option `--pool-output`
+requires the canonical pool root, exact symlinks, and replicate mode. Actual
+original seed-42 sources and long-pilot roots remain authoritative;
+pretraining still checks the 101 frozen shards and D0 before each start.
+After each new base completes, compare its recorded data and tokenizer
+identity with the pinned same-optimizer seed-42 configuration.
+
+Pool-direct runs store model/optimizer checkpoints and FT rich evidence
+once in pool; they skip self-mirroring. Reservations charge the actual tier
+and retain both ledger keys, including zero scratch for the pool-only stage.
+The registry recognizes authoritative pool-only outputs; the coordinator
+and monitor retain the actual recorded output root. Collision checks
+reject an existing new replica root or seed-43/44 run in either pool or
+scratch before a fresh stage-two launch. These are operational path
+changes, not changes to training, data, LRs, seeds, schedules, or
+evaluation retention. All 110 targeted tests passed, with independent
+review and live verification of canonical paths and original data/tokenizer
+identities. Input symlinks and quota measurements remain launch-time checks.

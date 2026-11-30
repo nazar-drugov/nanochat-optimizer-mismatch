@@ -371,11 +371,14 @@ def slurm_header(job_name, time_limit, repo_dir, scratch_base=None, slurm=SlurmS
 
 
 # Small result files (records, metrics, logs; not weights) are copied from scratch to pool
-# storage at the end of every job, so they survive scratch purges.
+# storage at the end of every job, so they survive scratch purges. When that
+# canonical pool results directory is itself the run root, the files are
+# already persistent. -ef recognizes directory aliases as the same location.
 PERSIST_LINES = [
     'mkdir -p "$POOL/results"',
     "for d in base_checkpoints logs finetune; do",
     '    [[ -d "$SCRATCH/$d" ]] || continue',
+    '    [[ "$SCRATCH/$d" -ef "$POOL/results/$d" ]] && continue',
     "    rsync -a --prune-empty-dirs --include='*/' --include='*.json' --include='*.jsonl' --include='*.log' \\",
     "          --include='*.parquet' --exclude='*' \"$SCRATCH/$d\" \"$POOL/results/\" \\",
     '        || echo "WARNING: could not copy $d results to $POOL/results" >&2',
@@ -632,9 +635,11 @@ def render_finetune_job(job_name, base_run, ft_name, ft_data_dir, d0_file, optim
     # Actual model/optimizer state stays on scratch under the agreed retention
     # policy; never accidentally duplicate multi-TB pilots into the 1-TB pool.
     # -H preserves shared-prefix evaluation-array hard links.
-    lines += ["rsync -aH --prune-empty-dirs --include='*/' --include='*.json' --include='*.jsonl' --include='*.log' "
+    lines += ['if [[ ! "$FT_ROOT" -ef "$POOL/results/${FT_ROOT##*/}" ]]; then',
+              "rsync -aH --prune-empty-dirs --include='*/' --include='*.json' --include='*.jsonl' --include='*.log' "
               "--include='*.parquet' --include='*.npz' --exclude='model_*.pt' --exclude='optim_*.pt' "
               "--include='eval_set_*.pt' --exclude='*' \"$FT_ROOT\" \"$POOL/results/\" "
-              '|| echo "WARNING: could not copy $FT_ROOT results to $POOL/results" >&2']
+              '|| echo "WARNING: could not copy $FT_ROOT results to $POOL/results" >&2',
+              'fi']
     lines.append('exit "$failed"')
     return "\n".join(lines) + "\n"
