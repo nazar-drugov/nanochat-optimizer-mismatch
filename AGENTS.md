@@ -79,7 +79,9 @@ authors, not a single-agent project.
   Include queued, requeued, and automatically staged successor jobs, so an
   empty GPU queue between stages does not end monitoring. Stop the timer only
   after final completion/accounting and required result verification, or when
-  Harry explicitly asks to pause or stop it. Alert Harry immediately to an SSH
+  Harry explicitly asks to pause or stop it. Answer intervening questions and
+  resume the active check-in loop; a question does not cancel monitoring. Alert
+  Harry immediately to an SSH
   failure or a blocker requiring his input rather than waiting for the next hour.
 - Submit approved cluster jobs via SSH using the persistent ORCD SSH control
   socket documented in `HANDOFF.md`. If the tunnel is broken, send Harry an

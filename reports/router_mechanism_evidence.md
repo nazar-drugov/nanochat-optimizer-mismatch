@@ -5,6 +5,13 @@
 cross-sparsity pilot and the existing E=8 replicas. The still-running E=1/4/16 long-horizon
 sweeps and follow-on replicas are excluded.
 
+**Later evidence (November 30):** both E1 and E4 StarCoderData long pilots
+are now complete. The [supplementary milestone report](sparsity_long_starcoderdata_e1_e4.md)
+records independently selected LRs at 1,920 and 3,200, confirms all 24
+E1/E4 seed-level F(1.50) values remain unchanged, and shows negative replay
+reduction in all 12 selected E4 3,200-step states. The main analysis below
+retains its explicitly frozen captured-state cohort.
+
 | Question | What the data say now |
 |---|---|
 | **1. Does optimizer mismatch worsen the learning–forgetting trade-off, and how does it scale with sparsity?** | Usually, but not universally. At the common endpoint targets, switching increases forgetting in all eight StarCoderData comparisons and six of eight WikiText-103 comparisons. The penalty does not grow monotonically with the number of experts. A penalty also exists in the dense control on StarCoderData. |

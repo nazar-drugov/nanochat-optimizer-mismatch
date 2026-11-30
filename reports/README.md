@@ -11,6 +11,7 @@ newer; these are snapshots taken 2026-11-26 (each file's header names its source
 | `finetune_validation_trajectories.md` | Local report | Eight D0/D1 raw validation NLL trajectory figures, baseline and endpoint tables, selected LRs and seed SDs | Complete; all five horizons per dataset |
 | `sparsity_long_canary_repeat_check.md` | Local report | Exact repeated short-control identity, numerical differences, recovery | E1/E4 canary results verified |
 | `sparsity_horizon_replication_plan.md` | Local report | Approved two-stage long-pilot and pretrained-seed replication plan, storage and checkpoints | Approved 2026-11-29 |
+| `sparsity_long_starcoderdata_e1_e4.md` | Local report | Completed E1/E4 StarCoderData long LR grids, endpoint F(1.50), adverse replay and repeated controls | Verified 480 branches; seed-42 pilot |
 | `router_mechanism_analysis_plan.md` | Local report | Proposed document-level and temporal mechanism analysis, paired optimizer contrasts, causal replay and controlled load/assignment interventions | Approved; saved-data analysis underway |
 | `router_mechanism_evidence.md` / `router_mechanism_evidence.html` | Local report | Three research questions, 2×2 forgetting, time and horizon associations, and replay evidence | Complete for the captured-state cohort |
 | `cross_sparsity_matched_learning_and_routing.md` | Local report | Common endpoint targets, cross-E 2×2 F, log2 fits, threshold robustness, router correlations and conditional replay intervals | Complete on seed-42 pilot cohort |

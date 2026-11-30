@@ -1,0 +1,65 @@
+{
+  "1": {
+    "branches": 255,
+    "original_selected": 12,
+    "analysis": {
+      "1920": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e1-long/analysis/starcoderdata-1920/analysis.json",
+        "sha256": "39d360e52450f791d91202c3b499da87aa4362353bab0be1e9cd16d83ba7b7cf",
+        "n_runs": 51,
+        "status": "grid_brackets_optima"
+      },
+      "3200": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e1-long/analysis/starcoderdata-3200/analysis.json",
+        "sha256": "47db6c377bbf516852e874d43ef5ce5b93fd866830ca7812a179db3a9e5156e2",
+        "n_runs": 51,
+        "status": "grid_brackets_optima"
+      },
+      "960": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e1-long/selection/starcoderdata-960.json",
+        "sha256": "7c7fdb2064ae4d5a52606c05c9ef3883fa535f24424531f403ac6410e13b8775",
+        "n_runs": 75,
+        "status": "grid_brackets_optima"
+      }
+    },
+    "control_path": "/home/hgo/jobs/sparsity-continuation-20261129/e1-long/short_controls_starcoderdata.json",
+    "control_sha256": "aa909602a9203076b30b1d67cba159062a0dde82cf96168516ab4ddba1cb371d",
+    "control_rows": 36
+  },
+  "4": {
+    "branches": 225,
+    "original_selected": 12,
+    "analysis": {
+      "1920": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e4-long/analysis/starcoderdata-1920/analysis.json",
+        "sha256": "a9a26e74a00b2ff87b9b84bd2c3b5ba2c4b663ce207ff0ff1386ad887898c56c",
+        "n_runs": 45,
+        "status": "grid_brackets_optima"
+      },
+      "3200": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e4-long/analysis/starcoderdata-3200/analysis.json",
+        "sha256": "e5622319927152f3038b36028d0c86e9967fc4a0eea756113e5a905f03ea11fb",
+        "n_runs": 45,
+        "status": "grid_brackets_optima"
+      },
+      "960": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e4-long/selection/starcoderdata-960.json",
+        "sha256": "7d94816bff0246640178b1b0c43277ab2671bc130b544c0b51d6aca101014e47",
+        "n_runs": 75,
+        "status": "grid_brackets_optima"
+      }
+    },
+    "control_path": "/home/hgo/jobs/sparsity-continuation-20261129/e4-long/short_controls_starcoderdata.json",
+    "control_sha256": "73d523ee096db75af5674ec84700d5203a170aa7767a517be7faf0bd39ae467b",
+    "control_rows": 36
+  },
+  "fingerprint_groups": 15,
+  "ft_train_files": 5,
+  "selected_base_seed": 42,
+  "original_960_check": "24 old selected per-seed endpoint JSONs agreed with tracked scalar and replay tables within 1e-9",
+  "selected_original_source_sha256": {
+    "results/cross_sparsity/selected_endpoints.csv": "2eed03530d906a9486bef988170455fdf034488b15c35a163bf8c56550336cc1",
+    "results/cross_sparsity/router_endpoint_layers.csv": "0c39677c3bc3b55eb351c6e5fd8c16271a8259751ef8e42ed697ca43d938a65f"
+  },
+  "wandb_verification": "Full coverage confirmed by lead agent: 255/255 E1 and 225/225 E4"
+}

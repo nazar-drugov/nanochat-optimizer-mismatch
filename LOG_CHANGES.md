@@ -607,3 +607,12 @@ under equal-document weighting on StarCoderData, and strongly adverse replay
 at actual E8 long states despite positive replay at common matched learning.
 Fixed the analyzer's dense sampled-logit position alignment and deterministic
 memory-map cleanup on NFS. Existing fit runs and saved arrays are unmodified.
+
+### 2026-11-30 — E1/E4 StarCoderData long pilots
+
+Verified both completed seed-42 long LR grids and reported selected rates,
+matched-learning and signed replay outcomes in
+`reports/sparsity_long_starcoderdata_e1_e4.md`. All seed-level F(1.50)
+estimates are unchanged at five horizons; E4 adverse replay extends the
+long E8 counterexample. Refreshed the actual checkpoint index (4,140 run
+records and 41,896 step records) while the other pilot waves run.

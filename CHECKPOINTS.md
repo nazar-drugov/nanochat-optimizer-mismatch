@@ -6,12 +6,13 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-11-29, 09:26:19 Eastern.** 3,261 run/reference records:
-3,110 fine-tuning branch directories, 91 scientific pretraining runs, 15
-verification runs and 45 shared base-evaluation references. The checkpoint
-table has 32,277 step records: 230 model-weight checkpoints, 31,998
-fine-tuning evaluation snapshots, 45 shared base-evaluation references and
-four model-related-only routing steps.
+**Inventory snapshot: 2026-11-30, 10:23:11 Eastern.** 4,140 run/reference records:
+3,980 fine-tuning branch or archived directories, 91 scientific pretraining
+runs, 15 verification runs and 54 shared base-evaluation references. The
+checkpoint table has 41,896 step records: 230 model-weight checkpoints,
+41,608 fine-tuning evaluation snapshots, 54 shared base-evaluation references
+and four model-related-only routing steps. Every key from the previous
+snapshot was retained, with no duplicated run or checkpoint keys.
 
 **New sparsities:** E1, E4 and E16 seed-42 3B bases are pinned in the checked-in
 [E1 manifest](results/e1/base_manifest.json),
@@ -49,6 +50,25 @@ keys begin `ndrugov:public:`, preserving distinct provenance. See
 | Harry, incompatible contiguous archive | 54 | 3 |
 | Nazar, pre-fix seed-42 archive | 288 | 0 |
 | Nazar, clean unbranched WikiText main | 24 | 0 |
+
+### Active long-horizon continuation
+
+All three continuation roots are under `HARRY_SCRATCH`; E16 reuses the
+original read-only Nazar seed-42 base pins. The snapshot also includes
+in-progress branches and explicitly marked interrupted attempts, which are
+not scientific endpoints. New FT states remain evaluation-only under the
+approved retention policy.
+
+| Stage | Saved complete branches | Incomplete valid branches | Interrupted archived branches |
+|---|---:|---:|---:|
+| `finetune_pilot_long_e1` | 304 | 6 | 5 |
+| `finetune_pilot_long_e4` | 423 | 12 | 0 |
+| `finetune_pilot_long_e16` | 96 | 24 | 0 |
+
+E1 and E4 StarCoderData long LR selections are finalized. WikiText
+and E16 are still running; a future complete branch may not be present
+in this timestamped inventory. Saved completion and W&B online verification
+are checked separately.
 
 ## Root directories
 
