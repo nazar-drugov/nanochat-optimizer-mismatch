@@ -620,3 +620,15 @@ records and 41,896 step records) while the other pilot waves run.
 ### 2026-11-30 — Endpoint-only cross-sparsity evidence report
 
 Merged and audited all 576 distinct selected-LR fine-tuning endpoints, including E1/E4 long StarCoderData. Produced `reports/endpoint_tradeoff_evidence.md` and HTML, ten matched-learning 2×2 tables, log2-E fits, endpoint trade-offs and per-layer routing/replay plots. Exact seed-level minima match the original common cohorts; bootstrap, cohort nesting, endpoint identities and per-layer ranks independently reviewed. No new compute launched for this analysis.
+
+### 2026-11-30 — Long-pilot coordinator recovery
+
+At 20:33 Eastern, a transient Slurm controller outage terminated all three
+coordinators. The GPU child ledgers and completed results remained intact.
+Resubmitted the E16 coordinator as 31136120 (pin 445d626); it resumed and
+submitted three needed SC LR edge groups. Initial E1/E4 restart reused
+obsolete coordinator scripts, which failed the already superseded 5e-5
+repeat numerical tolerance. Corrected using the actual prior Slurm
+SubmitLine and reviewed 518a423 scripts: E1 31137099, E4 31137100.
+No experiment parameters or GPU child IDs were changed; normal signed
+repeat checks and frozen provenance remain required.
