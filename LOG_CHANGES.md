@@ -636,3 +636,5 @@ repeat checks and frozen provenance remain required.
 ### 2026-12-01 — E4 WikiText long pilot complete
 
 Audited 285 WikiText extension records, including W&B, selected LR brackets and source config/NPZ paths. See `reports/sparsity_long_wikitext_e4.md` for the five endpoint horizons, matched F(0.25), replay and repeated-short checks. Fixed-learning minima are unchanged; 11/12 selected runs learn less at 3,200 than at 1,920, but all 24 long replay reductions remain positive. E4 whole pilot finished with 510/510 verified records. Registry rebuild on login was terminated; queued a small read-only CPU registry job 31159754 instead.
+
+Registry CPU job 31159754 completed successfully at 01:24 Eastern; snapshot refreshed to 4,500 run/reference and 46,032 checkpoint rows (zero lost or duplicated keys). All 510 E4 long-pilot completed records present.
