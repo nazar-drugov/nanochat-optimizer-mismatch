@@ -13,6 +13,7 @@ newer; these are snapshots taken 2026-11-26 (each file's header names its source
 | `sparsity_horizon_replication_plan.md` | Local report | Approved two-stage long-pilot and pretrained-seed replication plan, storage and checkpoints | Approved 2026-11-29 |
 | `sparsity_long_starcoderdata_e1_e4.md` | Local report | Completed E1/E4 StarCoderData long LR grids, endpoint F(1.50), adverse replay and repeated controls | Verified 480 branches; seed-42 pilot |
 | `router_mechanism_analysis_plan.md` | Local report | Proposed document-level and temporal mechanism analysis, paired optimizer contrasts, causal replay and controlled load/assignment interventions | Approved; saved-data analysis underway |
+| `sparsity_long_starcoderdata_e16.md` | Local report | E16 SC long LR selections, fixed-learning and base-optimizer-specific adverse replay | Complete; 225/225 W&B verified |
 | `sparsity_long_wikitext_e1.md` | Local report | Dense WikiText five horizons, bracketed LRs, learning turnover, fixed-learning and replay | Complete; 285/285 W&B verified |
 | `sparsity_long_wikitext_e4.md` | Local report | E4 WikiText five horizons, bracketed LRs, learning turnover, fixed-learning and replay | Complete; 285/285 W&B verified |
 | `endpoint_tradeoff_evidence.md` / `endpoint_tradeoff_evidence.html` | Local report | Endpoint-only cross-E trade-offs, ten matched-learning 2×2 tables, log scaling, layer diagnostics and signed replay | Nov. 30 snapshot; 576 selected endpoints, unfinished LR sweeps excluded |

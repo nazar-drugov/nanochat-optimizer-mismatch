@@ -1,0 +1,38 @@
+{
+  "16": {
+    "branches": 225,
+    "original_selected": 12,
+    "analysis": {
+      "1920": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/analysis/starcoderdata-1920/analysis.json",
+        "sha256": "f5f2359c3414e45a3fe027b94102dd62a7fbe8c179d27550c63b884014cf480f",
+        "n_runs": 45,
+        "status": "grid_brackets_optima"
+      },
+      "3200": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/analysis/starcoderdata-3200/analysis.json",
+        "sha256": "722df89178307186d7d7458d63789fc236f009ece20e7f84f9e93440c0156ed9",
+        "n_runs": 45,
+        "status": "grid_brackets_optima"
+      },
+      "960": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/selection/starcoderdata-960.json",
+        "sha256": "7f4b690ed7c488c85e43be61498554f97b162ba1f2217d4c12eec1fbad5a932e",
+        "n_runs": 75,
+        "status": "grid_brackets_optima"
+      }
+    },
+    "control_path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/short_controls_starcoderdata.json",
+    "control_sha256": "2a7b3843664fb2b9b896d6c4702fa895bc81849e546bb52e5baf62d7a6b1b32c",
+    "control_rows": 36
+  },
+  "fingerprint_groups": 15,
+  "ft_train_files": 5,
+  "selected_base_seed": 42,
+  "original_960_check": "12 old selected per-seed endpoint JSONs agreed with tracked scalar and replay tables within 1e-9",
+  "selected_original_source_sha256": {
+    "results/cross_sparsity/selected_endpoints.csv": "2eed03530d906a9486bef988170455fdf034488b15c35a163bf8c56550336cc1",
+    "results/cross_sparsity/router_endpoint_layers.csv": "0c39677c3bc3b55eb351c6e5fd8c16271a8259751ef8e42ed697ca43d938a65f"
+  },
+  "wandb_verification": "Lead agent independently verified 225/225 E16 StarCoderData branches against saved result digests, step arrays and summaries"
+}

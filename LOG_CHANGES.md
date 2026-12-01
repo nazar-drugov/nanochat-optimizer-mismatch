@@ -644,3 +644,7 @@ Registry CPU job 31159754 completed successfully at 01:24 Eastern; snapshot refr
 Audited 285 WikiText extension records and all eight final LR selections; entire E1 pilot 540/540 W&B verified. See `reports/sparsity_long_wikitext_e1.md` for endpoints, fixed-learning F(.25), controls and replay. Dense control shows backward validation learning in three arms without routing change; Muon→AdamW improves. All matched-learning minima unchanged. E1/E4 complete and E16 unclaimed by Nazar, so its two pending edge groups restored to ordinary user nice=0. Registry refresh CPU job 31168417 queued.
 
 Registry CPU job 31168417 completed at 04:24 Eastern; new 4,560 run/reference and 46,716 checkpoint rows retained every prior key and include all 540 E1 long-pilot completed records.
+
+### 2026-12-01 — E16 StarCoderData long pilot complete
+
+Audited 225 extension records and all eight long LR selections; 225/225 verified W&B. `reports/sparsity_long_starcoderdata_e16.md` documents endpoint trade-offs, F(1.50), control differences, and signed replay: all six AdamW-base 3,200-step selected states adverse and six Muon-base positive. E16 coordinator submitted 12 WikiText initial groups; restored ordinary user nice=0 after E1/E4 complete. Registry refresh CPU job 31181391 queued.
