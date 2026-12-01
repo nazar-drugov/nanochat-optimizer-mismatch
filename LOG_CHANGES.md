@@ -632,3 +632,7 @@ repeat numerical tolerance. Corrected using the actual prior Slurm
 SubmitLine and reviewed 518a423 scripts: E1 31137099, E4 31137100.
 No experiment parameters or GPU child IDs were changed; normal signed
 repeat checks and frozen provenance remain required.
+
+### 2026-12-01 — E4 WikiText long pilot complete
+
+Audited 285 WikiText extension records, including W&B, selected LR brackets and source config/NPZ paths. See `reports/sparsity_long_wikitext_e4.md` for the five endpoint horizons, matched F(0.25), replay and repeated-short checks. Fixed-learning minima are unchanged; 11/12 selected runs learn less at 3,200 than at 1,920, but all 24 long replay reductions remain positive. E4 whole pilot finished with 510/510 verified records. Registry rebuild on login was terminated; queued a small read-only CPU registry job 31159754 instead.
