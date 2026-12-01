@@ -650,3 +650,7 @@ Registry CPU job 31168417 completed at 04:24 Eastern; new 4,560 run/reference an
 Audited 225 extension records and all eight long LR selections; 225/225 verified W&B. `reports/sparsity_long_starcoderdata_e16.md` documents endpoint trade-offs, F(1.50), control differences, and signed replay: all six AdamW-base 3,200-step selected states adverse and six Muon-base positive. E16 coordinator submitted 12 WikiText initial groups; restored ordinary user nice=0 after E1/E4 complete. Registry refresh CPU job 31181391 queued.
 
 Registry CPU job 31181391 completed at 08:31 Eastern; new 4,590 run/reference and 47,058 checkpoint rows, no lost or duplicated keys; all 225 E16 SC completed long-pilot records present.
+
+### 2026-12-01 — Updated consolidated endpoint evidence
+
+Added 72 newly finalized E1/E4 WikiText and E16 StarCoderData selected endpoints to a new dated snapshot. `reports/endpoint_tradeoff_evidence_20261201.html` and Markdown retain the original common-support F(1.50)/F(.25) tables (all 96 individual selections identical). Regenerated endpoint-only trade-offs and protocol plots, including 648 replay endpoint rows and nested base summaries. The older Nov30 snapshot is retained unchanged. Independently verified all source identities, matched calculations, replay decomposition and output geometry. No cluster computation.

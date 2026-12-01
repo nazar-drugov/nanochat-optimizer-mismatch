@@ -56,3 +56,40 @@ def test_rejects_changed_original_control():
     early["forgetting"] = str(float(early["forgetting"]) + 0.1)
     with pytest.raises(ValueError, match="duplicate endpoint forgetting differs"):
         merge_endpoints(origin, extension, e8, registry)
+
+
+def test_dec1_snapshot_preserves_old_records_and_exact_fixed_minima(tmp_path):
+    run(ROOT, tmp_path, include_dec1=True)
+    updated = {key(r): r for r in map(normalize, load_csv(tmp_path / "selected_endpoints.csv"))}
+    old = {key(r): r for r in map(normalize, load_csv(ROOT / "results/endpoint_evidence_20261130/selected_endpoints.csv"))}
+    assert len(updated) == 648
+    assert Counter(r["base_seed"] for r in updated.values()) == {42: 456, 43: 96, 44: 96}
+    assert all(updated[k] == old[k] for k in old)
+    new = [r for k, r in updated.items() if k not in old]
+    assert len(new) == 72 and all(r["steps"] in (1920, 3200) and r["base_seed"] == 42 for r in new)
+    assert Counter((r["dataset"], r["n_experts"]) for r in new) == {
+        ("wikitext103", 1): 24, ("wikitext103", 4): 24, ("starcoderdata", 16): 24,
+    }
+    for name in ("matched_selections.csv", "matched_per_seed.csv"):
+        assert (tmp_path / name).read_bytes() == (ROOT / "results/endpoint_evidence_20261130" / name).read_bytes()
+    support = load_csv(tmp_path / "matched_support.csv")
+    for dataset, expected in (("starcoderdata", (1.3233666412215115, 1.7325073182676596)),
+                              ("wikitext103", (0.16986332414588556, 0.3385945882288013))):
+        groups = [r for r in support if r["cohort"] == "all_available_seed42" and r["dataset"] == dataset]
+        interval = max(float(r["support_min"]) for r in groups), min(float(r["support_max"]) for r in groups)
+        assert interval == pytest.approx(expected, abs=1e-12, rel=0)
+
+
+def test_rejects_dec1_duplicate_control_and_missing_long_seed():
+    from scripts.endpoint_evidence import DEC1_EXTENSION_SPECS
+
+    origin, extension, e8, registry = [load_csv(ROOT / p) for p in SOURCE_PATHS]
+    name, dataset, experts = DEC1_EXTENSION_SPECS[0]
+    new = load_csv(ROOT / name)
+    duplicate = next(r for r in new if r["scope"] == "original")
+    duplicate["learning"] = str(float(duplicate["learning"]) - 0.1)
+    with pytest.raises(ValueError, match="duplicate endpoint learning differs"):
+        merge_endpoints(origin, extension, e8, registry, additional_extensions=[(dataset, experts, new)])
+    new = [r for r in load_csv(ROOT / name) if not (r["scope"] == "extension" and r["ft_seed"] == "3")]
+    with pytest.raises(ValueError, match="incomplete original and extended endpoint coverage"):
+        merge_endpoints(origin, extension, e8, registry, additional_extensions=[(dataset, experts, new)])

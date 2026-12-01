@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 
 from scripts.plot_endpoint_mechanism_evidence import (
-    actual_endpoints, actual_summary, bootstrap_replay_shares, layer_correlations,
+    actual_endpoints, actual_summary, bootstrap_replay_shares, check_canonical_endpoints,
+    layer_correlations,
 )
 
 
@@ -63,3 +64,26 @@ def test_actual_endpoint_join_rejects_duplicates_and_nonadditive_replay():
         actual_endpoints({"path":row},[row])
     with pytest.raises(ValueError,match="decomposition"):
         actual_endpoints({"path":dict(row,F_fixed=".6")},[])
+
+
+def test_extension_datasets_reconcile_exactly_with_canonical_endpoints():
+    common=dict(n_experts="4",pretrain_optimizer="adamw",ft_optimizer="muon",
+                ft_seed="1",steps="3200",forgetting=".5",F_route="-.2",F_fixed=".7",
+                reverse_order=".1",learning="1.8",lr=".001",scope="extension")
+    sc=dict(common,source_run="sc")
+    wt=dict(common,source_run="wt")
+    records=actual_endpoints({},[sc],[wt])
+    canonical=[dict(sc,dataset="starcoderdata",base_seed="42"),
+               dict(wt,dataset="wikitext103",base_seed="42")]
+    check_canonical_endpoints(records,canonical)
+    assert len(records)==2
+    with pytest.raises(ValueError,match="source paths"):
+        check_canonical_endpoints(records,canonical[:1])
+    with pytest.raises(ValueError,match="identity"):
+        check_canonical_endpoints(records,[canonical[0],dict(canonical[1],dataset="starcoderdata")])
+    with pytest.raises(ValueError,match="tradeoff"):
+        check_canonical_endpoints(records,[canonical[0],dict(canonical[1],learning="0")])
+    with pytest.raises(ValueError,match="dataset or base"):
+        actual_endpoints({},[dict(sc,dataset="wikitext103")])
+    with pytest.raises(ValueError,match="Dense"):
+        actual_endpoints({},[dict(sc,n_experts="1")])

@@ -165,6 +165,29 @@ def style(ax):
     ax.tick_params(labelsize=9)
 
 
+def add_displaced_label_leaders(ax, renderer):
+    """Tie crowded, displaced horizon labels to their own endpoint marker."""
+    threshold = 8 * ax.figure.dpi / 72  # points, measured to nearest text edge
+    for annotation in ax.texts:
+        if not isinstance(annotation, matplotlib.text.Annotation):
+            continue
+        marker = ax.transData.transform(annotation.xy)
+        box = annotation.get_window_extent(renderer)
+        edge = np.clip(marker, (box.x0, box.y0), (box.x1, box.y1))
+        distance = np.linalg.norm(edge - marker)
+        if distance <= threshold:
+            continue
+        # Leave a small gap at the marker and label, without changing axis
+        # limits or including the leader in the earlier collision optimizer.
+        direction = (edge - marker) / distance
+        gap = 2 * ax.figure.dpi / 72
+        start, finish = ax.transData.inverted().transform(
+            [marker + gap * direction, edge - gap * direction])
+        ax.plot([start[0], finish[0]], [start[1], finish[1]],
+                color=annotation.get_color(), lw=.55, alpha=.65, zorder=4,
+                scalex=False, scaley=False, clip_on=False)
+
+
 def save(fig, out, name, *, labels=False):
     if labels:
         fig.canvas.draw()
@@ -172,6 +195,9 @@ def save(fig, out, name, *, labels=False):
             _place_labels(ax, fig.canvas.get_renderer())
         # Keep layout fixed after measuring the annotations.
         fig.set_layout_engine("none")
+        fig.canvas.draw()
+        for ax in fig.axes:
+            add_displaced_label_leaders(ax, fig.canvas.get_renderer())
     for suffix in ("png", "pdf"):
         fig.savefig(out / f"{name}.{suffix}", dpi=220, bbox_inches="tight")
     plt.close(fig)

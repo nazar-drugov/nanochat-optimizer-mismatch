@@ -1,6 +1,10 @@
 """Combine finalized endpoint-only evidence and matched-learning summaries.
 
     python -m scripts.endpoint_evidence
+    python -m scripts.endpoint_evidence --include-dec1
+
+The default reproduces the November 30 cohort; --include-dec1 adds only
+the finalized E1/E4 WikiText and E16 StarCoderData long-horizon milestones.
 
 All inputs are tracked endpoint exports derived from completed LR sweeps. No
 intermediate checkpoints, provisional winners or retraining are involved.
@@ -33,6 +37,11 @@ SOURCE_PATHS = (
     "results/sparsity_long_starcoderdata_e1_e4/selected_endpoints.csv",
     "results/e8/finetune_endpoint_runs.csv",
     "results/checkpoint_registry/runs.csv",
+)
+DEC1_EXTENSION_SPECS = (
+    ("results/sparsity_long_wikitext_e1/selected_endpoints.csv", "wikitext103", (1,)),
+    ("results/sparsity_long_wikitext_e4/selected_endpoints.csv", "wikitext103", (4,)),
+    ("results/sparsity_long_starcoderdata_e16/selected_endpoints.csv", "starcoderdata", (16,)),
 )
 KEY_FIELDS = ("dataset", "n_experts", "pretrain_optimizer", "ft_optimizer", "steps", "base_seed", "ft_seed")
 NUMERIC = ("lr", "learning", "forgetting", "loss_d0", "loss_d1", "base_loss_d0", "base_loss_d1")
@@ -109,30 +118,43 @@ def verify_pin(row, registry):
     return row
 
 
-def merge_endpoints(original, extension, e8, registry):
+def merge_endpoints(original, extension, e8, registry, *, additional_extensions=()):
     valid = registry_lookup(registry)
     prior = {key(r): r for r in map(normalize, original)}
     check(len(original) == len(prior) == 288, "common three-horizon pilot must have 288 unique rows")
     merged = {k: verify_pin(r.copy(), valid) for k, r in prior.items()}
-    seen_extension, seen_e8 = set(), set()
-    duplicates_extension, duplicates_e8 = 0, 0
-    for raw in extension:
-        row = normalize(dict(raw, dataset="starcoderdata", base_seed=42, source="pilot_seed42_long"))
-        row.update(base_loss_d0=row["loss_d0"] - row["forgetting"],
-                   base_loss_d1=row["loss_d1"] + row["learning"])
-        k = key(row)
-        check(k not in seen_extension and row["n_experts"] in (1, 4), "invalid or duplicate E1/E4 extension key")
-        seen_extension.add(k)
-        row = verify_pin(row, valid)
-        if row["steps"] in HORIZONS["starcoderdata"]:
-            check(raw["scope"] == "original" and k in prior, "short extension record not an original selected endpoint")
-            check_duplicate(prior[k], row)
-            duplicates_extension += 1
-        else:
-            check(row["steps"] in (1920, 3200) and k not in merged, "new extension endpoint has invalid horizon/key")
-            merged[k] = row
-    check(len(extension) == len(seen_extension) == 120 and duplicates_extension == 72,
-          "expected 72 old controls and 48 new selected E1/E4 long endpoints")
+    seen_e8 = set()
+    duplicates_e8 = 0
+    long_pairs = set()
+    for dataset, experts, records in (("starcoderdata", (1, 4), extension), *additional_extensions):
+        seen_extension = set()
+        duplicates_extension = 0
+        check(dataset in HORIZONS and set(experts) <= set(EXPERTS) - {8}, "invalid extension cohort")
+        for E in experts:
+            check((dataset, E) not in long_pairs, "duplicate long-pilot extension cohort")
+            long_pairs.add((dataset, E))
+        for raw in records:
+            row = normalize(dict(raw, dataset=dataset, base_seed=42, source="pilot_seed42_long"))
+            row.update(base_loss_d0=row["loss_d0"] - row["forgetting"],
+                       base_loss_d1=row["loss_d1"] + row["learning"])
+            k = key(row)
+            check(k not in seen_extension and row["n_experts"] in experts,
+                  "invalid or duplicate extension key")
+            seen_extension.add(k)
+            row = verify_pin(row, valid)
+            if row["steps"] in HORIZONS[dataset]:
+                check(raw["scope"] == "original" and k in prior, "short extension record not an original selected endpoint")
+                check_duplicate(prior[k], row)
+                duplicates_extension += 1
+            else:
+                check(raw["scope"] == "extension" and row["steps"] in (1920, 3200) and k not in merged,
+                      "new extension endpoint has invalid scope/horizon/key")
+                merged[k] = row
+        n_cells = len(experts) * len(PRE)**2 * len(FT_SEEDS)
+        expected_keys = {(dataset, E, pre, ft, t, 42, seed)
+                         for E, pre, ft, t, seed in itertools.product(experts, PRE, PRE, LONG_HORIZONS[dataset], FT_SEEDS)}
+        check(seen_extension == expected_keys and len(records) == n_cells * 5 and duplicates_extension == n_cells * 3,
+              f"incomplete original and extended endpoint coverage in {dataset} E{experts}")
     for raw in e8:
         row = verify_pin(normalize(dict(raw, n_experts=8)), valid)
         k = key(row)
@@ -151,11 +173,11 @@ def merge_endpoints(original, extension, e8, registry):
         for dataset, E, pre, ft in itertools.product(HORIZONS, EXPERTS, PRE, PRE)
         for base in ((42, 43, 44) if E == 8 else (42,))
         for step in (LONG_HORIZONS[dataset] if
-                     (dataset == "starcoderdata" and E in (1, 4, 8)) or
-                     (dataset == "wikitext103" and E == 8 and base == 42) else HORIZONS[dataset])
+                     (dataset, E) in long_pairs or
+                     (E == 8 and (dataset == "starcoderdata" or base == 42)) else HORIZONS[dataset])
         for seed in FT_SEEDS
     }
-    check(merged.keys() == expected and len(merged) == 576, "merged endpoint coverage differs from complete selected grid")
+    check(merged.keys() == expected and len(merged) == 528 + 24 * len(long_pairs), "merged endpoint coverage differs from complete selected grid")
     baseline, basepins = {}, {}
     for row in merged.values():
         check(all(math.isfinite(row[f]) for f in NUMERIC) and row["lr"] > 0, "nonfinite endpoint values")
@@ -266,31 +288,39 @@ def matched_tables(rows):
     return cells, selections, pairs, limits
 
 
-def run(root, output):
+def run(root, output, *, include_dec1=False):
     paths = [root / name for name in SOURCE_PATHS]
-    rows = merge_endpoints(*(load_csv(p) for p in paths))
+    additional = [(dataset, experts, load_csv(root / name))
+                  for name, dataset, experts in DEC1_EXTENSION_SPECS] if include_dec1 else []
+    rows = merge_endpoints(*(load_csv(p) for p in paths), additional_extensions=additional)
     summaries = endpoint_summaries(rows)
     cells, selections, pairs, support_rows = matched_tables(rows)
-    check(len(summaries) == 160 and len(cells) == 72 and len(selections) == 264,
+    check(len(rows) == (648 if include_dec1 else 576) and
+          len(summaries) == (184 if include_dec1 else 160) and len(cells) == 72 and len(selections) == 264,
           "unexpected final summary row counts")
     output.mkdir(parents=True, exist_ok=True)
     for name, values in (("selected_endpoints", rows), ("endpoint_summary", summaries),
                          ("matched_cells", cells), ("matched_selections", selections),
                          ("matched_per_seed", pairs), ("matched_support", support_rows)):
         write_csv(output / (name + ".csv"), values)
+    sources = (*SOURCE_PATHS, *(spec[0] for spec in DEC1_EXTENSION_SPECS)) if include_dec1 else SOURCE_PATHS
+    coverage_note = ("E1/E4 both-corpus extensions and E16 StarCoderData complete; E16 WikiText only original horizons."
+                     if include_dec1 else "E1/E4 long StarCoderData complete; E16 only original horizons.")
     (output / "metadata.json").write_text(json.dumps({
-        "source_sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in zip(SOURCE_PATHS, paths)},
+        "source_sha256": {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources},
         "targets": TARGETS, "n_unique_endpoints": len(rows), "n_seed42_endpoints": sum(r["base_seed"] == 42 for r in rows),
-        "note": "Final horizon endpoint evidence only; E1/E4 long StarCoderData complete; E16 only original horizons. All E8 replicated horizons complete (SC five; WT three). E8 WikiText long seed42 separate. Priors exact-duplicate verified on same key, source and numeric values; only distinct extensions merged. SD of three FT seeds conditional on base42 or SD of three base means.",
+        "note": f"Final horizon endpoint evidence only; {coverage_note} All E8 replicated horizons complete (SC five; WT three). E8 WikiText long seed42 separate. Priors exact-duplicate verified on same key, source and numeric values; only distinct extensions merged. SD of three FT seeds conditional on base42 or SD of three base means.",
     }, indent=2) + "\n")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("."))
-    parser.add_argument("--output", type=Path, default=Path("results/endpoint_evidence_20261130"))
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--include-dec1", action="store_true", help="Include the finalized December 1 extensions")
     args = parser.parse_args()
-    run(args.root, args.output)
+    output = args.output or Path("results/endpoint_evidence_20261201" if args.include_dec1 else "results/endpoint_evidence_20261130")
+    run(args.root, output, include_dec1=args.include_dec1)
 
 
 if __name__ == "__main__":

@@ -188,21 +188,46 @@ def paired_replay_switches(rows, source):
                    R_hi=float(reference["percentile_97_5"]))
 
 
-def actual_endpoints(states, extension):
+def actual_endpoints(states, extension, wikitext_extension=()):
     records=[{k: row[k] for k in (*CELL,"base_seed","ft_seed","steps",*SCORES,"reverse_order","learning","lr","source_run")}
              for row in states.values()]
-    for row in extension:
-        if row["scope"]=="extension" and int(row["steps"]) in (1920,3200):
-            records.append(dict(row,dataset="starcoderdata",base_seed="42"))
+    for dataset, additions in (("starcoderdata",extension),("wikitext103",wikitext_extension)):
+        for row in additions:
+            if row["scope"]=="extension" and int(row["steps"]) in (1920,3200):
+                if row.get("dataset",dataset)!=dataset or row.get("base_seed","42")!="42":
+                    raise ValueError("Extension endpoint dataset or base seed differs")
+                records.append(dict(row,dataset=dataset,base_seed="42"))
     seen=set()
     for r in records:
         key=tuple(r[k] for k in (*CELL,"base_seed","ft_seed","steps"))
         if key in seen:
             raise ValueError("Duplicate actual endpoint seed/horizon")
         seen.add(key)
-        if not np.isclose(float(r["forgetting"]),float(r["F_route"])+float(r["F_fixed"]),atol=1e-8):
+        if not all(np.isfinite(float(r[name])) for name in (*SCORES,"reverse_order","learning","lr")):
+            raise ValueError("Nonfinite actual endpoint metrics")
+        if not np.isclose(float(r["forgetting"]),float(r["F_route"])+float(r["F_fixed"]),atol=1e-8,rtol=0):
             raise ValueError("Actual endpoint replay decomposition disagrees")
+        if r["n_experts"]=="1" and (float(r["F_route"])!=0. or float(r["reverse_order"])!=0.):
+            raise ValueError("Dense endpoint replay must be structural zero")
     return records
+
+
+def check_canonical_endpoints(records, canonical):
+    """Require a bijection with the separately verified endpoint cohort."""
+    actual={r["source_run"]:r for r in records}
+    expected={r["source_run"]:r for r in canonical}
+    if len(actual)!=len(records) or len(expected)!=len(canonical) or actual.keys()!=expected.keys():
+        raise ValueError("Replay endpoints differ from canonical selected source paths")
+    identity=(*CELL,"base_seed","ft_seed","steps")
+    for path,row in actual.items():
+        other=expected[path]
+        if not all(row[name]==other[name] for name in identity):
+            raise ValueError(f"Replay endpoint identity differs: {path}")
+        if float(row["lr"])!=float(other["lr"]) or any(
+            not np.isclose(float(row[name]),float(other[name]),atol=1e-10,rtol=0)
+            for name in ("learning","forgetting")
+        ):
+            raise ValueError(f"Replay endpoint LR or tradeoff differs: {path}")
 
 
 def actual_summary(records):
@@ -383,7 +408,12 @@ def main():
     parser.add_argument("--matched",type=Path,default=Path("results/cross_sparsity"))
     parser.add_argument("--states",type=Path,required=True)
     parser.add_argument("--doc-archive",type=Path,required=True)
-    parser.add_argument("--extension",type=Path,required=True)
+    parser.add_argument("--extension",type=Path,action="append",required=True,
+                        help="Finalized StarCoderData pilot endpoint CSV; may be repeated")
+    parser.add_argument("--wikitext-extension",type=Path,action="append",default=[],
+                        help="Finalized WikiText pilot endpoint CSV; may be repeated")
+    parser.add_argument("--canonical-endpoints",type=Path,
+                        help="Separately verified selected endpoint cohort to reconcile")
     parser.add_argument("--out",type=Path,required=True)
     args=parser.parse_args()
     import matplotlib
@@ -394,7 +424,11 @@ def main():
     states=endpoint_states(read_csv(args.states))
     replay=replay_evidence(args.matched,states,args.doc_archive)
     switches=list(paired_replay_switches(replay,args.matched))
-    actual=actual_endpoints(states,read_csv(args.extension))
+    actual=actual_endpoints(states,
+                            [row for path in args.extension for row in read_csv(path)],
+                            [row for path in args.wikitext_extension for row in read_csv(path)])
+    if args.canonical_endpoints:
+        check_canonical_endpoints(actual,read_csv(args.canonical_endpoints))
     actual_rows=list(actual_summary(actual))
     for name,rows in (("matched_layer_points",layers),("matched_layer_spearman",stats),("matched_cell_tv",cells),
                       ("matched_replay_shares",replay),("matched_replay_switches",switches),
@@ -405,10 +439,12 @@ def main():
     plot_matched_replay(replay,args.out,plt)
     plot_switches(switches,args.out,plt)
     plot_actual_endpoints(actual_rows,args.out,plt)
-    inputs = [args.states,args.doc_archive,args.extension,
+    inputs = [args.states,args.doc_archive,*args.extension,*args.wikitext_extension,
               *(args.matched/f"{name}.csv" for name in (
                 "router_matched_layers","router_matched_layer_cells","router_matched_cells",
                 "matched_selections","replay_document_intervals","replay_document_contrasts"))]
+    if args.canonical_endpoints:
+        inputs.append(args.canonical_endpoints)
     (args.out/"mechanism_provenance.json").write_text(json.dumps({
         "inputs_sha256": {str(path):file_digest(path) for path in inputs},
         "matched_cohort": "original selected-LR horizons, base42 and FT1–3, scalar interpolation",

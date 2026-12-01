@@ -1,0 +1,18 @@
+{
+  "source_sha256": {
+    "results/cross_sparsity/selected_endpoints.csv": "2eed03530d906a9486bef988170455fdf034488b15c35a163bf8c56550336cc1",
+    "results/sparsity_long_starcoderdata_e1_e4/selected_endpoints.csv": "114f7ee697fb9eef5dbd7149ca252a491de76eb5902ccbbaa1e2195a9bc89751",
+    "results/e8/finetune_endpoint_runs.csv": "b4bac66e0e4446a44c61bbd7bfaafc9b2543081fdbc35f4e4ad9f78de575d53a",
+    "results/checkpoint_registry/runs.csv": "e215eb721e26049b7f63ee5e1b0ffc2ae1902d0398478310383943a2aea2d5dc",
+    "results/sparsity_long_wikitext_e1/selected_endpoints.csv": "7fe79b8dcc054fbb035b4f08feb2382c2c59eea0e6fe69f714e0c1eec742e092",
+    "results/sparsity_long_wikitext_e4/selected_endpoints.csv": "70aea3793a00a8217e3ff0b72265541d20599bf87b18546fbe405fa89f9e5f94",
+    "results/sparsity_long_starcoderdata_e16/selected_endpoints.csv": "1890e257e2f08c7aa0f9ea4c448fd33e0a1b7d69617fa71d6b1b0dceae08d44c"
+  },
+  "targets": {
+    "starcoderdata": 1.5,
+    "wikitext103": 0.25
+  },
+  "n_unique_endpoints": 648,
+  "n_seed42_endpoints": 456,
+  "note": "Final horizon endpoint evidence only; E1/E4 both-corpus extensions and E16 StarCoderData complete; E16 WikiText only original horizons. All E8 replicated horizons complete (SC five; WT three). E8 WikiText long seed42 separate. Priors exact-duplicate verified on same key, source and numeric values; only distinct extensions merged. SD of three FT seeds conditional on base42 or SD of three base means."
+}

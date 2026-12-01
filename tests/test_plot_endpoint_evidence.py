@@ -78,3 +78,15 @@ def test_all_four_renderers(inputs, tmp_path):
              *(f'cross_e_endpoint_length_trends_{d}' for d in p.DATASETS)) for suffix in ('png','pdf')}
     assert all(x.stat().st_size > 1000 for x in tmp_path.iterdir())
     assert not plt.get_fignums()
+
+
+def test_displaced_label_leaders_preserve_axis_limits():
+    fig, ax = plt.subplots()
+    ax.set(xlim=(0, 1), ylim=(0, 1))
+    ax.annotate('near', (.2, .2), xytext=(2, 2), textcoords='offset points')
+    ax.annotate('far', (.7, .7), xytext=(-40, 25), textcoords='offset points', color='red')
+    fig.canvas.draw()
+    p.add_displaced_label_leaders(ax, fig.canvas.get_renderer())
+    assert len(ax.lines) == 1 and ax.lines[0].get_color() == 'red'
+    assert ax.get_xlim() == (0, 1) and ax.get_ylim() == (0, 1)
+    plt.close(fig)
