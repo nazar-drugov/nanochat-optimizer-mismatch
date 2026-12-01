@@ -648,3 +648,5 @@ Registry CPU job 31168417 completed at 04:24 Eastern; new 4,560 run/reference an
 ### 2026-12-01 — E16 StarCoderData long pilot complete
 
 Audited 225 extension records and all eight long LR selections; 225/225 verified W&B. `reports/sparsity_long_starcoderdata_e16.md` documents endpoint trade-offs, F(1.50), control differences, and signed replay: all six AdamW-base 3,200-step selected states adverse and six Muon-base positive. E16 coordinator submitted 12 WikiText initial groups; restored ordinary user nice=0 after E1/E4 complete. Registry refresh CPU job 31181391 queued.
+
+Registry CPU job 31181391 completed at 08:31 Eastern; new 4,590 run/reference and 47,058 checkpoint rows, no lost or duplicated keys; all 225 E16 SC completed long-pilot records present.

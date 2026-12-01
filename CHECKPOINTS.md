@@ -6,16 +6,15 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-12-01, 04:24:48 Eastern.** 4,560 run/reference records:
-4,399 fine-tuning branch or archived directories, 91 scientific pretraining
+**Inventory snapshot: 2026-12-01, 08:31:03 Eastern.** 4,590 run/reference records:
+4,429 fine-tuning branch or archived directories, 91 scientific pretraining
 runs, 15 verification runs and 55 shared base-evaluation references. The
-checkpoint table has 46,716 step records: 230 model-weight checkpoints,
-46,427 fine-tuning evaluation snapshots, 55 shared base-evaluation references
+checkpoint table has 47,058 step records: 230 model-weight checkpoints,
+46,769 fine-tuning evaluation snapshots, 55 shared base-evaluation references
 and four model-related-only routing steps. Every key from the previous
 snapshot was retained, with no duplicated run or checkpoint keys. This
-snapshot includes all 540 E1 and 510 E4 completed long-pilot branch records;
-E16 long-pilot records reflect the observed in-progress state rather than a
-finalized LR selection.
+snapshot includes all 540 E1, 510 E4 and 225 E16 StarCoderData completed
+long-pilot branch records; E16 WikiText long pilot is in progress.
 
 **New sparsities:** E1, E4 and E16 seed-42 3B bases are pinned in the checked-in
 [E1 manifest](results/e1/base_manifest.json),
