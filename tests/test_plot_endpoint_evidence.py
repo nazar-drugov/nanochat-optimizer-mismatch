@@ -51,6 +51,34 @@ def test_cohort_separation_and_coverage(inputs):
     assert b['sd_learning'] == pytest.approx(.05)
 
 
+def test_legend_only_advertises_horizon_counts_shown(inputs):
+    index, _ = p.validate_inputs(*inputs)
+    assert p.coverage_counts(index) == [3, 5]
+    # Simulate a finalized five-horizon seed-42 cohort.
+    complete = {('seed42', (d, e, pre, ft, h)): {'steps': h}
+                for d in p.DATASETS for e in p.EXPERTS for pre, ft in p.PAIRS
+                for h in p.LONG_LENGTHS[d]}
+    fig = plt.figure()
+    p.legend_experts(fig, coverage=p.coverage_counts(complete))
+    labels = [t.get_text() for t in fig.legends[0].get_texts()]
+    assert labels[-1] == '5 horizons' and '3 horizons' not in labels
+    plt.close(fig)
+
+
+def test_identical_three_five_minima_checked_per_seed():
+    rows = [dict(cohort=c, dataset=d, n_experts=e, pretrain_optimizer=pre,
+                 ft_optimizer=ft, base_seed=42, ft_seed=s, forgetting=e*.1+s*.01)
+            for c in ('common_seed42', 'all_available_seed42') for d in p.DATASETS
+            for e in p.EXPERTS for pre, ft in p.PAIRS for s in (1, 2, 3)]
+    assert p.same_three_and_five_minima(rows)
+    changed = deepcopy(rows)
+    changed[-1]['forgetting'] += .01
+    changed[-2]['forgetting'] -= .01  # same mean does not imply same minima
+    assert not p.same_three_and_five_minima(changed)
+    with pytest.raises(ValueError, match='missing paired'):
+        p.same_three_and_five_minima(rows[:-1])
+
+
 def test_detect_duplicate_missing_seed_and_bad_summary(inputs):
     raw, summary, matched = inputs
     with pytest.raises(ValueError, match='duplicate endpoint'):

@@ -1,0 +1,22 @@
+{
+  "inputs_sha256": {
+    ".codex/mechanism-full/selected/states.csv": "645a142c03aa2767d252d30a61ad701e7578e61e7f75a0b644361d94ed421432",
+    ".codex/mechanism-full/selected/documents_d0.npz": "f7a950ea4df1f47d29f8b1960e35804c8379c3e6812480c87dcfd6bed4535fdf",
+    "results/sparsity_long_starcoderdata_e1_e4/selected_endpoints.csv": "114f7ee697fb9eef5dbd7149ca252a491de76eb5902ccbbaa1e2195a9bc89751",
+    "results/sparsity_long_starcoderdata_e16/selected_endpoints.csv": "1890e257e2f08c7aa0f9ea4c448fd33e0a1b7d69617fa71d6b1b0dceae08d44c",
+    "results/sparsity_long_wikitext_e1/selected_endpoints.csv": "7fe79b8dcc054fbb035b4f08feb2382c2c59eea0e6fe69f714e0c1eec742e092",
+    "results/sparsity_long_wikitext_e4/selected_endpoints.csv": "70aea3793a00a8217e3ff0b72265541d20599bf87b18546fbe405fa89f9e5f94",
+    "results/sparsity_long_wikitext_e16/selected_endpoints.csv": "9bf7bdf008640ec1c3e064410c3338bfbdd800bcffb3980f3e6bc01018cf5fe6",
+    "results/cross_sparsity/router_matched_layers.csv": "4f5658a1ba052375dc282a43d8d5362dea84f036dee08192fe6d86d35c89bd1f",
+    "results/cross_sparsity/router_matched_layer_cells.csv": "3658c07283ef56c952c2315b9429d7d3e38ff0a6c41a20b35e436f0ac1172dca",
+    "results/cross_sparsity/router_matched_cells.csv": "375cfeabad44c959b91906199639dae892c100bdb8208866eeb4ce25946f594d",
+    "results/cross_sparsity/matched_selections.csv": "c3667c3ed9fd2a6cb40e1cee399003a46a68fac80a7661681aa0d4f81c0192e7",
+    "results/cross_sparsity/replay_document_intervals.csv": "1472bd77c50a42d94ace740b54b947f2f1271009b566a1522412fb125590c58a",
+    "results/cross_sparsity/replay_document_contrasts.csv": "a77731d647658b6f2303c331cf8ceee57b7162f2556c6d81ff5a90f1fd890a78",
+    "results/endpoint_evidence_20261202/selected_endpoints.csv": "cd49732b3bfe2d023e25e69e1364e45e12b5569570f95bcc91a2aad9d7a3ad08"
+  },
+  "matched_cohort": "original selected-LR horizons, base42 and FT1\u20133, scalar interpolation",
+  "actual_selected_endpoint_runs": 672,
+  "matched_layer_cells": 320,
+  "replay_bootstrap": "10,000 synchronized scored-document multiplicities, fixed brackets/LRs"
+}

@@ -133,11 +133,15 @@ def values(rows, metric):
     return [float(r[f"mean_{metric}"]) for r in rows], [float(r[f"sd_{metric}"]) for r in rows]
 
 
-def legend_experts(fig, *, coverage=True):
+def coverage_counts(index, datasets=DATASETS):
+    """Only advertise horizon counts actually present in the displayed cohort."""
+    return sorted({len(series(index, "seed42", d, e, pair))
+                   for d in datasets for e in EXPERTS for pair in PAIRS})
+
+
+def legend_experts(fig, *, coverage):
     handles = [Line2D([], [], marker="o", color=c, lw=1.8, label=f"E = {e}") for e, c in COLORS.items()]
-    if coverage:
-        handles += [Line2D([], [], color="0.35", ls="--", label="3 horizons"),
-                    Line2D([], [], color="0.35", ls="-", label="5 horizons")]
+    handles += [Line2D([], [], color="0.35", ls=linestyle(n), label=f"{n} horizons") for n in coverage]
     fig.legend(handles=handles, loc="outside lower center", ncols=len(handles), frameon=False, fontsize=10)
 
 
@@ -223,7 +227,7 @@ def plot_cross_e(index, out):
                                 f"{DATASETS[d]}\nForgetting (nats/token)" if j == 0 else "")
     fig.suptitle("Final learning–forgetting endpoints by number of experts\nPretraining seed 42 · error bars: ±1 SD across three fine-tuning seeds",
                  fontsize=15, fontweight="semibold")
-    legend_experts(fig)
+    legend_experts(fig, coverage=coverage_counts(index))
     save(fig, out, "cross_e_learning_forgetting", labels=True)
     for d in DATASETS:
         fig, axes = plt.subplots(2, 2, figsize=(10.5, 8.9), sharex=True, sharey=True, layout="constrained")
@@ -232,7 +236,7 @@ def plot_cross_e(index, out):
             axes.flat[i].tick_params(labelbottom=True)
         fig.suptitle(f"{DATASETS[d]} · final learning–forgetting endpoints\nPretraining seed 42 · ±1 SD across three fine-tuning seeds",
                      fontsize=15, fontweight="semibold")
-        legend_experts(fig)
+        legend_experts(fig, coverage=coverage_counts(index, (d,)))
         save(fig, out, f"cross_e_learning_forgetting_{d}", labels=True)
 
 
@@ -261,7 +265,7 @@ def plot_horizons(index, out):
                                    f"{DATASETS[d]}\n{metric.capitalize()} (nats/token)" if j == 0 else "")
     fig.suptitle("Final learning and forgetting versus training horizon\nPretraining seed 42 · ±1 SD across three fine-tuning seeds",
                  fontsize=15, fontweight="semibold")
-    legend_experts(fig)
+    legend_experts(fig, coverage=coverage_counts(index))
     save(fig, out, "cross_e_endpoint_length_trends")
     for d in DATASETS:
         fig, axes = plt.subplots(2, 4, figsize=(13.0, 6.5), sharex="row", sharey="row", layout="constrained")
@@ -271,11 +275,31 @@ def plot_horizons(index, out):
                                    f"{metric.capitalize()} (nats/token)" if j == 0 else "")
         fig.suptitle(f"{DATASETS[d]} · final learning and forgetting versus horizon\nPretraining seed 42 · ±1 SD across three fine-tuning seeds",
                      fontsize=14, fontweight="semibold")
-        legend_experts(fig)
+        legend_experts(fig, coverage=coverage_counts(index, (d,)))
         save(fig, out, f"cross_e_endpoint_length_trends_{d}")
 
 
-def plot_matched(common, out):
+def same_three_and_five_minima(selections):
+    """Check per-seed forgetting, not merely equality of aggregate means."""
+    groups = {c: {} for c in ("common_seed42", "all_available_seed42")}
+    for row in selections:
+        cohort = row["cohort"]
+        if cohort not in groups:
+            continue
+        k = (row["dataset"], int(row["n_experts"]), row["pretrain_optimizer"],
+             row["ft_optimizer"], int(row["base_seed"]), int(row["ft_seed"]))
+        if k in groups[cohort]:
+            raise ValueError(f"duplicate matched selection: {cohort}, {k}")
+        groups[cohort][k] = float(row["forgetting"])
+    expected = {(d, e, pre, ft, 42, s) for d in DATASETS for e in EXPERTS
+                for pre, ft in PAIRS for s in (1, 2, 3)}
+    a, b = groups.values()
+    if set(a) != expected or set(b) != expected:
+        raise ValueError("missing paired seed-42 selections for three/five-horizon comparison")
+    return all(close(a[k], b[k]) for k in expected)
+
+
+def plot_matched(common, out, *, identical_all_five=False):
     fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.6), layout="constrained")
     offsets = (-.15, -.05, .05, .15)
     for d, ax in zip(DATASETS, axes):
@@ -288,7 +312,9 @@ def plot_matched(common, out):
                ylabel="Minimum forgetting at L ≥ ℓ₀ (nats/token)")
         ax.set_xticks(np.log2(EXPERTS), [str(e) for e in EXPERTS])
         style(ax)
-    fig.suptitle("Matched-learning forgetting across sparsity\nCommon three horizons · seed 42 · ±1 SD across three paired FT seeds",
+    horizon_note = ("Common three-horizon minima equal all-five-horizon minima\nSeed 42 · ±1 SD across three paired FT seeds"
+                    if identical_all_five else "Common three horizons · seed 42 · ±1 SD across three paired FT seeds")
+    fig.suptitle(f"Matched-learning forgetting across sparsity\n{horizon_note}",
                  fontsize=14, fontweight="semibold")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="outside lower center", ncols=4, frameon=False)
@@ -324,7 +350,9 @@ def main(argv=None):
     plt.rcParams.update({"font.size": 10, "axes.labelsize": 10, "figure.facecolor": "white", "pdf.fonttype": 42})
     plot_cross_e(index, out)
     plot_horizons(index, out)
-    plot_matched(common, out)
+    identical_all_five = (coverage_counts(index) == [5] and
+                          same_three_and_five_minima(read_csv(args.root / "matched_selections.csv")))
+    plot_matched(common, out, identical_all_five=identical_all_five)
     plot_replicated_e8(index, out)
 
 

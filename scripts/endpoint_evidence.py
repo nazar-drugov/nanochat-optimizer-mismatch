@@ -2,9 +2,11 @@
 
     python -m scripts.endpoint_evidence
     python -m scripts.endpoint_evidence --include-dec1
+    python -m scripts.endpoint_evidence --include-dec2
 
 The default reproduces the November 30 cohort; --include-dec1 adds only
 the finalized E1/E4 WikiText and E16 StarCoderData long-horizon milestones.
+--include-dec2 includes those milestones and the final E16 WikiText pilot.
 
 All inputs are tracked endpoint exports derived from completed LR sweeps. No
 intermediate checkpoints, provisional winners or retraining are involved.
@@ -42,6 +44,9 @@ DEC1_EXTENSION_SPECS = (
     ("results/sparsity_long_wikitext_e1/selected_endpoints.csv", "wikitext103", (1,)),
     ("results/sparsity_long_wikitext_e4/selected_endpoints.csv", "wikitext103", (4,)),
     ("results/sparsity_long_starcoderdata_e16/selected_endpoints.csv", "starcoderdata", (16,)),
+)
+DEC2_EXTENSION_SPECS = (*DEC1_EXTENSION_SPECS,
+    ("results/sparsity_long_wikitext_e16/selected_endpoints.csv", "wikitext103", (16,)),
 )
 KEY_FIELDS = ("dataset", "n_experts", "pretrain_optimizer", "ft_optimizer", "steps", "base_seed", "ft_seed")
 NUMERIC = ("lr", "learning", "forgetting", "loss_d0", "loss_d1", "base_loss_d0", "base_loss_d1")
@@ -288,24 +293,27 @@ def matched_tables(rows):
     return cells, selections, pairs, limits
 
 
-def run(root, output, *, include_dec1=False):
+def run(root, output, *, include_dec1=False, include_dec2=False):
     paths = [root / name for name in SOURCE_PATHS]
-    additional = [(dataset, experts, load_csv(root / name))
-                  for name, dataset, experts in DEC1_EXTENSION_SPECS] if include_dec1 else []
+    specs = DEC2_EXTENSION_SPECS if include_dec2 else DEC1_EXTENSION_SPECS if include_dec1 else ()
+    additional = [(dataset, experts, load_csv(root / name)) for name, dataset, experts in specs]
     rows = merge_endpoints(*(load_csv(p) for p in paths), additional_extensions=additional)
     summaries = endpoint_summaries(rows)
     cells, selections, pairs, support_rows = matched_tables(rows)
-    check(len(rows) == (648 if include_dec1 else 576) and
-          len(summaries) == (184 if include_dec1 else 160) and len(cells) == 72 and len(selections) == 264,
-          "unexpected final summary row counts")
+    check(len(rows) == 576 + 24 * len(specs) and len(summaries) == 160 + 8 * len(specs)
+          and len(cells) == 72 and len(selections) == 264, "unexpected final summary row counts")
     output.mkdir(parents=True, exist_ok=True)
     for name, values in (("selected_endpoints", rows), ("endpoint_summary", summaries),
                          ("matched_cells", cells), ("matched_selections", selections),
                          ("matched_per_seed", pairs), ("matched_support", support_rows)):
         write_csv(output / (name + ".csv"), values)
-    sources = (*SOURCE_PATHS, *(spec[0] for spec in DEC1_EXTENSION_SPECS)) if include_dec1 else SOURCE_PATHS
-    coverage_note = ("E1/E4 both-corpus extensions and E16 StarCoderData complete; E16 WikiText only original horizons."
-                     if include_dec1 else "E1/E4 long StarCoderData complete; E16 only original horizons.")
+    sources = (*SOURCE_PATHS, *(spec[0] for spec in specs))
+    if include_dec2:
+        coverage_note = "All E1/E4/E16 five-horizon seed42 pilots complete in both corpora."
+    elif include_dec1:
+        coverage_note = "E1/E4 both-corpus extensions and E16 StarCoderData complete; E16 WikiText only original horizons."
+    else:
+        coverage_note = "E1/E4 long StarCoderData complete; E16 only original horizons."
     (output / "metadata.json").write_text(json.dumps({
         "source_sha256": {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources},
         "targets": TARGETS, "n_unique_endpoints": len(rows), "n_seed42_endpoints": sum(r["base_seed"] == 42 for r in rows),
@@ -318,9 +326,11 @@ def main():
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--include-dec1", action="store_true", help="Include the finalized December 1 extensions")
+    parser.add_argument("--include-dec2", action="store_true", help="Include all finalized December 1 and 2 extensions")
     args = parser.parse_args()
-    output = args.output or Path("results/endpoint_evidence_20261201" if args.include_dec1 else "results/endpoint_evidence_20261130")
-    run(args.root, output, include_dec1=args.include_dec1)
+    date = "20261202" if args.include_dec2 else "20261201" if args.include_dec1 else "20261130"
+    output = args.output or Path(f"results/endpoint_evidence_{date}")
+    run(args.root, output, include_dec1=args.include_dec1, include_dec2=args.include_dec2)
 
 
 if __name__ == "__main__":
