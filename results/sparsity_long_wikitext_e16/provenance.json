@@ -1,0 +1,38 @@
+{
+  "16": {
+    "branches": 315,
+    "original_selected": 12,
+    "analysis": {
+      "1920": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/analysis/wikitext103-1920/analysis.json",
+        "sha256": "c1383bf22fe672d426d39e32d3dc7df67fa98545501c3bad6e18b3bf23e16747",
+        "n_runs": 63,
+        "status": "grid_brackets_optima"
+      },
+      "3200": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/analysis/wikitext103-3200/analysis.json",
+        "sha256": "d10c8eff2b5a2a631dd54da2846e83c3698c6566513c657461986a3513c150c4",
+        "n_runs": 63,
+        "status": "grid_brackets_optima"
+      },
+      "720": {
+        "path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/selection/wikitext103-720.json",
+        "sha256": "5b3e4c1590a423d1c3edc465df1ee7f4d98608bc1441b8497b47ab7745d48511",
+        "n_runs": 63,
+        "status": "grid_brackets_optima"
+      }
+    },
+    "control_path": "/home/hgo/jobs/sparsity-continuation-20261129/e16-long/short_controls_wikitext103.json",
+    "control_sha256": "d410058eff116a351cb6e5609ec2597b801abcaddf330df2dcda3afc95607a37",
+    "control_rows": 36
+  },
+  "fingerprint_groups": 15,
+  "ft_train_files": 1,
+  "selected_base_seed": 42,
+  "original_720_check": "12 old selected per-seed endpoint JSONs agreed with tracked scalar and replay tables within 1e-9",
+  "selected_original_source_sha256": {
+    "results/cross_sparsity/selected_endpoints.csv": "2eed03530d906a9486bef988170455fdf034488b15c35a163bf8c56550336cc1",
+    "results/cross_sparsity/router_endpoint_layers.csv": "0c39677c3bc3b55eb351c6e5fd8c16271a8259751ef8e42ed697ca43d938a65f"
+  },
+  "wandb_verification": "Lead agent independently verified 315/315 E16 WikiText branches against saved result digests, step arrays and summaries; combined E16 extensions 540/540"
+}
