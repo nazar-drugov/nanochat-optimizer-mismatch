@@ -668,3 +668,5 @@ Finalized 672 selected endpoints (480 seed42 and 192 E8 other bases) with balanc
 ### 2026-12-02 — Dense-control pretraining replication complete
 
 All four new E1 bases complete at 11,445 steps. Verified actual final model/meta/source config and W&B exact 24 evaluation-history points per new run; pinned 6-base manifest preserved, original transfer alias unmodified. `reports/sparsity_pretraining_replication_e1.md` records paired validation and D0 gains. E1 first SC FT wave queued; registry CPU job 31354722 submitted.
+
+Registry CPU job 31354722 completed at 12:26 Eastern; 4,911 run/reference and 50,683 checkpoint rows, no lost or duplicated keys; four E1 replicated pretraining sources and 32 model checkpoint rows added.
