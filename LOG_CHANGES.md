@@ -658,3 +658,5 @@ Added 72 newly finalized E1/E4 WikiText and E16 StarCoderData selected endpoints
 ### 2026-12-02 — Final long pilot and seed replication launch
 
 E16 WikiText 315 verified branches; all eight long-LR minima bracketed and all 12 matched F(.25) minima unchanged. See `reports/sparsity_long_wikitext_e16.md`. Global long-pilot barrier complete: E1 540, E4 510, E16 540, 1,590 W&B-verified. Verified fresh storage quotas (300.6 GB scratch, 847.8 GB pool), no conflicting claims/replica paths, and exact frozen input symlinks. Pinned reviewed storage fallback 19e70f1; submitted E1/E4/E8/E16 CPU replication coordinators 31335949/50/55/57 with scratch E1/E8, pool-direct E4/E16. No new LR sweeps. Registry CPU refresh 31335977 submitted.
+
+Registry CPU job 31335977 completed at 09:27 Eastern; new 4,907 run/reference and 50,651 checkpoint rows, no lost or duplicated keys. All 540 E16 long-pilot completed records present.
