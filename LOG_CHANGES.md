@@ -664,3 +664,7 @@ Registry CPU job 31335977 completed at 09:27 Eastern; new 4,907 run/reference an
 ### 2026-12-02 — Complete five-horizon pilot endpoint report
 
 Finalized 672 selected endpoints (480 seed42 and 192 E8 other bases) with balanced five-horizon comparisons across E and both corpora. `reports/endpoint_tradeoff_evidence_20261202.html` and Markdown include all new E16 WikiText endpoints and exact unchanged primary F minima, matched layer/replay tables and updated trade-offs. 26 targeted tests and independent audits passed; older snapshots retained. No new compute for reporting.
+
+### 2026-12-02 — Dense-control pretraining replication complete
+
+All four new E1 bases complete at 11,445 steps. Verified actual final model/meta/source config and W&B exact 24 evaluation-history points per new run; pinned 6-base manifest preserved, original transfer alias unmodified. `reports/sparsity_pretraining_replication_e1.md` records paired validation and D0 gains. E1 first SC FT wave queued; registry CPU job 31354722 submitted.
