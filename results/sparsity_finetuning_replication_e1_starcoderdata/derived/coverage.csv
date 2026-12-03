@@ -1,0 +1,9 @@
+dataset,n_experts,completed,expected,cohort_complete,target_learning,support_min,support_max,target_supported
+starcoderdata,1,180,180,True,1.5,1.4135678875005295,1.7406747705095296,True
+starcoderdata,4,60,180,False,1.5,,,False
+starcoderdata,8,180,180,True,1.5,1.3146224186709383,1.7038881212254329,True
+starcoderdata,16,60,180,False,1.5,,,False
+wikitext103,1,60,180,False,0.25,,,False
+wikitext103,4,60,180,False,0.25,,,False
+wikitext103,8,180,180,True,0.25,0.16662773688746402,0.37426101827748903,True
+wikitext103,16,60,180,False,0.25,,,False
