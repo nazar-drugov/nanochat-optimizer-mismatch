@@ -670,3 +670,7 @@ Finalized 672 selected endpoints (480 seed42 and 192 E8 other bases) with balanc
 All four new E1 bases complete at 11,445 steps. Verified actual final model/meta/source config and W&B exact 24 evaluation-history points per new run; pinned 6-base manifest preserved, original transfer alias unmodified. `reports/sparsity_pretraining_replication_e1.md` records paired validation and D0 gains. E1 first SC FT wave queued; registry CPU job 31354722 submitted.
 
 Registry CPU job 31354722 completed at 12:26 Eastern; 4,911 run/reference and 50,683 checkpoint rows, no lost or duplicated keys; four E1 replicated pretraining sources and 32 model checkpoint rows added.
+
+### 2026-12-03 — All pretrained-seed replicas complete
+
+After SSH restoration, verified all 12 new bases source result, actual pinned final checkpoints and exact W&B 24-point validation/D0 histories. E4/E16 each have 6/6 bases. Reports `reports/sparsity_pretraining_replication_e4.md` and `reports/sparsity_pretraining_replication_e16.md` capture exact manifests, preserved E16 Nazar anchors, pool-direct new sources and paired seed means. All 24 study bases available. FT replication 96/768 saved, 90 verified. Registry refresh CPU 31432312 submitted.

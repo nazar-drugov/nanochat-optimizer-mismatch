@@ -1,0 +1,446 @@
+{
+  "manifest_path": "/home/hgo/jobs/sparsity-continuation-20261129/e4-replicate/selection/base_manifest.json",
+  "manifest_sha256": "6718859034d31cedbb77da8fa53341ecbd702a6bdc6fcef373a1bf31ec51ca2c",
+  "checks": "Verified all six source result JSONs, final saved checkpoint metadata prefixes, file presence and sizes, 24 evaluation rows per run, common train shards, tokenizer, eval hashes and training data fingerprint, aux and z-loss active, pin LRs. Pool-direct seed43/44 routes verified. Common data identities also checked against E1. Model SHA256 values are coordinator pins; model files were not rehashed during this second audit.",
+  "wandb_verification": "Lead agent independently verified all four new seed43/44 source/online histories (24 paired evaluation observations each), final step and metrics. Seed42 histories previously verified.",
+  "model_config": {
+    "sequence_len": 2048,
+    "vocab_size": 50257,
+    "n_layer": 10,
+    "n_head": 5,
+    "n_kv_head": 5,
+    "n_embd": 640,
+    "ffn_type": "moe",
+    "n_experts": 4,
+    "moe_layers": "all",
+    "balancer": "aux",
+    "balance_coef": 0.01,
+    "z_coef": 0.001,
+    "disable_routing_loss": false,
+    "bias_update_rate": 0.001,
+    "moe_dispatch": "auto"
+  },
+  "train_shards": [
+    {
+      "name": "shard_00000.parquet",
+      "size": 94511680
+    },
+    {
+      "name": "shard_00001.parquet",
+      "size": 94233382
+    },
+    {
+      "name": "shard_00002.parquet",
+      "size": 93549094
+    },
+    {
+      "name": "shard_00003.parquet",
+      "size": 93774109
+    },
+    {
+      "name": "shard_00004.parquet",
+      "size": 94940492
+    },
+    {
+      "name": "shard_00005.parquet",
+      "size": 93623778
+    },
+    {
+      "name": "shard_00006.parquet",
+      "size": 93479271
+    },
+    {
+      "name": "shard_00007.parquet",
+      "size": 93672088
+    },
+    {
+      "name": "shard_00008.parquet",
+      "size": 93282496
+    },
+    {
+      "name": "shard_00009.parquet",
+      "size": 93695499
+    },
+    {
+      "name": "shard_00010.parquet",
+      "size": 94395673
+    },
+    {
+      "name": "shard_00011.parquet",
+      "size": 94401021
+    },
+    {
+      "name": "shard_00012.parquet",
+      "size": 93987653
+    },
+    {
+      "name": "shard_00013.parquet",
+      "size": 93155946
+    },
+    {
+      "name": "shard_00014.parquet",
+      "size": 94008071
+    },
+    {
+      "name": "shard_00015.parquet",
+      "size": 94551859
+    },
+    {
+      "name": "shard_00016.parquet",
+      "size": 94277456
+    },
+    {
+      "name": "shard_00017.parquet",
+      "size": 94966248
+    },
+    {
+      "name": "shard_00018.parquet",
+      "size": 94847516
+    },
+    {
+      "name": "shard_00019.parquet",
+      "size": 93825967
+    },
+    {
+      "name": "shard_00020.parquet",
+      "size": 94179260
+    },
+    {
+      "name": "shard_00021.parquet",
+      "size": 93533139
+    },
+    {
+      "name": "shard_00022.parquet",
+      "size": 93847714
+    },
+    {
+      "name": "shard_00023.parquet",
+      "size": 94680549
+    },
+    {
+      "name": "shard_00024.parquet",
+      "size": 93490391
+    },
+    {
+      "name": "shard_00025.parquet",
+      "size": 94801468
+    },
+    {
+      "name": "shard_00026.parquet",
+      "size": 94487391
+    },
+    {
+      "name": "shard_00027.parquet",
+      "size": 94369577
+    },
+    {
+      "name": "shard_00028.parquet",
+      "size": 93550661
+    },
+    {
+      "name": "shard_00029.parquet",
+      "size": 93773735
+    },
+    {
+      "name": "shard_00030.parquet",
+      "size": 94149428
+    },
+    {
+      "name": "shard_00031.parquet",
+      "size": 94936248
+    },
+    {
+      "name": "shard_00032.parquet",
+      "size": 93395351
+    },
+    {
+      "name": "shard_00033.parquet",
+      "size": 94660169
+    },
+    {
+      "name": "shard_00034.parquet",
+      "size": 94920203
+    },
+    {
+      "name": "shard_00035.parquet",
+      "size": 94565969
+    },
+    {
+      "name": "shard_00036.parquet",
+      "size": 94805951
+    },
+    {
+      "name": "shard_00037.parquet",
+      "size": 94655754
+    },
+    {
+      "name": "shard_00038.parquet",
+      "size": 93819250
+    },
+    {
+      "name": "shard_00039.parquet",
+      "size": 94186101
+    },
+    {
+      "name": "shard_00040.parquet",
+      "size": 93977214
+    },
+    {
+      "name": "shard_00041.parquet",
+      "size": 94606778
+    },
+    {
+      "name": "shard_00042.parquet",
+      "size": 94610267
+    },
+    {
+      "name": "shard_00043.parquet",
+      "size": 93189649
+    },
+    {
+      "name": "shard_00044.parquet",
+      "size": 93307915
+    },
+    {
+      "name": "shard_00045.parquet",
+      "size": 94657958
+    },
+    {
+      "name": "shard_00046.parquet",
+      "size": 93885574
+    },
+    {
+      "name": "shard_00047.parquet",
+      "size": 93509537
+    },
+    {
+      "name": "shard_00048.parquet",
+      "size": 93853032
+    },
+    {
+      "name": "shard_00049.parquet",
+      "size": 93637416
+    },
+    {
+      "name": "shard_00050.parquet",
+      "size": 94336036
+    },
+    {
+      "name": "shard_00051.parquet",
+      "size": 93156242
+    },
+    {
+      "name": "shard_00052.parquet",
+      "size": 93233733
+    },
+    {
+      "name": "shard_00053.parquet",
+      "size": 94069385
+    },
+    {
+      "name": "shard_00054.parquet",
+      "size": 93561655
+    },
+    {
+      "name": "shard_00055.parquet",
+      "size": 94571763
+    },
+    {
+      "name": "shard_00056.parquet",
+      "size": 93465276
+    },
+    {
+      "name": "shard_00057.parquet",
+      "size": 94419485
+    },
+    {
+      "name": "shard_00058.parquet",
+      "size": 94101257
+    },
+    {
+      "name": "shard_00059.parquet",
+      "size": 93782349
+    },
+    {
+      "name": "shard_00060.parquet",
+      "size": 93753092
+    },
+    {
+      "name": "shard_00061.parquet",
+      "size": 94185704
+    },
+    {
+      "name": "shard_00062.parquet",
+      "size": 94722356
+    },
+    {
+      "name": "shard_00063.parquet",
+      "size": 93357215
+    },
+    {
+      "name": "shard_00064.parquet",
+      "size": 93740165
+    },
+    {
+      "name": "shard_00065.parquet",
+      "size": 93628421
+    },
+    {
+      "name": "shard_00066.parquet",
+      "size": 94307265
+    },
+    {
+      "name": "shard_00067.parquet",
+      "size": 94052852
+    },
+    {
+      "name": "shard_00068.parquet",
+      "size": 94231486
+    },
+    {
+      "name": "shard_00069.parquet",
+      "size": 94119078
+    },
+    {
+      "name": "shard_00070.parquet",
+      "size": 93340380
+    },
+    {
+      "name": "shard_00071.parquet",
+      "size": 93706376
+    },
+    {
+      "name": "shard_00072.parquet",
+      "size": 94293639
+    },
+    {
+      "name": "shard_00073.parquet",
+      "size": 93491133
+    },
+    {
+      "name": "shard_00074.parquet",
+      "size": 94779270
+    },
+    {
+      "name": "shard_00075.parquet",
+      "size": 93945245
+    },
+    {
+      "name": "shard_00076.parquet",
+      "size": 93783811
+    },
+    {
+      "name": "shard_00077.parquet",
+      "size": 93912958
+    },
+    {
+      "name": "shard_00078.parquet",
+      "size": 93517368
+    },
+    {
+      "name": "shard_00079.parquet",
+      "size": 93803677
+    },
+    {
+      "name": "shard_00080.parquet",
+      "size": 94243970
+    },
+    {
+      "name": "shard_00081.parquet",
+      "size": 94016079
+    },
+    {
+      "name": "shard_00082.parquet",
+      "size": 93657681
+    },
+    {
+      "name": "shard_00083.parquet",
+      "size": 93979475
+    },
+    {
+      "name": "shard_00084.parquet",
+      "size": 94019067
+    },
+    {
+      "name": "shard_00085.parquet",
+      "size": 94334444
+    },
+    {
+      "name": "shard_00086.parquet",
+      "size": 93465955
+    },
+    {
+      "name": "shard_00087.parquet",
+      "size": 94870739
+    },
+    {
+      "name": "shard_00088.parquet",
+      "size": 94138753
+    },
+    {
+      "name": "shard_00089.parquet",
+      "size": 93197310
+    },
+    {
+      "name": "shard_00090.parquet",
+      "size": 93077239
+    },
+    {
+      "name": "shard_00091.parquet",
+      "size": 93171557
+    },
+    {
+      "name": "shard_00092.parquet",
+      "size": 94062581
+    },
+    {
+      "name": "shard_00093.parquet",
+      "size": 93627261
+    },
+    {
+      "name": "shard_00094.parquet",
+      "size": 94179964
+    },
+    {
+      "name": "shard_00095.parquet",
+      "size": 93905099
+    },
+    {
+      "name": "shard_00096.parquet",
+      "size": 93133625
+    },
+    {
+      "name": "shard_00097.parquet",
+      "size": 93563378
+    },
+    {
+      "name": "shard_00098.parquet",
+      "size": 93953757
+    },
+    {
+      "name": "shard_00099.parquet",
+      "size": 93193367
+    }
+  ],
+  "val_data_sha256": "a97e7f2f4680561c1fdf0461295b0cfc38d85f497ba03851ab267ac1b8165990",
+  "heldout_data_sha256": "b1c09805d47c9535945c2c4dbf985a838e24b6bb3c7b2740e58b589e6bcce88a",
+  "tokenizer_identity": {
+    "dir": "/home/hgo/.cache/nanochat/tiktoken_cache",
+    "files": {
+      "6c7ea1a7e38e3a7f062df639a5b80947f075ffe6": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "6d1cbeee0f20b3d9449abfede4726ed8212e3aee": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    }
+  },
+  "data_fingerprints": [
+    581729152
+  ],
+  "parameter_counts": {
+    "embedding": 32194560,
+    "unembedding": 32194560,
+    "router": 25600,
+    "active_non_embedding": 53273600,
+    "active_with_unembedding": 85468160,
+    "active_with_embeddings": 117662720,
+    "total": 228254720
+  }
+}

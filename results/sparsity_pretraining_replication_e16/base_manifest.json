@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "bases": {
+    "e16-main-adamw-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/base_checkpoints/e16-main-adamw-s42",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 16,
+      "seed": 42,
+      "matrix_lr": 0.0010913073312372572,
+      "model_sha256": "8be89411e7db05c84309c66618e6debacd008abdb859f9f88a2c9a5cd9e3fbad"
+    },
+    "e16-main-muon-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/base_checkpoints/e16-xfer-muon-lr0.000904-s42",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 16,
+      "seed": 42,
+      "matrix_lr": 0.0009039308537804634,
+      "model_sha256": "240ba684b3d792e2b25a36a13d1d1a04044316ba034fccd0942a41fe7704c471"
+    },
+    "e16-main-adamw-s43": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-adamw-s43",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 16,
+      "seed": 43,
+      "matrix_lr": 0.0010913073312372572,
+      "model_sha256": "2b1367b64fbdb577a15290732f27629c74a00888bf2868bc29815201c33653ac"
+    },
+    "e16-main-muon-s43": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-muon-s43",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 16,
+      "seed": 43,
+      "matrix_lr": 0.0009039308537804634,
+      "model_sha256": "a6dca53eaef4a7cf17602e3433fb2999445333d85ad1afdff584f84ebd67fe71"
+    },
+    "e16-main-adamw-s44": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-adamw-s44",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 16,
+      "seed": 44,
+      "matrix_lr": 0.0010913073312372572,
+      "model_sha256": "feb81b8cd62b64a407d895a7fcff331cb6862242a4a06f16678af4a7e372e47c"
+    },
+    "e16-main-muon-s44": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-muon-s44",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 16,
+      "seed": 44,
+      "matrix_lr": 0.0009039308537804634,
+      "model_sha256": "fec5223bf7e6216f58ec19183b8a14cbe41031a726b1da080e7c4f559f3ea565"
+    }
+  }
+}
