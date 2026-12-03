@@ -17,6 +17,7 @@ newer; these are snapshots taken 2026-11-26 (each file's header names its source
 | `sparsity_long_wikitext_e1.md` | Local report | Dense WikiText five horizons, bracketed LRs, learning turnover, fixed-learning and replay | Complete; 285/285 W&B verified |
 | `sparsity_long_wikitext_e4.md` | Local report | E4 WikiText five horizons, bracketed LRs, learning turnover, fixed-learning and replay | Complete; 285/285 W&B verified |
 | `sparsity_long_wikitext_e16.md` | Local report | Final E16 WT long LR choices, backward learning, matched F and positive replay | Complete; 315/315 W&B verified |
+| `cross_sparsity_pretraining_replication.md` | Local report | Complete 24-base comparison, val/D0 means and paired optimizer advantages, selected LRs | Complete; all 24 bases audited and 12 new W&B histories verified |
 | `sparsity_pretraining_replication_e4.md` | Local report | E4 six pinned bases, val/D0 with seed spread, pool-backed new sources | Complete; four new W&B histories verified |
 | `sparsity_pretraining_replication_e16.md` | Local report | E16 six pinned bases, original Nazar pins, new pool-backed sources | Complete; four new W&B histories verified |
 | `sparsity_pretraining_replication_e1.md` | Local report | E1 six pinned bases, three seeds per optimizer, validation/D0 and seed spread | Complete; new four full W&B histories verified |

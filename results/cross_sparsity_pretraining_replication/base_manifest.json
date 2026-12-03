@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "bases": {
+    "e1-main-adamw-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-main-adamw-s42",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 1,
+      "seed": 42,
+      "matrix_lr": 0.0016869377688714634,
+      "model_sha256": "0713975bfe6ecc29ada7fc1a9e99ba0fdcc35c8114ae06241888861c2ed3002c"
+    },
+    "e1-main-muon-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-xfer-muon-lr0.00177-s42",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 1,
+      "seed": 42,
+      "matrix_lr": 0.0017715514499580744,
+      "model_sha256": "2facbbefcf134e08e50a605311e6d276221071ecdcc34389ec08c2d4b511dfcc"
+    },
+    "e1-main-adamw-s43": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-main-adamw-s43",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 1,
+      "seed": 43,
+      "matrix_lr": 0.0016869377688714634,
+      "model_sha256": "538c91da2e6eba8e0bf821df119e0cebdb4b0ef38c6e0926b2f9acd295a51c4a"
+    },
+    "e1-main-muon-s43": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-main-muon-s43",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 1,
+      "seed": 43,
+      "matrix_lr": 0.0017715514499580744,
+      "model_sha256": "0770c0cdc1a8954c2d79a7cae07b37fe8322f54f9c22d540683f75964cd02c0c"
+    },
+    "e1-main-adamw-s44": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-main-adamw-s44",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 1,
+      "seed": 44,
+      "matrix_lr": 0.0016869377688714634,
+      "model_sha256": "e07b69ec57a2bb5ff2b80731bd6fb0de0eab887ba30ec01621cddf54f03abb72"
+    },
+    "e1-main-muon-s44": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e1-main-muon-s44",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 1,
+      "seed": 44,
+      "matrix_lr": 0.0017715514499580744,
+      "model_sha256": "469e35c4f6ca811e32d8a251eeead0745c1082d4c3633bd115b60156245145b9"
+    },
+    "e4-main-adamw-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e4-main-adamw-s42",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 4,
+      "seed": 42,
+      "matrix_lr": 0.0012802607825742431,
+      "model_sha256": "fc02f9bd2413d37b58e9f780cd4c34b2a76f963444db0c3632e7e48ecdf8949a"
+    },
+    "e4-main-muon-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e4-xfer-muon-lr0.000879-s42",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 4,
+      "seed": 42,
+      "matrix_lr": 0.0008793401868608549,
+      "model_sha256": "bde7cbbfbc565785fc1733d970711f3de11356cdcd3bcefdf0b3f5209eeed23c"
+    },
+    "e4-main-adamw-s43": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e4-main-adamw-s43",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 4,
+      "seed": 43,
+      "matrix_lr": 0.0012802607825742431,
+      "model_sha256": "39874d9907f206fb44bfc949160413939ff58f290cd8d540b7b6e3e95da94a38"
+    },
+    "e4-main-muon-s43": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e4-main-muon-s43",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 4,
+      "seed": 43,
+      "matrix_lr": 0.0008793401868608549,
+      "model_sha256": "348e877f25df2627c927c78ed4fc8f8028d463928241556e407efb02b822afb5"
+    },
+    "e4-main-adamw-s44": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e4-main-adamw-s44",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 4,
+      "seed": 44,
+      "matrix_lr": 0.0012802607825742431,
+      "model_sha256": "0b199a212560f36f272fb4538bf7b8050b907d49c531b5c8e2b18597acc97056"
+    },
+    "e4-main-muon-s44": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e4-main-muon-s44",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 4,
+      "seed": 44,
+      "matrix_lr": 0.0008793401868608549,
+      "model_sha256": "eba94188aa6f8b6f58e6b7be6c5a976483bd7787ec844f3b66056af2cd8ea9ad"
+    },
+    "e8-main-adamw-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-adamw-s42",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 8,
+      "seed": 42,
+      "matrix_lr": 0.0013107633470681728,
+      "model_sha256": "de13193a8de30cb460a891b97bf67d195b97d611fc53d26b37b523507fcbd8d2"
+    },
+    "e8-main-adamw-s43": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-adamw-s43",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 8,
+      "seed": 43,
+      "matrix_lr": 0.0013107633470681728,
+      "model_sha256": "78f88110ad8efad1243d4e9f265959d51774f2ef38248b7bc115e0c27f3c382a"
+    },
+    "e8-main-adamw-s44": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-adamw-s44",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 8,
+      "seed": 44,
+      "matrix_lr": 0.0013107633470681728,
+      "model_sha256": "f893d26a7261ef6c2faf5ab3a2aefaa52f9de15d7e22a821c17e91f358af9035"
+    },
+    "e8-main-muon-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-muon-s42",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 8,
+      "seed": 42,
+      "matrix_lr": 0.000887386032940754,
+      "model_sha256": "2eff018763ccde5fd70b3a60df18a3e0a812f4b126ec0860fac8cf0be286c926"
+    },
+    "e8-main-muon-s43": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-muon-s43",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 8,
+      "seed": 43,
+      "matrix_lr": 0.000887386032940754,
+      "model_sha256": "5ea0be1bfdd93e1fc8ec9115f27db6a7aff467e5ad0686866e1681402a4785bd"
+    },
+    "e8-main-muon-s44": {
+      "checkpoint_dir": "/orcd/scratch/orcd/014/hgo/public/nanochat-optimizer-mismatch/base_checkpoints/e8-main-muon-s44",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 8,
+      "seed": 44,
+      "matrix_lr": 0.000887386032940754,
+      "model_sha256": "13e89b545f96d2b8a34d6bab008d97496cfd142b98d505044c9b56a815b40c23"
+    },
+    "e16-main-adamw-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/base_checkpoints/e16-main-adamw-s42",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 16,
+      "seed": 42,
+      "matrix_lr": 0.0010913073312372572,
+      "model_sha256": "8be89411e7db05c84309c66618e6debacd008abdb859f9f88a2c9a5cd9e3fbad"
+    },
+    "e16-main-muon-s42": {
+      "checkpoint_dir": "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/base_checkpoints/e16-xfer-muon-lr0.000904-s42",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 16,
+      "seed": 42,
+      "matrix_lr": 0.0009039308537804634,
+      "model_sha256": "240ba684b3d792e2b25a36a13d1d1a04044316ba034fccd0942a41fe7704c471"
+    },
+    "e16-main-adamw-s43": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-adamw-s43",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 16,
+      "seed": 43,
+      "matrix_lr": 0.0010913073312372572,
+      "model_sha256": "2b1367b64fbdb577a15290732f27629c74a00888bf2868bc29815201c33653ac"
+    },
+    "e16-main-muon-s43": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-muon-s43",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 16,
+      "seed": 43,
+      "matrix_lr": 0.0009039308537804634,
+      "model_sha256": "a6dca53eaef4a7cf17602e3433fb2999445333d85ad1afdff584f84ebd67fe71"
+    },
+    "e16-main-adamw-s44": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-adamw-s44",
+      "step": 11445,
+      "optimizer": "adamw",
+      "n_experts": 16,
+      "seed": 44,
+      "matrix_lr": 0.0010913073312372572,
+      "model_sha256": "feb81b8cd62b64a407d895a7fcff331cb6862242a4a06f16678af4a7e372e47c"
+    },
+    "e16-main-muon-s44": {
+      "checkpoint_dir": "/orcd/pool/006/hgo/nanochat-optimizer-mismatch/results/base_checkpoints/e16-main-muon-s44",
+      "step": 11445,
+      "optimizer": "muon",
+      "n_experts": 16,
+      "seed": 44,
+      "matrix_lr": 0.0009039308537804634,
+      "model_sha256": "fec5223bf7e6216f58ec19183b8a14cbe41031a726b1da080e7c4f559f3ea565"
+    }
+  }
+}
