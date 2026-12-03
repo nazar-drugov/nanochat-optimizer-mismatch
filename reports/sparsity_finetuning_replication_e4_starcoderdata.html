@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E=4: StarCoderData three-base replication milestone</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="e-4-starcoderdata-three-base-replication-milestone">E=4: StarCoderData three-base replication milestone</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#headline-minimum-forgetting-above-1-50">Headline: minimum forgetting above ℓ₀ = 1.50</a></li><li><a href="#raw-e4-endpoint-summaries">Raw E4 endpoint summaries</a></li><li><a href="#evidence">Evidence</a></li></ol></nav>
+<p><strong>2026-12-03, 16:32 Eastern.</strong> All 180 selected-LR E4 StarCoderData endpoints are complete: 60 earlier seed-42 endpoints plus 120 new seed-43/44 replicas. Every new record passed its saved result/config, W&amp;B history/digest, checkpoint registry and five fixed-LR paired-data coordinator audits. No divergence. E4 WikiText is queued. E1 and E8 StarCoderData, and E8 WikiText, are already complete.</p>
+<h2 id="headline-minimum-forgetting-above-1-50">Headline: minimum forgetting above ℓ₀ = 1.50</h2>
+<p>Pretraining optimizers are rows; fine-tuning optimizers are columns. Entries are mean ± sample SD across three pretraining-seed means, after minimizing forgetting above the fixed learning threshold on each FT seed’s five-horizon endpoint polyline. Units: nats/token. E4 common support is [1.29747, 1.73251]; joint E1/E4/E8 support [1.41357, 1.70389]. No intermediate checkpoints or extrapolation.</p>
+<h3 id="e-1-dense-control">E=1, dense control</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6705 ± 0.0786</td>
+<td style="text-align:right">0.7920 ± 0.0059</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9629 ± 0.0336</td>
+<td style="text-align:right">0.8595 ± 0.0017</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="e-4">E=4</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6518 ± 0.0158</td>
+<td style="text-align:right">0.7872 ± 0.0201</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9492 ± 0.0445</td>
+<td style="text-align:right">0.6621 ± 0.0161</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="e-8">E=8</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6270 ± 0.0414</td>
+<td style="text-align:right">0.7845 ± 0.0219</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9492 ± 0.0683</td>
+<td style="text-align:right">0.6900 ± 0.0507</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mismatch remains present for E4 in both directions in all three pretraining seeds. The paired mean gap for AdamW-pretrained models increases from .1215 (E1) to .1355 (E4) to .1575 (E8); for Muon-pretrained models it increases from .1034 (E1) to .2871 (E4), then declines to .2591 (E8). <strong>The latter pattern is not monotone in expert count.</strong> Dense mismatch rules out router-mediated forgetting as a necessary explanation. The relative size of the mismatch effect across experts is descriptive: uncertainty is substantial in some cells, models have independently selected LRs, and the E16 comparison is still incomplete.</p>
+<p><img src="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/e1_e4_e8_endpoint_tradeoff.png" alt="Endpoint learning–forgetting curves by sparsity, StarCoderData" /></p>
+<h2 id="raw-e4-endpoint-summaries">Raw E4 endpoint summaries</h2>
+<p>Each cell is mean learning / mean forgetting across three base means (nats/token). All new replica LRs equal their seed-42 winner.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Steps</th>
+<th style="text-align:right">A→A</th>
+<th style="text-align:right">A→M</th>
+<th style="text-align:right">M→A</th>
+<th style="text-align:right">M→M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">1.2542 / 0.3093</td>
+<td style="text-align:right">1.2593 / 0.3863</td>
+<td style="text-align:right">1.1323 / 0.3447</td>
+<td style="text-align:right">1.2636 / 0.6501</td>
+</tr>
+<tr>
+<td style="text-align:right">240</td>
+<td style="text-align:right">1.5075 / 0.6604</td>
+<td style="text-align:right">1.5262 / 0.8361</td>
+<td style="text-align:right">1.4266 / 0.8272</td>
+<td style="text-align:right">1.5153 / 0.6536</td>
+</tr>
+<tr>
+<td style="text-align:right">960</td>
+<td style="text-align:right">1.6830 / 1.1415</td>
+<td style="text-align:right">1.7056 / 0.8051</td>
+<td style="text-align:right">1.6281 / 1.1697</td>
+<td style="text-align:right">1.6948 / 1.0956</td>
+</tr>
+<tr>
+<td style="text-align:right">1,920</td>
+<td style="text-align:right">1.7563 / 0.8507</td>
+<td style="text-align:right">1.7809 / 0.9699</td>
+<td style="text-align:right">1.7084 / 1.3066</td>
+<td style="text-align:right">1.7654 / 1.2736</td>
+</tr>
+<tr>
+<td style="text-align:right">3,200</td>
+<td style="text-align:right">1.8063 / 0.9951</td>
+<td style="text-align:right">1.8295 / 1.1354</td>
+<td style="text-align:right">1.7610 / 1.4337</td>
+<td style="text-align:right">1.8099 / 1.4565</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="evidence">Evidence</h2>
+<ul>
+<li><a href="../results/sparsity_finetuning_replication_e4_starcoderdata/inputs/replicas.jsonl">120 new E4 source records</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/inputs/verified.json">W&amp;B verification</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/replica_wandb_provenance.csv">verified run identities</a>.</li>
+<li>Coordinator fixed-LR audits: <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/inputs/analysis-60.json">60</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/inputs/analysis-240.json">240</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/inputs/analysis-960.json">960</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/inputs/analysis-1920.json">1,920</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/inputs/analysis-3200.json">3,200</a>.</li>
+<li><a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/selected_endpoints.csv">960 selected endpoints, including completed cohorts only for new replicas</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/endpoint_summary.csv">80 complete-cohort endpoint summaries</a>, including D0/D1 losses and SD.</li>
+<li><a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/matched_cells.csv">F cells</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/matched_per_seed.csv">paired contrasts</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/matched_selections.csv">seed-specific minima and interpolation provenance</a>, <a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/coverage.csv">coverage and support</a>.</li>
+<li><a href="../results/sparsity_finetuning_replication_e4_starcoderdata/derived/provenance.json">Input hashes</a>; <a href="../CHECKPOINTS.md">global registry</a>; <a href="sparsity_finetuning_replication_e1_starcoderdata.md">E1 StarCoderData milestone</a>, <a href="sparsity_finetuning_replication_e8.md">E8 milestone</a>.</li>
+</ul>
+<p><strong>Next:</strong> E16 StarCoderData and E1/E4/E16 WikiText replication, followed by the cross-sparsity router mechanism comparison on the available rich evaluation data.</p>
+
+<footer><a href="sparsity_finetuning_replication_e4_starcoderdata.md">Markdown source</a></footer>
+</main></body>
+</html>

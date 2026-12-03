@@ -1,0 +1,17 @@
+dataset,n_experts,pretrain_optimizer,ft_optimizer,target_learning,mean_forgetting,sd_forgetting,n_base_seeds,n_ft_seeds,sd_unit
+starcoderdata,1,adamw,adamw,1.5,0.6705277318982444,0.07863433458936207,3,3,pretraining-seed means
+starcoderdata,1,adamw,muon,1.5,0.7919905324144628,0.005869759834513676,3,3,pretraining-seed means
+starcoderdata,1,muon,adamw,1.5,0.96294258641475,0.03364182235124207,3,3,pretraining-seed means
+starcoderdata,1,muon,muon,1.5,0.8595482983687149,0.00169045950354009,3,3,pretraining-seed means
+starcoderdata,4,adamw,adamw,1.5,0.6517720063435746,0.0158298256301183,3,3,pretraining-seed means
+starcoderdata,4,adamw,muon,1.5,0.7872327282295146,0.020108446048729404,3,3,pretraining-seed means
+starcoderdata,4,muon,adamw,1.5,0.9492093857679282,0.044524291356753405,3,3,pretraining-seed means
+starcoderdata,4,muon,muon,1.5,0.6621104339528529,0.016099276974095647,3,3,pretraining-seed means
+starcoderdata,8,adamw,adamw,1.5,0.627001576506677,0.04139164352735204,3,3,pretraining-seed means
+starcoderdata,8,adamw,muon,1.5,0.7844838311754152,0.021883537733278266,3,3,pretraining-seed means
+starcoderdata,8,muon,adamw,1.5,0.949172634263107,0.06826074110534718,3,3,pretraining-seed means
+starcoderdata,8,muon,muon,1.5,0.6900268061997483,0.050680066779524774,3,3,pretraining-seed means
+wikitext103,8,adamw,adamw,0.25,0.20531482577785737,0.003357984329188543,3,3,pretraining-seed means
+wikitext103,8,adamw,muon,0.25,0.22659003549821605,0.003998130093397981,3,3,pretraining-seed means
+wikitext103,8,muon,adamw,0.25,0.24232539471537773,0.0016873556375080058,3,3,pretraining-seed means
+wikitext103,8,muon,muon,0.25,0.19056499839903213,0.002255836007491658,3,3,pretraining-seed means
