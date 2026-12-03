@@ -1,0 +1,16 @@
+{
+  "source_sha256": {
+    "results/endpoint_evidence_20261202/selected_endpoints.csv": "cd49732b3bfe2d023e25e69e1364e45e12b5569570f95bcc91a2aad9d7a3ad08",
+    "results/checkpoint_registry/runs.csv": "028f37328e9551ce828b5b37c8eed84181e6f6ee70e8aa8e59b45cf40b599561",
+    "results/sparsity_finetuning_replication_e8/inputs/verified.json": "91308f94ab736e65fa190b59c3d8035c6dbe5f37211374dd94e6ff07e7c4ece0",
+    "results/sparsity_finetuning_replication_e8/inputs/replicas.jsonl": "f633833c4d3534dbba1518ae8e7250db8805ac581c0f3f89be771aee2994a622",
+    "results/sparsity_finetuning_replication_e8/inputs/analysis-1920.json": "a60ccc233c2b305005fcf00463d0675fd4884d0b1094ffc03a9b61d256206ff1",
+    "results/sparsity_finetuning_replication_e8/inputs/analysis-3200.json": "3bff7cad4e070261753f7964c26fed1517517cc77346ecea76d540e18bbe7d7f"
+  },
+  "n_endpoints": 720,
+  "n_new_replicas": 48,
+  "coordinator_audits": [
+    "results/sparsity_finetuning_replication_e8/inputs/analysis-1920.json",
+    "results/sparsity_finetuning_replication_e8/inputs/analysis-3200.json"
+  ]
+}

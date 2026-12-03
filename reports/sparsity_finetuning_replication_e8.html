@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E=8: completed three-pretraining-seed fine-tuning replication</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="e-8-completed-three-pretraining-seed-fine-tuning-replication">E=8: completed three-pretraining-seed fine-tuning replication</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#headline-minimum-forgetting-above-fixed-learning">Headline: minimum forgetting above fixed learning</a></li><li><a href="#wikitext-long-horizon-behavior">WikiText long-horizon behavior</a></li><li><a href="#provenance-and-supporting-evidence">Provenance and supporting evidence</a></li></ol></nav>
+<p><strong>2026-12-03, 08:09 Eastern.</strong> All E=8 selected-LR fine-tunes are complete: 360 endpoints across both datasets, all four optimizer pairs and five independently decayed horizons. The 48 newly required WikiText endpoints (seeds 43/44, horizons 1,920 and 3,200) completed with no divergence, and each W&amp;B identity, saved step sequence and endpoint summary was verified against the authoritative result/config. The other sparsities remain in replication.</p>
+<h2 id="headline-minimum-forgetting-above-fixed-learning">Headline: minimum forgetting above fixed learning</h2>
+<p>Each entry is mean ± sample SD of <strong>three pretraining-seed means</strong>, after taking the minimum forgetting at learning ≥ target separately on each of the three paired FT-seed, horizon-ordered endpoint polylines per base. Rows denote pretraining optimizer; columns denote fine-tuning optimizer. No intermediate training points, extrapolation, or new LR fits are used. Values are nats/token.</p>
+<h3 id="starcoderdata-1-50">StarCoderData (ℓ₀ = 1.50)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6270 ± 0.0414</td>
+<td style="text-align:right">0.7845 ± 0.0219</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9492 ± 0.0683</td>
+<td style="text-align:right">0.6900 ± 0.0507</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="wikitext-103-0-25">WikiText-103 (ℓ₀ = 0.25)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.2053 ± 0.0034</td>
+<td style="text-align:right">0.2266 ± 0.0040</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.2423 ± 0.0017</td>
+<td style="text-align:right">0.1906 ± 0.0023</td>
+</tr>
+</tbody>
+</table></div>
+<p>The mismatched arm forgets more in both rows in both datasets; all twelve paired pretraining-seed means of the mismatch contrast are positive (three bases × two directions × two datasets). This is evidence within the selected-LR protocol, not proof that router changes mediate the effect. The WikiText five-horizon extension changes <strong>none of the 36 individual matched-learning minima</strong> or their selected endpoints compared with the previous three-horizon comparison. The common three-base endpoint learning support is [1.31462, 1.70389] on StarCoderData and [0.16663, 0.37426] on WikiText, containing the agreed thresholds.</p>
+<p><img src="../results/sparsity_finetuning_replication_e8/derived/e8_replicated_learning_forgetting.png" alt="Endpoint learning–forgetting curves, E=8, 3 × 3 seeds" /></p>
+<h2 id="wikitext-long-horizon-behavior">WikiText long-horizon behavior</h2>
+<p>Each cell reports mean learning / mean forgetting (nats/token); the complete endpoint summary includes SD and D0/D1 raw losses.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Horizon (steps)</th>
+<th style="text-align:right">A→A</th>
+<th style="text-align:right">A→M</th>
+<th style="text-align:right">M→A</th>
+<th style="text-align:right">M→M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">0.1622 / 0.0871</td>
+<td style="text-align:right">0.1639 / 0.1318</td>
+<td style="text-align:right">0.1350 / 0.0994</td>
+<td style="text-align:right">0.1558 / 0.1134</td>
+</tr>
+<tr>
+<td style="text-align:right">240</td>
+<td style="text-align:right">0.2715 / 0.2343</td>
+<td style="text-align:right">0.2816 / 0.2614</td>
+<td style="text-align:right">0.2279 / 0.2237</td>
+<td style="text-align:right">0.2720 / 0.2086</td>
+</tr>
+<tr>
+<td style="text-align:right">720</td>
+<td style="text-align:right">0.3889 / 0.3412</td>
+<td style="text-align:right">0.4062 / 0.3738</td>
+<td style="text-align:right">0.3365 / 0.3155</td>
+<td style="text-align:right">0.3915 / 0.3053</td>
+</tr>
+<tr>
+<td style="text-align:right">1,920</td>
+<td style="text-align:right">0.4031 / 0.2989</td>
+<td style="text-align:right">0.4044 / 0.3398</td>
+<td style="text-align:right">0.3770 / 0.3608</td>
+<td style="text-align:right">0.3853 / 0.2882</td>
+</tr>
+<tr>
+<td style="text-align:right">3,200</td>
+<td style="text-align:right">0.3933 / 0.3171</td>
+<td style="text-align:right">0.3855 / 0.2751</td>
+<td style="text-align:right">0.3680 / 0.2878</td>
+<td style="text-align:right">0.3741 / 0.3121</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the independently selected LR, <strong>all 36/36</strong> paired trajectories learn less at the 3,200-step endpoint than at 1,920 (not just a mean effect). Only 16/36 learn less at 1,920 than at 720; 18/36 learn less at 3,200 than at 720. The longer-horizon reversal is selective compared with 720, but consistent from 1,920 to 3,200; the curves must not be monotonized. It is a comparison of separately decayed runs, not proof that learning decreases within every run.</p>
+<h2 id="provenance-and-supporting-evidence">Provenance and supporting evidence</h2>
+<ul>
+<li>All 48 new endpoint branches: <a href="../results/sparsity_finetuning_replication_e8/inputs/replicas.jsonl">raw records</a>, <a href="../results/sparsity_finetuning_replication_e8/derived/replica_wandb_provenance.csv">W&amp;B identity and source digest</a>, <a href="../results/sparsity_finetuning_replication_e8/inputs/verified.json">W&amp;B verification snapshot</a>.</li>
+<li>Coordinator audited fixed LR reuse, selected bases, and paired evaluation/training identity: <a href="../results/sparsity_finetuning_replication_e8/inputs/analysis-1920.json">1,920</a>, <a href="../results/sparsity_finetuning_replication_e8/inputs/analysis-3200.json">3,200</a>. Both completed with zero divergence; no new sweeps.</li>
+<li><a href="../results/sparsity_finetuning_replication_e8/derived/selected_endpoints.csv">All selected source endpoints</a> (720 rows: 360 E8, 360 frozen seed-42 non-E8); <a href="../results/sparsity_finetuning_replication_e8/derived/endpoint_summary.csv">40 replicated E8 endpoint summaries, including raw D0/D1 loss means and SD</a>.</li>
+<li><a href="../results/sparsity_finetuning_replication_e8/derived/matched_cells.csv">F 2×2 numerical cells</a>, <a href="../results/sparsity_finetuning_replication_e8/derived/matched_selections.csv">individual selection and interpolation provenance</a>, <a href="../results/sparsity_finetuning_replication_e8/derived/matched_per_seed.csv">paired comparisons</a>, <a href="../results/sparsity_finetuning_replication_e8/derived/coverage.csv">cohort support and coverage</a>.</li>
+<li><a href="../CHECKPOINTS.md">Global checkpoint registry</a>; <a href="../results/sparsity_finetuning_replication_e8/derived/provenance.json">versioned source hashes</a>.</li>
+<li>Previous cross-sparsity snapshot: <a href="endpoint_tradeoff_evidence_20261202.md">December 2 endpoint report</a>.</li>
+</ul>
+<p><strong>Next:</strong> complete the same selected-LR grid for E1, E4 and E16, then compare the fully replicated common endpoint support, F 2×2 tables, and router/replay statistics across sparsities. Rich evaluation evidence remains available; full new FT weights and optimizer states were not retained under the agreed capacity policy.</p>
+
+<footer><a href="sparsity_finetuning_replication_e8.md">Markdown source</a></footer>
+</main></body>
+</html>
