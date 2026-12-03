@@ -676,3 +676,5 @@ Registry CPU job 31354722 completed at 12:26 Eastern; 4,911 run/reference and 50
 After SSH restoration, verified all 12 new bases source result, actual pinned final checkpoints and exact W&B 24-point validation/D0 histories. E4/E16 each have 6/6 bases. Reports `reports/sparsity_pretraining_replication_e4.md` and `reports/sparsity_pretraining_replication_e16.md` capture exact manifests, preserved E16 Nazar anchors, pool-direct new sources and paired seed means. All 24 study bases available. FT replication 96/768 saved, 90 verified. Registry refresh CPU 31432312 submitted.
 
 Consolidated all 24 verified base records in `reports/cross_sparsity_pretraining_replication.md` with numerical means/SD, paired gaps, parameter counts, LRs, figure and all 576 eval history rows. Original E8 metadata/paths and historical logging scope audited, new base histories verified separately.
+
+Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51,931 checkpoint rows, no lost or duplicated keys. All eight additional E4/E16 pretraining replicas/64 model-weight checkpoints and 99 completed selected FT replicas included.
