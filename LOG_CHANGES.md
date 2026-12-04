@@ -717,3 +717,10 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   31663458 merge, 31663459 model, 31663460 document statistics, 31663461 joint
   threshold bootstrap, 31663462 intervals. CPU only; no new model training.
   Hourly monitor remains active through final mechanism output verification.
+
+- 2026-12-04 17:50: complete metadata/documents/grid extraction (16,416 refs,
+  12,203 physical states), threshold 10,000-draw job completed 0:0. Independent
+  within-run F audit verified 1,404 minima, 702 paired differences; E1 WT60
+  unsupported at .12. [Milestone](reports/replicated_within_run_and_replay.md)
+  documents reversals and negative replay on replicated E8 SC M→A and E16 WT
+  A→A. Remaining token/expert shards and dependent jobs monitored.

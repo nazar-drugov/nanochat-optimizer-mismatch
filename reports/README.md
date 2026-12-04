@@ -67,3 +67,6 @@ updated, re-export it here.
   four sparsities, two datasets, full replication, headline F 2×2 tables at fixed
   learning, seed-level contrasts, and raw endpoint losses. Supersedes partial
   sparsity-specific endpoint snapshots for final matched-learning comparisons.
+- [Complete-cohort within-run F and conditional replay milestone](replicated_within_run_and_replay.md)
+  ([HTML](replicated_within_run_and_replay.html), Dec 4): agreed lower within-run
+  targets, 1,404 supported minima, and joint D0/D1 document-bootstrap replay results.

@@ -1,0 +1,30 @@
+{
+  "code_pin": "c165774102b4f2b9225c0243d2ac0a6c5f10a1e0",
+  "remote_root": "/home/hgo/jobs/router-mechanism-replicated-20261204",
+  "analysis_jobs": {
+    "meta": 31663448,
+    "docs": 31663452,
+    "threshold": 31663461
+  },
+  "hashes": {
+    "results/router_mechanism/replicated/selected_runs.csv": "452ed6df46af812b4bd11ee85abe779db7c09287940108a219670ae078281a62",
+    "results/router_mechanism/replicated/matched_selections.csv": "15014e6c97a28ba5ac1ba4f98a4fb10953d0732295a9d8e67541754e80ed43b9",
+    ".codex/replicated-mechanism-output/selected-meta/states.csv": "991e3c6035f8ed6b35383507ef04b4a2f3f698a3b7c8a3df99dcea0dcbbf2406",
+    "results/router_mechanism/replicated/within-run/within_run_summary.csv": "5ea76bf775ece2830311d2365563f93adc83ebdc3682a2066db961f1967b4bd6",
+    "results/router_mechanism/replicated/within-run/within_run_pairs.csv": "70201db3d9293f60e8a54cd62e7947c7eede41022d16305f9910eab40e402096",
+    "results/router_mechanism/replicated/within-run/within_run_selections.csv": "c396ae4a4b6fc5cfd708e376ece5640930ecef6983619a53c6785172b3100a3c",
+    "results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_arms.csv": "ea6295cdcc3acbb253bcf4afca4774afa78b4fb336fdf7c382ddcc98038c637e",
+    "results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_switches.csv": "1a701804c5d5250bf9164dd56c6b7c1c44d2c62ff82ecec71a6eca301fe26a7b",
+    "results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_coverage.csv": "4b9f5fbf2c78e6dbb64e8a9fef4b04d67e82c8d99d889f20647aed9a632920d0",
+    "results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_selection.csv": "61e5308f4d8d155570756ea3d37ae38da3f89c4f65ed7b1f88716c8b39295d1b"
+  },
+  "within_run_targets": {
+    "starcoderdata": 1.0,
+    "wikitext103": 0.12
+  },
+  "n_runs": 1440,
+  "n_checkpoint_references": 16416,
+  "n_supported_minima": 1404,
+  "n_pairs": 702,
+  "step_zero_baseline": "exact zero loss difference by definition; no minimum uses step-zero bracket"
+}
