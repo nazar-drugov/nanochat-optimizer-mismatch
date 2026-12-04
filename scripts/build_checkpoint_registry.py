@@ -151,7 +151,7 @@ def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy, nazar_public=
     seen = set()
     warnings = []
 
-    def scan(root, stage, kind, owner, is_pool=False, scope=""):
+    def scan(root, stage, kind, owner, is_pool=False, scope="", strict_primary=False):
         try:
             for relative, directory, typ in discover(root, stage, kind):
                 canonical = directory.resolve()
@@ -172,6 +172,8 @@ def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy, nazar_public=
                         loc.primary = candidate
                         seen.add(candidate)
                 else:
+                    if strict_primary and loc.primary is not None and loc.primary != canonical:
+                        raise ValueError(f"duplicate distinct primary directories for {key}: {loc.primary}, {canonical}")
                     loc.primary = canonical
         except OSError as exc:
             warnings.append(f"cannot scan {root}: {type(exc).__name__}")
@@ -206,6 +208,12 @@ def inventory(hgo_scratch, hgo_pool, nazar_finetune, nazar_legacy, nazar_public=
         scan(nazar_public / "base_checkpoints", "base_checkpoints", "pretrain", "ndrugov", scope="public")
         for stage in sorted(s for s in SCIENTIFIC_FT_ROOTS if NEW_E_FT_ROOT.fullmatch(s)):
             scan(nazar_public / stage, stage, "finetune", "ndrugov", scope="public")
+        # Approved Dec 3 E16 WikiText s44 handoff uses a nested owner-specific
+        # output root. Keep actual canonical paths and the established public
+        # logical run key, whether or not the owner provides a root alias.
+        external = nazar_public / "wikitext-replication-handoff-20261203" / "finetune_replicated_e16"
+        scan(external, "finetune_replicated_e16", "finetune", "ndrugov",
+             scope="public", strict_primary=True)
     return sorted(locs.values(), key=lambda loc: loc.key), warnings
 
 

@@ -350,3 +350,27 @@ def test_empty_primary_directory_prevents_claiming_pool_result_is_current(tmp_pa
     assert not warnings and len(runs) == 1
     assert runs[0]["run_dir"] == str(current) and runs[0]["status"] == "incomplete"
     assert "stale" in runs[0]["note"]
+
+
+def test_nazar_nested_handoff_preserves_canonical_path_and_deduplicates_root_alias(tmp_path):
+    scratch,pool,nazar_ft,nazar_legacy=roots(tmp_path)
+    public=tmp_path/"nazar_public";public.mkdir()
+    nested=public/"wikitext-replication-handoff-20261203"
+    cell=make_ft(nested,stage="finetune_replicated_e16",base_seed=44,n_experts=16)
+    locs,warnings=r.inventory(scratch,pool,nazar_ft,nazar_legacy,public)
+    assert not warnings and len(locs)==1
+    assert locs[0].owner=="ndrugov" and locs[0].scope=="public"
+    assert locs[0].primary==cell and locs[0].key.startswith("ndrugov:public:finetune_replicated_e16/")
+    (public/"finetune_replicated_e16").symlink_to(nested/"finetune_replicated_e16",target_is_directory=True)
+    again,warnings=r.inventory(scratch,pool,nazar_ft,nazar_legacy,public)
+    assert not warnings and len(again)==1 and again[0]==locs[0]
+
+
+def test_nazar_nested_handoff_rejects_distinct_duplicate_primary(tmp_path):
+    import pytest
+    scratch,pool,nazar_ft,nazar_legacy=roots(tmp_path)
+    public=tmp_path/"nazar_public";public.mkdir()
+    make_ft(public,stage="finetune_replicated_e16",base_seed=44,n_experts=16)
+    make_ft(public/"wikitext-replication-handoff-20261203",stage="finetune_replicated_e16",base_seed=44,n_experts=16)
+    with pytest.raises(ValueError,match="duplicate distinct primary"):
+        r.inventory(scratch,pool,nazar_ft,nazar_legacy,public)
