@@ -61,3 +61,9 @@ changes). The online docs' interactive charts are not exported.
 
 For the current state of the study, read `HANDOFF.md` and `LOG_CHANGES.md`. If an online report is
 updated, re-export it here.
+
+- [Complete three-base learning–forgetting endpoint evidence](replicated_endpoint_evidence.md)
+  ([HTML](replicated_endpoint_evidence.html), Dec 4): all 1,440 selected endpoints,
+  four sparsities, two datasets, full replication, headline F 2×2 tables at fixed
+  learning, seed-level contrasts, and raw endpoint losses. Supersedes partial
+  sparsity-specific endpoint snapshots for final matched-learning comparisons.

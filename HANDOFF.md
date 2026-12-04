@@ -512,3 +512,17 @@ data and eval-set SHA-256s) and `result.json` (status and summary). Fine-tuning 
 - **Nazar handoff complete (2026-12-04 05:36).** All 60 E16 WikiText s44 endpoints, all 13 job exit codes, exact base/LR/schedule/data hashes and paired fingerprints, W&B histories and registry verified. [Report](reports/sparsity_finetuning_replication_e16_wikitext_nazar.md). Registry 05:32: 5,550 runs/57,800 steps; no lost/duplicate keys, includes actual 60 owner ndrugov paths. 607 new replicas saved total. HGO E16 WT s43 and E1/E4 WT s44 remain active.
 
 - **E16 complete (2026-12-04 07:52).** Coordinator 31553346 exited0:0 after joint five-horizon WT audit across HGO and Nazar. All 240 new E16 branches W&B verified, 360 total E16 selected endpoints. [Report](reports/sparsity_finetuning_replication_e16_wikitext.md): WT F(.25) (.2040,.2587;.2161,.1863), both gaps positive every base; 36/36 learn less at 3200 vs1920. Registry 08:26 5,613 runs/58,512 steps, no lost/duplicate keys, 669 new FT branches saved. E1/E4 WT44 remain queued/running.
+
+- **Complete three-base training grid, 2026-12-04 16:08 Eastern.** All 24 pretrained bases,
+  1,590 long-pilot branches and 768 new selected-LR replicas complete; the last
+  E1/E4 WikiText jobs and both coordinators finished 0:0. All new pilots and
+  replicas exactly W&B verified. [Full endpoint report](reports/replicated_endpoint_evidence.md)
+  ([HTML](reports/replicated_endpoint_evidence.html)) gives 1,440 selected endpoints,
+  32 F cells with paired base-level uncertainty, raw losses and five-horizon curves.
+  SC mismatch in all 24 base-level contrasts; WT Muon-pretrained E4 reversal
+  remains, E1 near zero. Registry 5,719 runs / 59,667 steps (no lost/duplicate keys).
+  Independent audit matched all results and 43 input hashes. Full router/replay
+  CPU workflow launched on c165774 under `/home/hgo/jobs/router-mechanism-replicated-20261204`
+  using 1,440 selected and 2,559 clean grid runs; nine-job ledger 31663448/52/55/56/58/59/60/61/62
+  (sixteen actual tasks including array). Hourly monitor active until analysis,
+  final scientific report, and verification are complete.

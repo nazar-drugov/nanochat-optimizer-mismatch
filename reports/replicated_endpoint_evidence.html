@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete three-base learning–forgetting endpoint evidence</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="complete-three-base-learning-forgetting-endpoint-evidence">Complete three-base learning–forgetting endpoint evidence</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#headline-f-minimum-forgetting-above-a-fixed-learning-threshold">Headline: F(ℓ₀), minimum forgetting above a fixed learning threshold</a></li><li><a href="#interpretation">Interpretation</a></li><li><a href="#long-horizon-learning-is-dataset-dependent">Long-horizon learning is dataset dependent</a></li><li><a href="#scope-and-limitations">Scope and limitations</a></li><li><a href="#supporting-evidence">Supporting evidence</a></li></ol></nav>
+<p><strong>2026-12-04.</strong> All four sparsities, both pretraining optimizers, three pretraining seeds (42–44), two fine-tuning optimizers and datasets, five horizons per dataset and three paired FT seeds are represented. There are 24 pretrained bases and 1,440 selected-LR fine-tuning endpoints (180 per dataset per sparsity), including 768 new replication endpoints. All replication jobs and their coordinators finished successfully; saved results, selected LR and base identity, source/registry paths and W&amp;B histories were audited. No extra LR sweep was performed for seeds 43/44.</p>
+<h2 id="headline-f-minimum-forgetting-above-a-fixed-learning-threshold">Headline: F(ℓ₀), minimum forgetting above a fixed learning threshold</h2>
+<p>The endpoint estimand connects the five separately decayed final checkpoints for each optimizer pair, base and FT seed in horizon order. On every segment or vertex, minimize forgetting subject to learning ≥ ℓ₀; interpolate only within the curve, never extrapolate. Minimize per FT seed, average three FT seeds within each pretrained base, then average the three base means. Error bars are sample SD across <strong>independent pretraining-seed means</strong>, not SD across nine pseudo-independent runs. The plots connect mean endpoint coordinates; their intersections with the threshold need not equal the mean of the separately minimized seed curves. All values are loss differences in nats/token. We retain the agreed ℓ₀ = 1.50 for StarCoderData and 0.25 for WikiText-103; they are interior to the common support of all 144 curves per dataset.</p>
+<h3 id="starcoderdata-1-5">StarCoderData — ℓ₀=1.5</h3>
+<p>Common learning support [1.4136, 1.7039]. Rows: pretraining optimizer. Columns: FT optimizer.</p>
+<p><strong>E=1</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6705 ± 0.0786</td>
+<td style="text-align:right">0.7920 ± 0.0059</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9629 ± 0.0336</td>
+<td style="text-align:right">0.8595 ± 0.0017</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E=4</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6518 ± 0.0158</td>
+<td style="text-align:right">0.7872 ± 0.0201</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9492 ± 0.0445</td>
+<td style="text-align:right">0.6621 ± 0.0161</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E=8</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6270 ± 0.0414</td>
+<td style="text-align:right">0.7845 ± 0.0219</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9492 ± 0.0683</td>
+<td style="text-align:right">0.6900 ± 0.0507</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E=16</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6661 ± 0.0920</td>
+<td style="text-align:right">0.8674 ± 0.0454</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.7751 ± 0.0179</td>
+<td style="text-align:right">0.6755 ± 0.0054</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_starcoderdata.png" alt="StarCoderData endpoint trade-off" /></p>
+<h3 id="wikitext-103-0-25">WikiText-103 — ℓ₀=0.25</h3>
+<p>Common learning support [0.1728, 0.3679]. Rows: pretraining optimizer. Columns: FT optimizer.</p>
+<p><strong>E=1</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.2165 ± 0.0030</td>
+<td style="text-align:right">0.2511 ± 0.0099</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.2598 ± 0.0071</td>
+<td style="text-align:right">0.2559 ± 0.0108</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E=4</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.1943 ± 0.0022</td>
+<td style="text-align:right">0.2320 ± 0.0034</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.1953 ± 0.0050</td>
+<td style="text-align:right">0.2064 ± 0.0240</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E=8</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.2053 ± 0.0034</td>
+<td style="text-align:right">0.2266 ± 0.0040</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.2423 ± 0.0017</td>
+<td style="text-align:right">0.1906 ± 0.0023</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E=16</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>PT ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.2040 ± 0.0146</td>
+<td style="text-align:right">0.2587 ± 0.0101</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.2161 ± 0.0061</td>
+<td style="text-align:right">0.1863 ± 0.0049</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_wikitext103.png" alt="WikiText-103 endpoint trade-off" /></p>
+<p><img src="../results/replicated_endpoint_evidence/derived/matched_forgetting_by_sparsity.png" alt="Matched forgetting across sparsities" /></p>
+<h2 id="interpretation">Interpretation</h2>
+<p>StarCoderData demonstrates a mismatch-associated forgetting cost in every one of the 24 paired base-level comparisons (4 E × 2 PT optimizers × 3 bases), including the routing-free dense control. AdamW-pretrained mean mismatch gaps increase descriptively from E1 to E16, whereas Muon-pretrained gaps peak at E4 (0.2871) and fall to 0.0996 at E16. Thus routing is <strong>not necessary</strong> for mismatch, and there is no single monotonic sparsity law.</p>
+<p>WikiText is much less uniform. The AdamW-pretrained gaps are positive in all 12 paired base comparisons. The Muon-pretrained E1 gap is small (0.0039) with mixed signs; E4 reverses on average (−0.0112) with two negative bases and one positive. E8 and E16 show positive gaps on all three bases. The reversal is not noise to discard: it limits any general claim about mismatch. These are descriptive paired estimates; with three independent pretrained bases per cell, an exact two-sided sign test has minimum attainable p=0.25. No significance claims are based on treating FT seeds or tokens as independent models.</p>
+<h3 id="paired-differences-secondary-to-the-f-cells">Paired differences (secondary to the F cells)</h3>
+<p>Mismatch minus matched F, mean ± SD of three paired base means; positive means mismatch forgets more. Base-level differences are computed before averaging.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th style="text-align:right">E</th>
+<th style="text-align:right">AdamW PT</th>
+<th style="text-align:right">Muon PT</th>
+<th style="text-align:right">AdamW positive bases</th>
+<th style="text-align:right">Muon positive bases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">+0.1215 ± 0.0730</td>
+<td style="text-align:right">+0.1034 ± 0.0352</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+</tr>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">+0.1355 ± 0.0104</td>
+<td style="text-align:right">+0.2871 ± 0.0344</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+</tr>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">+0.1575 ± 0.0385</td>
+<td style="text-align:right">+0.2591 ± 0.0242</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+</tr>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">+0.2013 ± 0.0566</td>
+<td style="text-align:right">+0.0996 ± 0.0153</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">+0.0346 ± 0.0072</td>
+<td style="text-align:right">+0.0039 ± 0.0076</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">2/3</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">+0.0376 ± 0.0040</td>
+<td style="text-align:right">-0.0112 ± 0.0194</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">1/3</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">+0.0213 ± 0.0020</td>
+<td style="text-align:right">+0.0518 ± 0.0030</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">+0.0546 ± 0.0058</td>
+<td style="text-align:right">+0.0298 ± 0.0028</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">3/3</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="long-horizon-learning-is-dataset-dependent">Long-horizon learning is dataset dependent</h2>
+<p>The endpoint curves turn back along the learning axis on WikiText; this is a real independently decayed endpoint pattern, not an ordering error or evidence that each within-run trajectory reverses. Every StarCoderData curve learns more at 3,200 than 1,920. WikiText mostly learns less, including every E8 and E16 trajectory. The comparison holds LR selection fixed by the same seed-42 rule at each horizon, not a single LR shared between horizons.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th style="text-align:right">E</th>
+<th style="text-align:right">Pairs with lower learning at 3,200 vs 1,920</th>
+<th style="text-align:right">Mean learning change (3,200 − 1,920)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0/36</td>
+<td style="text-align:right">+0.0471</td>
+</tr>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0/36</td>
+<td style="text-align:right">+0.0489</td>
+</tr>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0/36</td>
+<td style="text-align:right">+0.0494</td>
+</tr>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0/36</td>
+<td style="text-align:right">+0.0471</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">27/36</td>
+<td style="text-align:right">-0.0064</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">33/36</td>
+<td style="text-align:right">-0.0085</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">36/36</td>
+<td style="text-align:right">-0.0122</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">36/36</td>
+<td style="text-align:right">-0.0118</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="scope-and-limitations">Scope and limitations</h2>
+<ul>
+<li>The learning threshold is fixed within each dataset, not across datasets. The five endpoints have different training lengths and separately decayed schedules; within-run minimum forgetting is a different estimand using the agreed lower thresholds (1.00 / 0.12).</li>
+<li>The LR winner is selected using the seed-42 D1 endpoint mean for each architecture × PT optimizer × FT optimizer × dataset × horizon, then reused for seeds 43/44. These are conditional results under that selection protocol; no unbiased final test-set performance claim is made.</li>
+<li>D0 measures the held-out pretraining distribution; D1 is the fine-tuning evaluation distribution used for LR selection. The raw tables contain cross-entropy losses, not top-1 accuracy (not recorded for these runs).</li>
+<li>The E1 control disables router losses and has no meaningful routing changes. Observed E effects combine architectural and optimization differences; endpoint curves alone cannot establish router causality. Full-cohort router correlations, adjacent-checkpoint dynamics, per-token/per-expert statistics, and same-model replay are the next analysis stage.</li>
+</ul>
+<h2 id="supporting-evidence">Supporting evidence</h2>
+<ul>
+<li><a href="../results/replicated_endpoint_evidence/derived/selected_endpoints.csv">All 1,440 raw endpoint records with absolute D0/D1 losses, learning, forgetting and LR</a>.</li>
+<li><a href="../results/replicated_endpoint_evidence/derived/endpoint_summary.csv">160 endpoint means and SDs</a>, <a href="../results/replicated_endpoint_evidence/derived/matched_cells.csv">32 headline F cells</a>, <a href="../results/replicated_endpoint_evidence/derived/matched_selections.csv">288 individual minimum selections</a>, <a href="../results/replicated_endpoint_evidence/derived/matched_per_seed.csv">144 paired differences</a>, <a href="../results/replicated_endpoint_evidence/derived/coverage.csv">common support by cohort</a>.</li>
+<li><a href="../results/replicated_endpoint_evidence/derived/provenance.json">Source hashes and audit provenance</a>, <a href="../results/replicated_endpoint_evidence/derived/replica_wandb_provenance.csv">verified W&amp;B replica digests</a>, <a href="../CHECKPOINTS.md">checkpoint registry</a>, <a href="cross_sparsity_pretraining_replication.md">pretraining comparison</a>.</li>
+<li><a href="endpoint_tradeoff_evidence_20261202.md">Seed-42 pilot report</a>, <a href="sparsity_finetuning_replication_e16_wikitext_nazar.md">cross-account provenance</a>, <a href="router_mechanism_evidence.md">earlier mechanism evidence (partial cohort)</a>.</li>
+</ul>
+
+<footer><a href="replicated_endpoint_evidence.md">Markdown source</a></footer>
+</main></body>
+</html>

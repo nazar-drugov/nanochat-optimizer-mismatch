@@ -692,3 +692,28 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
 **2026-12-04 Nazar E16 WikiText s44 handoff complete:** all 13 GPU jobs completed 0:0 and all 60 result identities/data hashes/paired training fingerprints/rich capture verified. Missing W&B tracking repaired with stable-ID backfill CPU jobs 31566758,31572337,31577504,31581169,31587083,31591678; first immediate verification failed due ingestion lag, later exact audit passed, all 60 verified. Registry job 31591679 snapshot 05:32:24 has 5,550 runs/57,800 steps, all 60 actual nested Nazar paths (reviewed inventory 4c88dfc), no lost/duplicate keys. [Report](reports/sparsity_finetuning_replication_e16_wikitext_nazar.md). HGO E16 seed43 still required for full cohort.
 
 **2026-12-04 E16 full replication:** coordinator31553346 COMPLETED0:0 at07:52:51; all 120 new WT endpoints passed joint fixed-LR data audits and exact W&B/source checks. E16 360 selected endpoints both datasets. [Report](reports/sparsity_finetuning_replication_e16_wikitext.md) E8/E16 WT F tables and curves; all36 E16 endpoints decline learning from1920 to3200. Registry CPU31607410 snapshot08:26:49, 5,613 records,58,512 steps, 669 new FT branches, no lost/duplicates.
+
+### 2026-12-04 16:08 Eastern — complete replicated training grid and mechanism launch
+
+- Last two WikiText seed44 GPU groups 31559485/31627930 and CPU coordinators
+  31617118/31627935 completed 0:0 at ~15:50. Recovered E4 node thread-resource
+  failure with exact unchanged script and excluded failed node; no finalized
+  result from failed attempt mixed with valid evidence. No divergence.
+- Exact online W&B audit: all 1,590 new pilot branches and 768 new replica
+  branches verified. Registry job 31660704 completed 0:0, 5,719 run / 59,667
+  checkpoint keys, zero lost/duplicate; both authors' actual paths retained.
+- [Complete endpoint comparison](reports/replicated_endpoint_evidence.md):
+  1,440 selected endpoints, 160 summaries, 288 per-seed minima, 32 F cells,
+  144 paired contrasts, all eight complete cohorts. Independent reviewer
+  recomputed all summaries/minima/contrasts and 43 source hashes without
+  discrepancy. Common support [1.4136,1.7039] SC and [.1728,.3679] WT.
+  SC mismatch positive in all 24 paired base means; WT E4 Muon-base reversal
+  persists (−.0112), WT E1 Muon near-zero (+.0039). All 144 SC learning
+  endpoints rise 1920→3200, 132/144 WT decline.
+- Approved full saved-data router analysis launched under reviewed c165774,
+  manifest counts 1,440 selected / 2,559 LR grid / 288 matched minima, all
+  upload hashes checked. Remote root `/home/hgo/jobs/router-mechanism-replicated-20261204`.
+  Jobs 31663448 meta, 31663452 docs, 31663455 grid, 31663456 token/expert array,
+  31663458 merge, 31663459 model, 31663460 document statistics, 31663461 joint
+  threshold bootstrap, 31663462 intervals. CPU only; no new model training.
+  Hourly monitor remains active through final mechanism output verification.

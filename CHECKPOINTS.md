@@ -6,18 +6,18 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-12-04, 08:26:49 Eastern.** 5,613 run/reference records:
-5,413 fine-tuning branch or archived directories, 103 scientific pretraining
-runs, 15 verification runs and 82 shared base-evaluation references. The
-checkpoint table has 58,512 step records: 326 model-weight checkpoints,
-58,100 fine-tuning evaluation snapshots, 82 shared base-evaluation references
+**Inventory snapshot: 2026-12-04, 16:03:21 Eastern.** 5,719 run/reference records:
+5,516 fine-tuning branch or archived directories, 103 scientific pretraining
+runs, 15 verification runs and 85 shared base-evaluation references. The
+checkpoint table has 59,667 step records: 326 model-weight checkpoints,
+59,252 fine-tuning evaluation snapshots, 85 shared base-evaluation references
 and four model-related-only routing steps. Every key from the previous
-snapshot was retained, with no duplicated run or checkpoint keys. This
-snapshot includes all 1,590 completed long-pilot branch records, all 12 new
-pretraining replicas, and 669 completed selected-LR replication FT branches
-(E1 201, E4 180, E8 48, E16 240 including 60 Nazar-owned WikiText s44).
-All four StarCoderData cohorts and E8/E16 WikiText are fully replicated.
-E1/E4 WikiText seed44 remain in progress.
+snapshot was retained, with no duplicated run or checkpoint keys. All 1,590
+long-pilot branches, 24 pretrained bases, and 768 completed new selected-LR
+FT branches are present (E1/E4/E16 240 each, including 60 Nazar-owned E16
+WikiText seed44; E8 48). All eight sparsity–dataset cohorts are fully replicated.
+Four interrupted repetition directories are archived separately from valid
+scientific evidence. [Complete endpoint report](reports/replicated_endpoint_evidence.md).
 
 **New sparsities:** E1, E4 and E16 seed-42 3B bases are pinned in the checked-in
 [E1 manifest](results/e1/base_manifest.json),
@@ -56,24 +56,24 @@ keys begin `ndrugov:public:`, preserving distinct provenance. See
 | Nazar, pre-fix seed-42 archive | 288 | 0 |
 | Nazar, clean unbranched WikiText main | 24 | 0 |
 
-### Active long-horizon continuation
+### Completed long-horizon continuation
 
-All three continuation roots are under `HARRY_SCRATCH`; E16 reuses the
-original read-only Nazar seed-42 base pins. The snapshot also includes
-in-progress branches and explicitly marked interrupted attempts, which are
-not scientific endpoints. New FT states remain evaluation-only under the
-approved retention policy.
+All continuation roots use the documented owner-specific scratch/pool layout.
+New FT states remain evaluation-only under the approved retention policy.
 
-| Stage | Saved complete branches | Incomplete valid branches | Interrupted archived branches |
-|---|---:|---:|---:|
-| `finetune_pilot_long_e1` | 304 | 6 | 5 |
-| `finetune_pilot_long_e4` | 423 | 12 | 0 |
-| `finetune_pilot_long_e16` | 96 | 24 | 0 |
+| Stage | Completed valid branches |
+|---|---:|
+| `finetune_pilot_long_e1` | 540 |
+| `finetune_pilot_long_e4` | 510 |
+| `finetune_pilot_long_e16` | 540 |
+| `finetune_replicated_e1` | 240 |
+| `finetune_replicated_e4` | 240 |
+| `finetune_replicated_e8` | 48 |
+| `finetune_replicated_e16` | 240 |
 
-E1 and E4 StarCoderData long LR selections are finalized. WikiText
-and E16 are still running; a future complete branch may not be present
-in this timestamped inventory. Saved completion and W&B online verification
-are checked separately.
+All these 2,358 branches have exact W&B digest and history verification;
+interrupted attempts remain excluded. E4/E16 replica roots use pool-direct
+storage, with E16 WikiText seed44 owned by Nazar on his documented scratch root.
 
 ## Root directories
 
