@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replicated per-layer, token and expert route evidence</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="replicated-per-layer-token-and-expert-route-evidence">Replicated per-layer, token and expert route evidence</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#coverage-and-what-is-measured">Coverage and what is measured</a></li><li><a href="#paper-defined-matched-learning-per-layer-evidence">Paper-defined matched-learning per-layer evidence</a></li><li><a href="#additional-per-token-and-per-expert-matched-f-correlations">Additional per-token and per-expert matched-F correlations</a></li><li><a href="#exact-terminal-intervals-at-equal-training-horizon">Exact terminal intervals at equal training horizon</a></li><li><a href="#supporting-evidence-and-reproducibility">Supporting evidence and reproducibility</a></li></ol></nav>
+<p><strong>December 4, 2026.</strong> The eight saved-data routing shards and merge completed successfully (12,203 distinct physical checkpoints). This report covers the paper's per-layer instability/MaxVio scatter, exact hard-token transitions and per-expert diagnostics, complementing the <a href="replicated_endpoint_evidence.md">complete endpoint</a> and <a href="replicated_within_run_and_replay.md">within-run/replay</a> reports. Model-level interval regressions and document-level conditional effects are still queued.</p>
+<h2 id="coverage-and-what-is-measured">Coverage and what is measured</h2>
+<p>All 12,203 physical states have D₀ hard routes; 9,452 have D₁ hard routes and deterministic soft samples. The 2,751 historical E8 states lack exact saved D₁ hard routes and rich soft samples, although some scalar summaries exist. Of 1,440 selected final endpoints, all D₀ routes and 1,128 D₁ routes are present. All missing metrics are explicitly marked; incomplete base blocks do not contribute an apparently fully replicated estimate. E1 is a routing-free control, excluded from sparse correlations. Tokens are the scored prefix positions, not independent training experiments; losses are per document, not separately per token.</p>
+<p><strong>Instability relative to base</strong> is hard expert displacement per layer. Adjacent instability compares successive measured states; persistent displaced routes need not flip again. MaxVio = E × max expert load − 1. Load TV measures redistribution of marginal loads. Macro retention averages the fraction of an expert's original tokens that it still receives, across experts and layers. Multi-layer displacement counts tokens whose expert changes in at least two layers; co-flips measure cross-layer joint changes. FT load CV refers to cumulative fine-tuning assignments. Reassignment and balanced marginal loads can coexist.</p>
+<h2 id="paper-defined-matched-learning-per-layer-evidence">Paper-defined matched-learning per-layer evidence</h2>
+<p>The exact independently verified F-minimum brackets are reused for routing metrics; interpolated metrics are descriptions of a segment, not a physically realized router. Endpoint target SC1.50/WT.25, within-run target SC1.00/WT.12. The 12,960 sparse layer selections consist of 2,160 endpoint and 10,800 within-run values (ten layers); 1,440 cells and 1,680 correlations. For each layer and base-seed block, the Spearman correlation uses three FT-seed means across 12 sparse optimizer × architecture cells, or six paired switch-minus-match differences. We report mean ± SD over the three base-specific correlations; layers and conditions are descriptive comparisons, not independent replicas.</p>
+<p><img src="../results/router_mechanism/replicated/layers/layer_scatter_displacement_fraction_starcoderdata.png" alt="StarCoderData displacement vs F" />
+<img src="../results/router_mechanism/replicated/layers/layer_scatter_maxvio_starcoderdata.png" alt="StarCoderData MaxVio vs F" />
+<img src="../results/router_mechanism/replicated/layers/layer_scatter_displacement_fraction_wikitext103.png" alt="WikiText displacement vs F" />
+<img src="../results/router_mechanism/replicated/layers/layer_scatter_maxvio_wikitext103.png" alt="WikiText MaxVio vs F" />
+<img src="../results/router_mechanism/replicated/layers/layer_spearman.png" alt="Layer-specific correlations" /></p>
+<p>Median across the ten layer-specific mean correlations (range in parentheses):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>D₀ metric</th>
+<th style="text-align:right">SC F</th>
+<th style="text-align:right">SC paired ΔF</th>
+<th style="text-align:right">WT F</th>
+<th style="text-align:right">WT paired ΔF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base displacement</td>
+<td style="text-align:right">.268 (.051,.557)</td>
+<td style="text-align:right">.429 (.086,.905)</td>
+<td style="text-align:right">.441 (−.138,.536)</td>
+<td style="text-align:right">.543 (.371,.619)</td>
+</tr>
+<tr>
+<td>MaxVio</td>
+<td style="text-align:right">.161 (.026,.254)</td>
+<td style="text-align:right">.010 (−.390,.371)</td>
+<td style="text-align:right">.177 (−.023,.308)</td>
+<td style="text-align:right">.352 (.238,.543)</td>
+</tr>
+<tr>
+<td>Load TV to base</td>
+<td style="text-align:right">.256 (.028,.359)</td>
+<td style="text-align:right">.057 (−.257,.410)</td>
+<td style="text-align:right">.241 (−.028,.368)</td>
+<td style="text-align:right">.276 (.010,.448)</td>
+</tr>
+<tr>
+<td>Displacement / chance flip</td>
+<td style="text-align:right">.281 (.077,.627)</td>
+<td style="text-align:right">.438 (.124,.943)</td>
+<td style="text-align:right">.476 (−.184,.599)</td>
+<td style="text-align:right">.543 (.257,.676)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Displacement is more consistently associated with forgetting than load imbalance, especially for paired mismatch effects on StarCoderData. WikiText shows some balance association too, with heterogeneous layers. Chance normalization divides by the independent-marginal expected flip probability and can exceed one; excess displacement is measured displacement beyond the minimum marginal-TV bound. These are not evidence that changing routes necessarily causes the observed forgetting.</p>
+<h2 id="additional-per-token-and-per-expert-matched-f-correlations">Additional per-token and per-expert matched-F correlations</h2>
+<p>Mean Spearman ± SD across the three base blocks (absolute F over 12 sparse cells, switch ΔF over six paired contrasts):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>D₀ metric</th>
+<th style="text-align:right">SC F</th>
+<th style="text-align:right">SC ΔF</th>
+<th style="text-align:right">WT F</th>
+<th style="text-align:right">WT ΔF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Displaced in ≥2 layers</td>
+<td style="text-align:right">.492 ± .081</td>
+<td style="text-align:right">.924 ± .033</td>
+<td style="text-align:right">.382 ± .280</td>
+<td style="text-align:right">.638 ± .087</td>
+</tr>
+<tr>
+<td>Macro expert retention</td>
+<td style="text-align:right">−.531 ± .143</td>
+<td style="text-align:right">−.848 ± .087</td>
+<td style="text-align:right">−.380 ± .269</td>
+<td style="text-align:right">−.657 ± .099</td>
+</tr>
+<tr>
+<td>Cumulative FT load CV</td>
+<td style="text-align:right">−.317 ± .087</td>
+<td style="text-align:right">.086 ± .206</td>
+<td style="text-align:right">−.040 ± .099</td>
+<td style="text-align:right">−.238 ± .165</td>
+</tr>
+<tr>
+<td>Expert update norm, base-weighted</td>
+<td style="text-align:right">.091 ± .183</td>
+<td style="text-align:right">.067 ± .087</td>
+<td style="text-align:right">.350 ± .128</td>
+<td style="text-align:right">.714 ± .000</td>
+</tr>
+</tbody>
+</table></div>
+<p>The strongest replicated associations are with multi-layer token displacement and per-expert retention, not aggregate training-load CV. The four multi-layer associations are positive in all three base blocks; macro-retention associations are negative in all three. With n=3 the minimum two-sided sign-test p is .25. The apparently perfect agreement of WikiText ΔF vs update exposure at .714 is the same rank correlation on six cells, not three independently precise causal estimates. All seven metrics, including co-flips, exposure gap and FT-versus-base load TV, are in the data tables.</p>
+<h2 id="exact-terminal-intervals-at-equal-training-horizon">Exact terminal intervals at equal training horizon</h2>
+<p>All finite metrics use three base means and three FT seeds per base. Here the four optimizer-pair means are averaged equally; the terminal interval spans the last 96 steps for SC960 and 72 for WT720. The terminal any-layer indicators are fractions of scored tokens, not mean per-layer flip probabilities or rates per step.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th style="text-align:right">E</th>
+<th style="text-align:right">Base-displaced ≥2 layers</th>
+<th style="text-align:right">Any terminal flip</th>
+<th style="text-align:right">Any terminal return to base</th>
+<th style="text-align:right">Expert macro retention</th>
+<th style="text-align:right">Cumulative FT load CV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">89.5%</td>
+<td style="text-align:right">72.4%</td>
+<td style="text-align:right">38.6%</td>
+<td style="text-align:right">66.7%</td>
+<td style="text-align:right">.0754</td>
+</tr>
+<tr>
+<td>SC</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">92.4%</td>
+<td style="text-align:right">69.4%</td>
+<td style="text-align:right">32.0%</td>
+<td style="text-align:right">63.9%</td>
+<td style="text-align:right">.1181</td>
+</tr>
+<tr>
+<td>SC</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">97.9%</td>
+<td style="text-align:right">80.6%</td>
+<td style="text-align:right">31.7%</td>
+<td style="text-align:right">55.3%</td>
+<td style="text-align:right">.1768</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">59.0%</td>
+<td style="text-align:right">54.2%</td>
+<td style="text-align:right">28.1%</td>
+<td style="text-align:right">81.2%</td>
+<td style="text-align:right">.0461</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">68.2%</td>
+<td style="text-align:right">55.6%</td>
+<td style="text-align:right">26.3%</td>
+<td style="text-align:right">78.2%</td>
+<td style="text-align:right">.0829</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">83.9%</td>
+<td style="text-align:right">63.9%</td>
+<td style="text-align:right">25.3%</td>
+<td style="text-align:right">71.2%</td>
+<td style="text-align:right">.1264</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the middle-long SC960 endpoint, mismatch increases multi-layer displacement and adjacent any-layer flips in 12/18 paired base means, while it increases forgetting in only 9/18 same-step base means. At WT720 all 18 base means show more displacement and terminal flips, but only 14/18 show more forgetting. Across five horizons, Muon FT has lower cumulative training load CV than AdamW FT in 258/270 SC and 190/270 WT within-base/FT-seed paired comparisons. This is optimizer-dependent rather than a universal mismatch effect. Equal-step comparisons need not be equal-learning, and some shared prefixes mean the counted pairs are not independent significance tests.</p>
+<p><img src="../results/router_mechanism/replicated/token-expert/token_expert_horizons_starcoderdata.png" alt="StarCoderData terminal token/expert course" />
+<img src="../results/router_mechanism/replicated/token-expert/token_expert_horizons_wikitext103.png" alt="WikiText terminal token/expert course" /></p>
+<h2 id="supporting-evidence-and-reproducibility">Supporting evidence and reproducibility</h2>
+<ul>
+<li><a href="../results/router_mechanism/replicated/layers/matched_layers.csv">All per-layer seed minimum values</a>, <a href="../results/router_mechanism/replicated/layers/matched_layer_cells.csv">cell summaries</a>, <a href="../results/router_mechanism/replicated/layers/matched_layer_correlations.csv">all endpoint and within-run layer correlations</a>.</li>
+<li><a href="../results/router_mechanism/replicated/token-expert/matched_token_expert_runs.csv">All matched token/expert values</a>, <a href="../results/router_mechanism/replicated/token-expert/matched_token_expert_cells.csv">cell summaries</a>, <a href="../results/router_mechanism/replicated/token-expert/matched_token_expert_correlations.csv">correlations</a>, <a href="../results/router_mechanism/replicated/token-expert/terminal_token_expert_runs.csv">terminal seed records</a>, <a href="../results/router_mechanism/replicated/token-expert/terminal_token_expert_summary.csv">terminal summaries</a>.</li>
+<li><a href="../results/router_mechanism/replicated/token_expert_provenance.json">Input hashes, cluster paths and coverage</a>. Raw per-expert transitions, hard-token histograms, and per-layer per-state arrays remain at <code>/home/hgo/jobs/router-mechanism-replicated-20261204/combined/</code> (<code>router_experts.csv.gz</code>, <code>route_token_histograms.csv.gz</code>, <code>route_layers.csv.gz</code>, <code>route_interval_layers.csv.gz</code>). No new training was required.</li>
+<li><a href="../scripts/replicated_router_layers.py">Layer analysis implementation</a>, <a href="../scripts/replicated_token_expert_summary.py">token/expert summary implementation</a>. 10 tests passed, and a separate reviewer reproduced all 90,720 matched layer values, 1,680 correlations, 320 terminal summaries and 28 token/expert correlations to numerical precision.</li>
+</ul>
+
+<footer><a href="replicated_router_token_expert.md">Markdown source</a></footer>
+</main></body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "remote_root": "/home/hgo/jobs/router-mechanism-replicated-20261204",
+  "extraction_pin": "c165774102b4f2b9225c0243d2ac0a6c5f10a1e0",
+  "jobs": {
+    "meta": 31663448,
+    "shards": 31663456,
+    "combine": 31663458
+  },
+  "local_input_hashes": {
+    ".codex/replicated-mechanism-output/combined/router_state_diagnostics.csv": "b098c79479d25ed0e3134f0680d4321df2f5472a9d118226a4ebfc48fd1f66a7",
+    ".codex/replicated-mechanism-output/combined/route_intervals.csv": "6af6a784e1b91a91d551457d14b5523875ce785a7012a4e03acb7ce723ac1fff",
+    ".codex/replicated-mechanism-output/combined/route_coverage.csv": "56f02f8945c7a5923629208972f0d4c2d8a014db0146ea0259a422d480fd9e11",
+    ".codex/replicated-mechanism-output/combined/route_token_histograms.csv.gz": "53aac323ee54dc73f413d6888b5430deaca8aec2a13b93b54f4da14a75ed688e",
+    ".codex/replicated-mechanism-output/combined/router_trajectory_diagnostic_summary.csv": "19d285bb3c41a4c6e0064c22317be28cc8ba42d451c64d900c9f0db4439c1666",
+    ".codex/replicated-mechanism-output/combined/router_experts.csv.gz": "43fcd511b15ad3bed1c25f68c0663a66312902afbaeb07d432e3e94d7fa16037",
+    ".codex/replicated-mechanism-output/combined/route_layers.csv.gz": "33ec0832f03c8bebd89ced24a701a00d9fabe16a40f641b1f5d70823c76ad744",
+    ".codex/replicated-mechanism-output/combined/route_states.csv": "e89c70e08548ac23cbee47146371d4953698e8cd000734153641994f592e8b15",
+    ".codex/replicated-mechanism-output/selected-meta/states.csv": "991e3c6035f8ed6b35383507ef04b4a2f3f698a3b7c8a3df99dcea0dcbbf2406",
+    "results/router_mechanism/replicated/matched_selections.csv": "15014e6c97a28ba5ac1ba4f98a4fb10953d0732295a9d8e67541754e80ed43b9",
+    "results/router_mechanism/replicated/within-run/within_run_selections.csv": "c396ae4a4b6fc5cfd708e376ece5640930ecef6983619a53c6785172b3100a3c"
+  },
+  "n_physical_states": 12203,
+  "hard_route_D0_states": 12203,
+  "hard_route_D1_states": 9452,
+  "soft_sample_states": 9452,
+  "endpoint_hard_routes": {
+    "D0": 1440,
+    "D1": 1128
+  },
+  "n_layer_selections": 12960,
+  "n_layer_correlations": 1680,
+  "n_terminal_rows": 2880
+}

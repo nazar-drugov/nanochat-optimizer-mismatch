@@ -724,3 +724,10 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   unsupported at .12. [Milestone](reports/replicated_within_run_and_replay.md)
   documents reversals and negative replay on replicated E8 SC M→A and E16 WT
   A→A. Remaining token/expert shards and dependent jobs monitored.
+
+- 2026-12-04 18:52: all 8 route shards and merge completed 0:0, 12,203
+  physical states. Local per-layer and token/expert reductions reviewed, 10
+  tests passed and independent actual-data recomputation agreed. [Report](reports/replicated_router_token_expert.md)
+  gives 12,960 sparse-layer minima, 1,680 layer correlations, 1,440 D0 and
+  1,128 D1 exact endpoint hard-route captures. Three statistical successors
+  remain queued; no extra training.

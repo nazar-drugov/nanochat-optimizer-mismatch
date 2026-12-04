@@ -70,3 +70,6 @@ updated, re-export it here.
 - [Complete-cohort within-run F and conditional replay milestone](replicated_within_run_and_replay.md)
   ([HTML](replicated_within_run_and_replay.html), Dec 4): agreed lower within-run
   targets, 1,404 supported minima, and joint D0/D1 document-bootstrap replay results.
+- [Replicated per-layer, token and expert route evidence](replicated_router_token_expert.md)
+  ([HTML](replicated_router_token_expert.html), Dec 4): ten-layer matched-F scatter,
+  12,960 layer selections, exact adjacent token/expert diagnostics and coverage.
