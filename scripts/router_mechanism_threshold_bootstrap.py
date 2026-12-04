@@ -11,6 +11,7 @@ from scripts.router_mechanism_model import read_csv, verify_pair, write_csv
 
 
 HORIZONS = {"starcoderdata": (60, 240, 960), "wikitext103": (60, 240, 720)}
+FULL_HORIZONS = {d:(*h,1920,3200) for d,h in HORIZONS.items()}
 TARGETS = {"starcoderdata": (1.35, 1.40, 1.50, 1.55, 1.58),
            "wikitext103": (.18, .20, .25, .30, .32)}
 PRIMARY = {"starcoderdata": 1.50, "wikitext103": .25}
@@ -72,13 +73,13 @@ def repeat_choice(selection, n):
     return tuple(np.repeat(value, n) for value in selection)
 
 
-def endpoints(rows):
+def endpoints(rows, horizons=HORIZONS):
     common = [row for row in rows if row["steps"] == row["checkpoint_step"]
-              and int(row["steps"]) in HORIZONS[row["dataset"]]]
+              and int(row["steps"]) in horizons[row["dataset"]]]
     for key, trajectory in group(common, DESIGN).items():
         ordered = sorted(trajectory, key=lambda row: int(row["steps"]))
-        if tuple(int(row["steps"]) for row in ordered) != HORIZONS[key[0]]:
-            raise ValueError(f"Incomplete three-horizon endpoint curve for {key}")
+        if tuple(int(row["steps"]) for row in ordered) != horizons[key[0]]:
+            raise ValueError(f"Incomplete endpoint curve for {key}")
         yield key, ordered
 
 
@@ -110,8 +111,8 @@ def resample_archive(path, rows, fields, rng, reps):
     return samples, int(keep.sum())
 
 
-def threshold_samples(points, values, target):
-    horizons = HORIZONS[points[0]["dataset"]]
+def threshold_samples(points, values, target, horizon_map=HORIZONS):
+    horizons = horizon_map[points[0]["dataset"]]
     truth = candidates(values["L"][:1], values["F"][:1], horizons, target)
     if not truth[3][0]:
         return []
@@ -142,18 +143,20 @@ def summary(draws):
                 positive_fraction=np.mean(valid > 0))
 
 
-def aggregate(rows):
+def aggregate(rows, all_five=False):
     """Aggregate complete paired endpoint curves with equal FT and base weights."""
     per_arm, per_pair = [], []
     scopes = {
         "common_seed42": [row for row in rows if row["base_seed"] == "42"],
         "e8_three_base_seeds": [row for row in rows if row["n_experts"] == "8"],
     }
+    if all_five:
+        scopes={"three_bases_five_horizons":rows}
     for scope, values in scopes.items():
         cells = ("dataset", "n_experts", "pretrain_optimizer", "ft_optimizer", "target", "mode")
         arms = {}
         for key, cell in group(values, cells).items():
-            expected_bases = {"42", "43", "44"} if scope == "e8_three_base_seeds" else {"42"}
+            expected_bases = {"42", "43", "44"} if scope in ("e8_three_base_seeds","three_bases_five_horizons") else {"42"}
             expected = {(base, seed) for base in expected_bases for seed in ("1","2","3")}
             if {(row["base_seed"], row["ft_seed"]) for row in cell} != expected or len(cell) != len(expected):
                 continue
@@ -183,8 +186,15 @@ def aggregate(rows):
     return per_arm, per_pair
 
 
-def run_analysis(src, out, reps=10000, seed=188341):
-    curves = dict(endpoints(read_csv(src/"states.csv")))
+def run_analysis(src, out, reps=10000, seed=188341, all_five=False):
+    horizon_map=FULL_HORIZONS if all_five else HORIZONS
+    curves = dict(endpoints(read_csv(src/"states.csv"),horizon_map))
+    if all_five:
+        import itertools
+        expected=set(itertools.product(horizon_map,("1","4","8","16"),("adamw","muon"),
+                                        ("adamw","muon"),("42","43","44"),("1","2","3")))
+        if curves.keys()!=expected:
+            raise ValueError("Incomplete full three-base endpoint cohort")
     by_pair = ("dataset", "n_experts", "pretrain_optimizer", "base_seed", "ft_seed")
     for key, cells in group([dict(zip(DESIGN, k)) for k in curves], by_pair).items():
         if len(cells) != 2:
@@ -202,7 +212,7 @@ def run_analysis(src, out, reps=10000, seed=188341):
         raise ValueError("Resampled D0 decomposition fails")
     d0_order = {row["state_id"]: index for index, row in enumerate(all_rows)}
     estimates, selection, coverage = [], [], []
-    for stream, dataset in zip(streams[1:], HORIZONS):
+    for stream, dataset in zip(streams[1:], horizon_map):
         subset = [row for row in all_rows if row["dataset"] == dataset]
         d1_order = {row["state_id"]: index for index, row in enumerate(subset)}
         d1, d1_docs = resample_archive(src/f"documents_d1_{dataset}.npz", subset, ("L",),
@@ -216,7 +226,7 @@ def run_analysis(src, out, reps=10000, seed=188341):
             values = {metric: d0[metric][:, rows_d0] for metric in METRICS}
             values["L"] = d1["L"][:, rows_d1]
             for target in TARGETS[dataset]:
-                estimated = threshold_samples(points, values, target)
+                estimated = threshold_samples(points, values, target, horizon_map)
                 details = dict(zip(DESIGN, key))
                 d1_boot = values["L"][1:]
                 boot_support = ((d1_boot.min(axis=1) <= target) & (d1_boot.max(axis=1) >= target))
@@ -237,7 +247,7 @@ def run_analysis(src, out, reps=10000, seed=188341):
                                           support_fraction=np.mean(support),
                                           changed_vertex_or_bracket_fraction=np.mean(record["reselected"][support])
                                           if np.any(support) else math.nan))
-    arms, pairs = aggregate(estimates)
+    arms, pairs = aggregate(estimates,all_five)
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out/"threshold_bootstrap_arms.csv", arms)
     write_csv(out/"threshold_bootstrap_switches.csv", pairs)
@@ -251,10 +261,11 @@ def main():
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--repetitions", type=int, default=10000)
+    parser.add_argument("--all-five-horizons", action="store_true", help="complete three-base five-horizon cohort")
     args = parser.parse_args()
     if args.repetitions <= 0:
         parser.error("--repetitions must be positive")
-    run_analysis(args.input, args.out, args.repetitions)
+    run_analysis(args.input, args.out, args.repetitions, all_five=args.all_five_horizons)
 
 
 if __name__ == "__main__":

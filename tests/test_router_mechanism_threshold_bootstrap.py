@@ -63,3 +63,31 @@ def test_paired_aggregate_requires_every_seed_per_draw():
     assert f['observed'] == f['lo'] == f['hi'] == pytest.approx(.2)
     assert f['support_fraction'] == pytest.approx(2/3)
     assert len(cells) == 6
+
+
+def test_all_five_horizon_and_three_base_aggregate():
+    from scripts.router_mechanism_threshold_bootstrap import FULL_HORIZONS, endpoints
+    points=[dict(dataset='starcoderdata',n_experts='4',pretrain_optimizer='adamw',
+                 ft_optimizer='muon',base_seed='42',ft_seed='1',steps=str(t),checkpoint_step=str(t))
+            for t in FULL_HORIZONS['starcoderdata']]
+    assert len(dict(endpoints(points,FULL_HORIZONS)))==1
+    with pytest.raises(ValueError,match='Incomplete endpoint'):
+        list(endpoints(points[:-1],FULL_HORIZONS))
+    # Longer horizon supplies a new lower eligible F; all five must be considered.
+    lr=np.array([[.5,1.1,1.6,1.7,1.8],[.5,1.1,1.6,1.7,1.8]])
+    f=np.array([[.1,.2,.6,.7,.3],[.1,.2,.6,.7,.4]])
+    r=threshold_samples(points,dict(L=lr,F=f,R=f*.1,W=f*.9),1.5,FULL_HORIZONS)
+    assert r[0]['truth_left']==3200 and r[0]['truth']['F']==pytest.approx(.3)
+    rows=[]
+    for opt in ('adamw','muon'):
+        for base in ('42','43','44'):
+            for seed in ('1','2','3'):
+                empirical=.4 if opt=='adamw' else .6
+                draw=np.array([empirical,empirical+.1])
+                rows.append(dict(dataset='starcoderdata',n_experts='4',pretrain_optimizer='adamw',
+                                 ft_optimizer=opt,base_seed=base,ft_seed=seed,target=1.5,
+                                 mode='joint_reselect_LF',truth={'F':empirical,'R':0.,'W':empirical},
+                                 sampled={'F':draw,'W':draw,'R':draw*0}))
+    arms,pairs=aggregate(rows,all_five=True)
+    assert len(arms)==6 and len(pairs)==3 and all(r['n_bases']==3 for r in arms+pairs)
+    assert next(r for r in pairs if r['metric']=='F')['observed']==pytest.approx(.2)
