@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E16 WikiText seed-44 cross-account handoff completed</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="e16-wikitext-seed-44-cross-account-handoff-completed">E16 WikiText seed-44 cross-account handoff completed</h1><nav aria-label="Report contents"><strong>In this report</strong><ol></ol></nav>
+<p><strong>2026-12-04, 05:36 Eastern.</strong> Nazar completed all 60 approved selected-LR
+fine-tuning endpoints on his allocation in 13 grouped GPU jobs, all with
+Slurm exit 0:0. This is one pretraining-seed slice of the E16 WikiText
+replication, not the final three-base cohort.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th style="text-align:right">Verified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Completed endpoint branches</td>
+<td style="text-align:right">60/60</td>
+</tr>
+<tr>
+<td>Scheduler groups completed normally</td>
+<td style="text-align:right">13/13</td>
+</tr>
+<tr>
+<td>Exact selected LR, base checkpoint pin and measured schedule</td>
+<td style="text-align:right">60/60</td>
+</tr>
+<tr>
+<td>Train/held-out data hashes and paired FT-seed stream fingerprints</td>
+<td style="text-align:right">60/60</td>
+</tr>
+<tr>
+<td>Rich router capture policy, no new weights</td>
+<td style="text-align:right">60/60</td>
+</tr>
+<tr>
+<td>Exact online W&amp;B source digests, checkpoint steps and final summaries</td>
+<td style="text-align:right">60/60</td>
+</tr>
+<tr>
+<td>Canonical Nazar-owned registry records</td>
+<td style="text-align:right">60/60</td>
+</tr>
+</tbody>
+</table></div>
+<p>Harry approved the allocation transfer on Dec. 3. The original CPU
+coordinator was replaced with the independently reviewed external wave gate
+(<code>b5f2654</code>); all 13 already-submitted HGO seed43 child jobs were preserved.
+The training code remained <code>19e70f1</code>, and the exact HGO seed44 base checkpoints
+and frozen seed42 winning LRs were used. No LR sweep, new scientific
+treatment, or duplicate run was introduced. The external gate has already
+validated all 60 results; the ordinary joint fixed-LR comparison will run
+after the HGO seed43 wave finishes.</p>
+<p>Nazar’s actual result root differed from the initial proposed location by
+a nested handoff directory. We reconciled the path without moving or
+retraining any results. The registry now explicitly inventories the
+canonical nested root with deduplication (reviewed <code>4c88dfc</code>).</p>
+<p>The external jobs did not initially appear in the shared W&amp;B project.
+Six HGO CPU-only backfill batches used the authoritative saved metrics
+and stable run IDs to repair this. The first batch's immediate verification
+lagged W&amp;B ingestion, but the delayed independent audit passed. All 60
+external results now match online source digests, steps and summaries.
+No training compute was repeated.</p>
+<ul>
+<li><a href="../results/sparsity_finetuning_replication_e16_wikitext_nazar/replicas.jsonl">Raw 60 endpoint results</a></li>
+<li><a href="../results/sparsity_finetuning_replication_e16_wikitext_nazar/verified.json">Exact W&amp;B digest verification</a></li>
+<li><a href="../results/sparsity_finetuning_replication_e16_wikitext_nazar/audit.json">Audit, job IDs and provenance</a></li>
+<li><a href="../CHECKPOINTS.md">Global registry</a>, including actual owner and path.</li>
+</ul>
+<p>The E16 WikiText seed43 wave remains under HGO. Report the complete
+three-base scientific comparison only after both waves and joint data
+audit finish.</p>
+
+<footer><a href="sparsity_finetuning_replication_e16_wikitext_nazar.md">Markdown source</a></footer>
+</main></body>
+</html>

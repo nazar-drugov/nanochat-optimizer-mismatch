@@ -1,0 +1,39 @@
+{
+  "owner": "ndrugov",
+  "training_pin": "19e70f167409d2c195903796851b795a51088a79",
+  "coordinator_pin": "b5f2654f40e4698dce660bcc9df676f0b2bfffd6",
+  "root": "/orcd/scratch/orcd/010/ndrugov/public/nanochat-optimizer-mismatch/wikitext-replication-handoff-20261203/finetune_replicated_e16",
+  "jobs": [
+    "31553203",
+    "31553204",
+    "31553206",
+    "31553208",
+    "31553209",
+    "31553211",
+    "31553215",
+    "31553216",
+    "31553217",
+    "31553220",
+    "31553221",
+    "31553222",
+    "31553223"
+  ],
+  "scheduler_completed_zero_exit": 13,
+  "expected_branches": 60,
+  "source_verified": 60,
+  "wandb_exact_verified": 60,
+  "paired_training_and_eval_identity_verified": 60,
+  "registry_verified": 60,
+  "registry_snapshot": "2026-12-04T10:32:24Z",
+  "registry_job": "31591679",
+  "final_backfill_job": "31591678",
+  "backfill_jobs": [
+    "31566758",
+    "31572337",
+    "31577504",
+    "31581169",
+    "31587083",
+    "31591678"
+  ],
+  "source_sha256": "4630650af1e9166a4c8c9cd14079a84d1f5b215ded9d7dbcc25c030a7f660fa0"
+}
