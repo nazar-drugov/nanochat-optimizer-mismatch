@@ -6,18 +6,17 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-12-03, 16:28:01 Eastern.** 5,297 run/reference records:
-5,107 fine-tuning branch or archived directories, 103 scientific pretraining
-runs, 15 verification runs and 72 shared base-evaluation references. The
-checkpoint table has 55,001 step records: 326 model-weight checkpoints,
-54,599 fine-tuning evaluation snapshots, 72 shared base-evaluation references
+**Inventory snapshot: 2026-12-03, 22:08:15 Eastern.** 5,390 run/reference records:
+5,197 fine-tuning branch or archived directories, 103 scientific pretraining
+runs, 15 verification runs and 75 shared base-evaluation references. The
+checkpoint table has 56,030 step records: 326 model-weight checkpoints,
+55,625 fine-tuning evaluation snapshots, 75 shared base-evaluation references
 and four model-related-only routing steps. Every key from the previous
 snapshot was retained, with no duplicated run or checkpoint keys. This
 snapshot includes all 1,590 completed long-pilot branch records, all 12 new
-pretraining replicas, and 363 completed selected-LR replication FT branches
-(E1 120, E4 120, E8 48, E16 75). E8 both datasets and E1/E4 StarCoderData
-are fully replicated; the rest remains in progress. Completion of an
-individual branch is distinct from its scheduler group and W&B verification.
+pretraining replicas, and 453 completed selected-LR replication FT branches
+(E1 165, E4 120, E8 48, E16 120). All four StarCoderData cohorts and E8
+WikiText are fully replicated; remaining WikiText waves in progress.
 
 **New sparsities:** E1, E4 and E16 seed-42 3B bases are pinned in the checked-in
 [E1 manifest](results/e1/base_manifest.json),

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complete cross-sparsity StarCoderData endpoint replication</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="complete-cross-sparsity-starcoderdata-endpoint-replication">Complete cross-sparsity StarCoderData endpoint replication</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#headline-f-at-1-50">Headline: F(ℓ₀) at ℓ₀ = 1.50</a></li><li><a href="#interpretation">Interpretation</a></li><li><a href="#raw-e16-endpoint-summaries">Raw E16 endpoint summaries</a></li><li><a href="#evidence">Evidence</a></li></ol></nav>
+<p><strong>2026-12-03, 22:11 Eastern.</strong> StarCoderData is now fully replicated for all four sparsities: 720 selected-LR endpoints, with three independent pretraining seeds and three FT seeds per base, four optimizer pairs and five separately decayed horizons. The last 120 E16 replicas were verified against source records, W&amp;B, the registry and all five fixed-LR coordinator audits, with no divergence. WikiText remains partially replicated (E8 complete).</p>
+<h2 id="headline-f-at-1-50">Headline: F(ℓ₀) at ℓ₀ = 1.50</h2>
+<p>Rows are pretraining optimizer; columns are fine-tuning optimizer. Each entry is mean ± sample SD across three pretraining-seed means of the three FT-seed endpoint minima. The estimand is minimum forgetting subject to learning ≥ ℓ₀ on each horizon-ordered endpoint polyline. Units are nats/token. No within-run checkpoints or extrapolation. The common learning support across all four sparsities and all 144 paired trajectories is <strong>[1.41357, 1.70389]</strong>.</p>
+<h3 id="e-1-dense-control">E=1 (dense control)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6705 ± 0.0786</td>
+<td style="text-align:right">0.7920 ± 0.0059</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9629 ± 0.0336</td>
+<td style="text-align:right">0.8595 ± 0.0017</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="e-4">E=4</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6518 ± 0.0158</td>
+<td style="text-align:right">0.7872 ± 0.0201</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9492 ± 0.0445</td>
+<td style="text-align:right">0.6621 ± 0.0161</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="e-8">E=8</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6270 ± 0.0414</td>
+<td style="text-align:right">0.7845 ± 0.0219</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.9492 ± 0.0683</td>
+<td style="text-align:right">0.6900 ± 0.0507</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="e-16">E=16</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.6661 ± 0.0920</td>
+<td style="text-align:right">0.8674 ± 0.0454</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.7751 ± 0.0179</td>
+<td style="text-align:right">0.6755 ± 0.0054</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/all_sparsities_starcoderdata_matched_forgetting.png" alt="Matched forgetting across all four sparsities" /></p>
+<h2 id="interpretation">Interpretation</h2>
+<p><strong>Mismatch is robust in StarCoderData, but its size does not scale uniformly with sparsity.</strong> Both mismatched arms forget more than their matched partners in every one of the 24 paired pretraining-seed means (four E × two directions × three bases). The dense control has a mismatch effect even though routing choice is absent (replay contribution is structurally zero). Thus router effects cannot be necessary for the phenomenon.</p>
+<p>The following secondary table reports the paired mismatch-minus-match gap, mean ± SD across the three base means. It is secondary to the headline F tables and not a causal measure of expert count.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">E</th>
+<th style="text-align:right">AdamW-pretrained</th>
+<th style="text-align:right">Muon-pretrained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0.1215 ± 0.0730</td>
+<td style="text-align:right">0.1034 ± 0.0352</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.1355 ± 0.0104</td>
+<td style="text-align:right">0.2871 ± 0.0344</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0.1575 ± 0.0385</td>
+<td style="text-align:right">0.2591 ± 0.0242</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0.2013 ± 0.0566</td>
+<td style="text-align:right">0.0996 ± 0.0153</td>
+</tr>
+</tbody>
+</table></div>
+<p>The AdamW-pretrained gap increases descriptively as E grows; the Muon-pretrained gap peaks at E4 and falls at E16 to roughly its dense-control size. Do not claim a monotone sparsity dependence of mismatch in both directions. Independently selected LRs and the changing model architecture are part of this protocol; this is not a controlled LR-independent causal effect of expert count. Sparse-router mechanism attribution requires the separate replay and association analysis.</p>
+<p><img src="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/all_sparsities_starcoderdata_endpoint_tradeoff.png" alt="Complete endpoint curves for all experts" /></p>
+<h2 id="raw-e16-endpoint-summaries">Raw E16 endpoint summaries</h2>
+<p>Each entry is mean learning / mean forgetting (nats/token), averaged over pretraining-seed means. The exact seed42 winner is reused in all three base seeds. Full data with SD and D0/D1 raw losses are linked below.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Steps</th>
+<th style="text-align:right">A→A</th>
+<th style="text-align:right">A→M</th>
+<th style="text-align:right">M→A</th>
+<th style="text-align:right">M→M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">1.2567 / 0.2878</td>
+<td style="text-align:right">1.2625 / 0.4138</td>
+<td style="text-align:right">1.1658 / 0.4952</td>
+<td style="text-align:right">1.2719 / 0.6482</td>
+</tr>
+<tr>
+<td style="text-align:right">240</td>
+<td style="text-align:right">1.5056 / 0.6575</td>
+<td style="text-align:right">1.5256 / 0.9892</td>
+<td style="text-align:right">1.4562 / 0.7055</td>
+<td style="text-align:right">1.5234 / 0.6788</td>
+</tr>
+<tr>
+<td style="text-align:right">960</td>
+<td style="text-align:right">1.6775 / 1.1498</td>
+<td style="text-align:right">1.7114 / 0.8853</td>
+<td style="text-align:right">1.6505 / 1.0162</td>
+<td style="text-align:right">1.7071 / 1.1424</td>
+</tr>
+<tr>
+<td style="text-align:right">1,920</td>
+<td style="text-align:right">1.7475 / 0.8487</td>
+<td style="text-align:right">1.7844 / 1.0671</td>
+<td style="text-align:right">1.7314 / 1.1466</td>
+<td style="text-align:right">1.7801 / 1.3189</td>
+</tr>
+<tr>
+<td style="text-align:right">3,200</td>
+<td style="text-align:right">1.7883 / 1.0314</td>
+<td style="text-align:right">1.8303 / 1.2346</td>
+<td style="text-align:right">1.7850 / 1.2878</td>
+<td style="text-align:right">1.8281 / 1.4542</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="evidence">Evidence</h2>
+<ul>
+<li><a href="../results/sparsity_finetuning_replication_e16_starcoderdata/inputs/replicas.jsonl">120 E16 source records</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/inputs/verified.json">W&amp;B verification cache projection</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/replica_wandb_provenance.csv">validated run IDs and paths</a>.</li>
+<li>E16 fixed-LR audits: <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/inputs/analysis-60.json">60</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/inputs/analysis-240.json">240</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/inputs/analysis-960.json">960</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/inputs/analysis-1920.json">1,920</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/inputs/analysis-3200.json">3,200</a>.</li>
+<li><a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/selected_endpoints.csv">1,080 selected endpoints</a>, including the 720 complete StarCoderData endpoints and all available original/E8 WikiText selected endpoints, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/endpoint_summary.csv">100 complete-cohort summaries</a> with raw losses/SD.</li>
+<li><a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/matched_cells.csv">F cells</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/matched_per_seed.csv">paired seed rows</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/matched_selections.csv">selection provenance</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/coverage.csv">support</a>, <a href="../results/sparsity_finetuning_replication_e16_starcoderdata/derived/provenance.json">input hashes</a>.</li>
+<li><a href="../CHECKPOINTS.md">Global registry</a>, <a href="sparsity_finetuning_replication_e4_starcoderdata.md">previous E4 milestone</a>, <a href="cross_sparsity_pretraining_replication.md">pretraining comparison</a>.</li>
+</ul>
+<p><strong>Remaining:</strong> WikiText E1/4/16 replicas and full three-base router stability/balance/replay analysis. Nazar now owns the E16 WikiText seed44 wave, with unchanged training recipe, pinned source and disjoint run identity. The HGO coordinator is gated on his external results.</p>
+
+<footer><a href="sparsity_finetuning_replication_e16_starcoderdata.md">Markdown source</a></footer>
+</main></body>
+</html>

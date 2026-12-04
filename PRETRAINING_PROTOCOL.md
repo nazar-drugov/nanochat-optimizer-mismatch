@@ -461,3 +461,5 @@ pretrained-base effects separately, including exact sign-test resolution and
 negative results. Extend the same frozen analysis to the already-approved
 long-horizon and pretrained-seed cohorts as they complete. No new interventions
 or training runs beyond the previously approved continuation are authorized.
+
+**2026-12-03, selected-LR replication allocation only.** Harry approved transferring the untouched E16 WikiText seed44 wave to Nazar (60 endpoint branches, 13 grouped jobs, two base checkpoints, four optimizer pairs, five horizons, FT seeds 1–3). Scientific protocol and training pin 19e70f1 unchanged; use actual HGO checkpoint pins and exact seed42 selections. E16 HGO seed43 retains its 13 existing jobs; coordinator b5f2654 waits for the disjoint external results rather than resubmitting. See HANDOFF and LOG_CHANGES for scheduler IDs and provenance.
