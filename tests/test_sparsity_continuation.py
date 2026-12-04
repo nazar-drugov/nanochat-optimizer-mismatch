@@ -204,3 +204,74 @@ def test_pool_renderers_skip_self_mirror(tmp_path):
             assert not log.exists()
     copied=log.read_text()
     assert str(scratch/'base_checkpoints') in copied and str(scratch/'finetune_replicated_e8') in copied
+
+
+def external_specs():
+    return [('wikitext103',p,f,44,.0002,(*HORIZONS['wikitext103'],*LONG),SEEDS)
+            for p,f in PAIRS]
+
+
+def test_external_expected_and_local_ownership_guard(tmp_path):
+    from scripts.run_sparsity_continuation import external_expected,require_external_untouched,EXTERNAL_LABEL
+    specs=external_specs()
+    assert len(external_expected(specs))==60
+    with pytest.raises(ValueError,match='exactly'):
+        external_expected(specs[:-1])
+    wrong=[(*spec[:3],43,*spec[4:]) for spec in specs]
+    with pytest.raises(ValueError,match='exactly'):
+        external_expected(wrong)
+    work=tmp_path/'work';root=tmp_path/'local';work.mkdir();root.mkdir()
+    require_external_untouched(work,root)
+    (work/EXTERNAL_LABEL).mkdir()
+    with pytest.raises(ValueError,match='ledger'):
+        require_external_untouched(work,root)
+    (work/EXTERNAL_LABEL).rmdir()
+    (root/'e16-main-muon-s44'/'wikitext103').mkdir(parents=True)
+    with pytest.raises(ValueError,match='output'):
+        require_external_untouched(work,root)
+
+
+def test_external_wave_complete_partial_and_invalid(monkeypatch,tmp_path):
+    from scripts.run_sparsity_continuation import external_expected,verify_external_wave,checkpoint_steps,BATCH
+    import scripts.run_sparsity_continuation as module
+    import scripts.log_finetune_wandb as logger
+    keys=sorted(external_expected(external_specs()))
+    paths=[tmp_path/str(i) for i in range(60)]
+    cells={}
+    for path,(d,p,f,b,lr,t,s) in zip(paths,keys):
+        cells[path]=SimpleNamespace(metadata=dict(dataset=d,pretrain_optimizer=p,ft_optimizer=f,pretrain_seed=b,
+                        lr=lr,ft_steps=t,ft_seed=s,n_experts=16,soft_router_sample_size=8192,
+                        soft_router_sample_format='logits',warmup_steps=8,decay_steps=round(.2*t),batch_tokens=BATCH),
+                        summary={'result_status':'completed'},points=[{'step':x} for x in checkpoint_steps(t,round(.2*t))])
+    monkeypatch.setattr(module,'load_base_manifest',lambda _: {})
+    monkeypatch.setattr(logger,'load_cell',lambda path,**kwargs: cells[path])
+    active=paths[:15]
+    monkeypatch.setattr(logger,'result_paths',lambda _:iter(active))
+    assert verify_external_wave(tmp_path,external_specs(),tmp_path/'manifest')==15
+    active=paths
+    assert verify_external_wave(tmp_path,external_specs(),tmp_path/'manifest')==60
+    active=paths+[paths[0]]
+    with pytest.raises(ValueError,match='invalid external'):
+        verify_external_wave(tmp_path,external_specs(),tmp_path/'manifest')
+    active=paths
+    cells[paths[0]].metadata['lr']*=2
+    with pytest.raises(ValueError,match='invalid external'):
+        verify_external_wave(tmp_path,external_specs(),tmp_path/'manifest')
+    cells[paths[0]].metadata['lr']/=2
+    cells[paths[0]].metadata['soft_router_sample_size']=4096
+    with pytest.raises(ValueError,match='evaluation/schedule'):
+        verify_external_wave(tmp_path,external_specs(),tmp_path/'manifest')
+
+
+def test_external_wait_does_not_submit_and_reports_counts(monkeypatch,tmp_path):
+    import scripts.run_sparsity_continuation as module
+    counts=iter([0,20,60]);phases=[]
+    monkeypatch.setattr(module,'verify_external_wave',lambda *args: next(counts))
+    monkeypatch.setattr(module.time,'sleep',lambda _:None)
+    c=object.__new__(Continuation)
+    c.work=tmp_path/'work';c.replica_root=tmp_path/'local';c.external_root=tmp_path/'external'
+    c.manifest=tmp_path/'manifest';c.poll=1
+    c.phase=lambda name,**details:phases.append((name,details['external_completed']))
+    c.wait_external_wikitext_s44(external_specs())
+    assert phases==[('external-wikitext103-s44',0),('external-wikitext103-s44',20),('external-wikitext103-s44',60)]
+    assert not c.work.exists() and not c.replica_root.exists()

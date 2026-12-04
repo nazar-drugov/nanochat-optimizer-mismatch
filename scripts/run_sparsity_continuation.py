@@ -10,6 +10,7 @@ import fcntl
 import itertools
 import math
 import os
+import time
 from pathlib import Path
 
 from nanochat.pretrain_sweep import (
@@ -212,6 +213,50 @@ def pretrain_data_identity(data):
     return identity
 
 
+EXTERNAL_LABEL = 'ft-replicate-wikitext103-s44'
+
+
+def external_expected(specs):
+    """The exact selected-LR identity grid of the externally owned wave."""
+    keys = {(dataset, pre, ft, base, float(lr), horizon, seed)
+            for dataset, pre, ft, base, lr, horizons, seeds in specs
+            for horizon, seed in itertools.product(horizons, seeds)}
+    check(len(keys) == 60 and all(d == 'wikitext103' and b == 44 for d,_,_,b,_,_,_ in keys)
+          and {(p,f,t,s) for _,p,f,_,_,t,s in keys} ==
+          set(itertools.product(OPTIMIZERS,OPTIMIZERS,(*HORIZONS['wikitext103'],*LONG),SEEDS)),
+          'external wave must be exactly the untouched 60 E16 WikiText seed-44 branches')
+    return keys
+
+
+def verify_external_wave(root, specs, manifest):
+    """Count only complete authoritative results; fail closed on wrong identities."""
+    from scripts.log_finetune_wandb import load_cell, result_paths
+    expected = external_expected(specs)
+    pins = load_base_manifest(manifest)
+    seen = set()
+    for path in result_paths([root]):
+        cell = load_cell(path, stage='finetune_replicated_e16',base_manifest=pins)
+        m = cell.metadata
+        key = (m['dataset'],m['pretrain_optimizer'],m['ft_optimizer'],m['pretrain_seed'],
+               m['lr'],m['ft_steps'],m['ft_seed'])
+        check(key in expected and key not in seen and m['n_experts']==16 and
+              cell.summary['result_status']=='completed', f'invalid external result: {path}')
+        check(m.get('soft_router_sample_size')==8192 and m.get('soft_router_sample_format')=='logits'
+              and m.get('warmup_steps')==8 and m.get('decay_steps')==round(.2*m['ft_steps'])
+              and m.get('batch_tokens')==BATCH
+              and [p['step'] for p in cell.points]==checkpoint_steps(m['ft_steps'],round(.2*m['ft_steps'])),
+              f'external evaluation/schedule differs: {path}')
+        seen.add(key)
+    return len(seen)
+
+
+def require_external_untouched(work, local_root):
+    check(not (work/EXTERNAL_LABEL).exists(), 'local external-wave submission ledger exists')
+    for opt in OPTIMIZERS:
+        check(not (local_root/f'e16-main-{opt}-s44'/'wikitext103').exists(),
+              'local external-wave output already exists')
+
+
 class Continuation(Coordinator):
     def __init__(self, args):
         super().__init__(args)
@@ -231,6 +276,18 @@ class Continuation(Coordinator):
         self.replica_root = self.scratch/f'finetune_replicated_e{self.e}'
         self.short_root = self.scratch/f'finetune_pilot_e{self.e}'
         self.manifest = self.selection/'base_manifest.json' if self.e != 8 else None
+        self.external_root = getattr(args,'external_wikitext_s44_root',None)
+        release = self.work/'external_wikitext_s44.json'
+        if self.external_root is not None:
+            self.external_root = self.external_root.resolve()
+            check(self.mode=='replicate' and self.e==16 and self.external_root!=self.replica_root
+                  and self.external_root.name=='finetune_replicated_e16',
+                  'external wave is supported only for E16 WikiText seed44 with a distinct canonical root')
+            require_external_untouched(self.work,self.replica_root)
+            self.frozen(release,dict(version=1,experts=16,dataset='wikitext103',base_seed=44,
+                                     owner='ndrugov',root=str(self.external_root),training_pin='19e70f1'))
+        else:
+            check(not release.exists(),'external wave released; resume must retain external root')
         check(self.checkpoint_retention == 'none' and self.soft_policy ==
               {'capture': True, 'sample_size':8192, 'sample_format':'logits'}, 'continuation retention policy must match approved rich capture')
         identity = dict(mode=self.mode, prior=str(self.prior), long=str(self.long), barrier=str(self.barrier),
@@ -319,6 +376,16 @@ class Continuation(Coordinator):
                 names.add(name)
                 (directory/(name+'.sbatch')).write_text(job)
         self.run_wave(label,generate,requirement)
+
+    def wait_external_wikitext_s44(self, specs):
+        require_external_untouched(self.work,self.replica_root)
+        while True:
+            count = verify_external_wave(self.external_root,specs,self.manifest)
+            self.phase('external-wikitext103-s44',jobs={},external_owner='ndrugov',
+                       external_root=str(self.external_root),external_completed=count,external_expected=60)
+            if count==60:
+                return
+            time.sleep(self.poll)
 
     def analyze(self, dataset, horizon, roots, out, bases, source=None):
         args = [*itertools.chain.from_iterable(('--root',r) for r in roots),'--dataset',dataset,'--steps',horizon,
@@ -441,14 +508,20 @@ class Continuation(Coordinator):
             grouped = group_selected(decisions[dataset],self.e,dataset,horizon_map[dataset])
             for base_seed in (43,44):
                 specs = [(dataset,pre,ft,base_seed,lr,horizons,SEEDS) for pre,ft,lr,horizons in grouped]
-                self.ft_wave(f'ft-replicate-{dataset}-s{base_seed}',specs,self.replica_root)
+                if self.external_root is not None and dataset=='wikitext103' and base_seed==44:
+                    self.wait_external_wikitext_s44(specs)
+                else:
+                    self.ft_wave(f'ft-replicate-{dataset}-s{base_seed}',specs,self.replica_root)
             for horizon in horizon_map[dataset]:
                 if self.e == 8:
                     seed42_root,source = old,self.selection/f'{dataset}-{horizon}-frozen.json'
                 else:
                     seed42_root = self.pilot_root if horizon in LONG else self.short_root
                     source = self.selection/f'{dataset}-{horizon}.json'
-                self.analyze(dataset,horizon,[seed42_root,self.replica_root],self.work/'analysis'/f'{dataset}-{horizon}',bases,source)
+                roots = [seed42_root,self.replica_root]
+                if self.external_root is not None and dataset=='wikitext103':
+                    roots.append(self.external_root)
+                self.analyze(dataset,horizon,roots,self.work/'analysis'/f'{dataset}-{horizon}',bases,source)
         self.phase('complete',jobs={},analysis=str(self.work/'analysis'),replica_root=str(self.replica_root))
 
 
@@ -463,6 +536,7 @@ def main():
     parser.add_argument('--scratch-base',type=Path,required=True)
     parser.add_argument('--pool-output',action='store_true',
                         help='stage2 only: --scratch-base is the canonical pool results directory with verified input links')
+    parser.add_argument('--external-wikitext-s44-root',type=Path,help='E16 replication only: wait for Nazar-owned untouched WT seed44 wave instead of submitting it')
     parser.add_argument('--poll-seconds',type=int,default=60)
     parser.add_argument('--nice',type=int,default=0)
     parser.set_defaults(checkpoint_retention='none',soft_router_capture=True,soft_router_sample_size=8192,soft_router_sample_format='logits')
