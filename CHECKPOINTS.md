@@ -6,18 +6,18 @@ This is the canonical cross-author path map for the optimizer-mismatch study. It
 - [Checkpoint registry](results/checkpoint_registry/checkpoints.csv): actual checkpoint step and file paths. Includes model weights, optimizer state, metadata, routing probes and evaluation snapshots as applicable.
 - [W&B project](https://wandb.ai/hgo-mit/nanochat): organized pretraining and fine-tuning histories. Tracking records are not model checkpoints.
 
-**Inventory snapshot: 2026-12-04, 05:32:24 Eastern.** 5,550 run/reference records:
-5,351 fine-tuning branch or archived directories, 103 scientific pretraining
-runs, 15 verification runs and 81 shared base-evaluation references. The
-checkpoint table has 57,800 step records: 326 model-weight checkpoints,
-57,389 fine-tuning evaluation snapshots, 81 shared base-evaluation references
+**Inventory snapshot: 2026-12-04, 08:26:49 Eastern.** 5,613 run/reference records:
+5,413 fine-tuning branch or archived directories, 103 scientific pretraining
+runs, 15 verification runs and 82 shared base-evaluation references. The
+checkpoint table has 58,512 step records: 326 model-weight checkpoints,
+58,100 fine-tuning evaluation snapshots, 82 shared base-evaluation references
 and four model-related-only routing steps. Every key from the previous
 snapshot was retained, with no duplicated run or checkpoint keys. This
 snapshot includes all 1,590 completed long-pilot branch records, all 12 new
-pretraining replicas, and 607 completed selected-LR replication FT branches
-(E1 183, E4 180, E8 48, E16 196 including 60 Nazar-owned WikiText s44).
-All four StarCoderData cohorts and E8 WikiText are fully replicated. The
-Nazar E16 handoff is completely verified, while HGO WT replication continues.
+pretraining replicas, and 669 completed selected-LR replication FT branches
+(E1 201, E4 180, E8 48, E16 240 including 60 Nazar-owned WikiText s44).
+All four StarCoderData cohorts and E8/E16 WikiText are fully replicated.
+E1/E4 WikiText seed44 remain in progress.
 
 **New sparsities:** E1, E4 and E16 seed-42 3B bases are pinned in the checked-in
 [E1 manifest](results/e1/base_manifest.json),

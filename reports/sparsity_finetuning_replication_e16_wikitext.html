@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E16 complete: replicated WikiText endpoint comparison</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="e16-complete-replicated-wikitext-endpoint-comparison">E16 complete: replicated WikiText endpoint comparison</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#headline-minimum-forgetting-above-0-25">Headline: minimum forgetting above ℓ₀ = 0.25</a></li><li><a href="#wikitext-long-training-e16">WikiText long training, E16</a></li><li><a href="#evidence">Evidence</a></li></ol></nav>
+<p><strong>2026-12-04, 08:32 Eastern.</strong> All 360 E16 selected-LR endpoints across both datasets are complete. On WikiText, the original 60 seed42 endpoints plus 60 HGO seed43 and 60 Nazar seed44 endpoints passed all five joint fixed-LR/data-identity coordinator audits, exact source/registry/W&amp;B verification and scheduler accounting. No divergence. E8 is also fully replicated; E1/E4 WikiText seed44 are still in progress.</p>
+<h2 id="headline-minimum-forgetting-above-0-25">Headline: minimum forgetting above ℓ₀ = 0.25</h2>
+<p>Rows are pretraining optimizers; columns fine-tuning optimizers. Each entry is mean ± sample SD across the three independent pretraining-seed means of the three FT-seed endpoint minima. Each seed curve connects five separately decayed horizons; no intermediate checkpoints or extrapolation. Values are nats/token. Joint E8/E16 learning support [0.16663, 0.36792]; both cohorts support the threshold.</p>
+<h3 id="e-8">E=8</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.2053 ± 0.0034</td>
+<td style="text-align:right">0.2266 ± 0.0040</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.2423 ± 0.0017</td>
+<td style="text-align:right">0.1906 ± 0.0023</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="e-16">E=16</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pretrain ↓ / FT →</th>
+<th style="text-align:right">AdamW</th>
+<th style="text-align:right">Muon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW</td>
+<td style="text-align:right">0.2040 ± 0.0146</td>
+<td style="text-align:right">0.2587 ± 0.0101</td>
+</tr>
+<tr>
+<td>Muon</td>
+<td style="text-align:right">0.2161 ± 0.0061</td>
+<td style="text-align:right">0.1863 ± 0.0049</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both E16 mismatched arms have higher F than the corresponding matched arms, in every one of the six paired base means. The direction of the gap changes in relative size between E8 and E16: AdamW-pretrained gap is .0213 vs .0546, Muon-pretrained gap .0518 vs .0298. These are descriptive comparisons, not a monotonic sparsity law or a router causal attribution. All 36 E16 individual ℓ₀=.25 minima use vertices/crossings at the first three horizons, so the long horizons do not alter the matched-threshold result.</p>
+<p><img src="../results/sparsity_finetuning_replication_e16_wikitext/derived/e8_e16_wikitext_endpoint_tradeoff.png" alt="WikiText endpoint curves for E8 and E16" /></p>
+<h2 id="wikitext-long-training-e16">WikiText long training, E16</h2>
+<p>Each entry reports mean learning / mean forgetting across three pretraining-seed means, in nats/token. Full SDs and D0/D1 raw losses are in the linked table.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Steps</th>
+<th style="text-align:right">A→A</th>
+<th style="text-align:right">A→M</th>
+<th style="text-align:right">M→A</th>
+<th style="text-align:right">M→M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">60</td>
+<td style="text-align:right">0.1614 / 0.0793</td>
+<td style="text-align:right">0.1618 / 0.1441</td>
+<td style="text-align:right">0.1345 / 0.0885</td>
+<td style="text-align:right">0.1552 / 0.1102</td>
+</tr>
+<tr>
+<td style="text-align:right">240</td>
+<td style="text-align:right">0.2694 / 0.2308</td>
+<td style="text-align:right">0.2776 / 0.2944</td>
+<td style="text-align:right">0.2307 / 0.2005</td>
+<td style="text-align:right">0.2718 / 0.2037</td>
+</tr>
+<tr>
+<td style="text-align:right">720</td>
+<td style="text-align:right">0.3856 / 0.3416</td>
+<td style="text-align:right">0.4042 / 0.4134</td>
+<td style="text-align:right">0.3383 / 0.2870</td>
+<td style="text-align:right">0.3934 / 0.3034</td>
+</tr>
+<tr>
+<td style="text-align:right">1,920</td>
+<td style="text-align:right">0.3932 / 0.3133</td>
+<td style="text-align:right">0.3896 / 0.2878</td>
+<td style="text-align:right">0.3708 / 0.3425</td>
+<td style="text-align:right">0.3757 / 0.3019</td>
+</tr>
+<tr>
+<td style="text-align:right">3,200</td>
+<td style="text-align:right">0.3822 / 0.3337</td>
+<td style="text-align:right">0.3811 / 0.3080</td>
+<td style="text-align:right">0.3586 / 0.2807</td>
+<td style="text-align:right">0.3601 / 0.3301</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>All 36/36 E16 paired endpoints learn less at 3,200 than at 1,920</strong>, matching the previously replicated E8 pattern. This is an independently decayed endpoint comparison, not evidence that every within-run trajectory declines. Longer training and LR retuning do not guarantee monotonically greater learning on this corpus.</p>
+<h2 id="evidence">Evidence</h2>
+<ul>
+<li><a href="../results/sparsity_finetuning_replication_e16_wikitext/inputs/replicas.jsonl">HGO seed43 source records</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext_nazar/replicas.jsonl">Nazar seed44 source records</a>, <a href="sparsity_finetuning_replication_e16_wikitext_nazar.md">cross-account audit</a>.</li>
+<li>Joint fixed-LR audits: <a href="../results/sparsity_finetuning_replication_e16_wikitext/inputs/analysis-60.json">60</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/inputs/analysis-240.json">240</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/inputs/analysis-720.json">720</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/inputs/analysis-1920.json">1,920</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/inputs/analysis-3200.json">3,200</a>.</li>
+<li><a href="../results/sparsity_finetuning_replication_e16_wikitext/derived/selected_endpoints.csv">All 1,200 selected source endpoints</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/derived/endpoint_summary.csv">120 complete-cohort endpoint summaries with raw D0/D1 loss and SD</a>.</li>
+<li><a href="../results/sparsity_finetuning_replication_e16_wikitext/derived/matched_cells.csv">F cells</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/derived/matched_selections.csv">matched seed selections</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/derived/matched_per_seed.csv">paired contrasts</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/derived/coverage.csv">support</a>, <a href="../results/sparsity_finetuning_replication_e16_wikitext/derived/provenance.json">source hashes</a>, <a href="../CHECKPOINTS.md">global registry</a>.</li>
+</ul>
+<p><strong>Next:</strong> complete E1/E4 WikiText seed44, then full cross-sparsity matched-learning and router mechanism comparisons on the three-base cohorts.</p>
+
+<footer><a href="sparsity_finetuning_replication_e16_wikitext.md">Markdown source</a></footer>
+</main></body>
+</html>
