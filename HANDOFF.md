@@ -526,3 +526,17 @@ data and eval-set SHA-256s) and `result.json` (status and summary). Fine-tuning 
   using 1,440 selected and 2,559 clean grid runs; nine-job ledger 31663448/52/55/56/58/59/60/61/62
   (sixteen actual tasks including array). Hourly monitor active until analysis,
   final scientific report, and verification are complete.
+
+- **Full router analysis local results, 2026-12-04 19:30 Eastern.** 13/16
+  remote analysis tasks verified complete including all 8 route shards/merge
+  (12,203 physical states), document extraction, and joint threshold bootstrap.
+  SSH master lost 19:16, Harry notified. The remaining cluster model/interval/
+  docstats tasks last seen queued at 18:51. Model+interval scripts ran locally
+  on exact downloaded inputs without modification; independent audit verified
+  all 288 matched minima and primary bootstrap observations, temporal and
+  horizon results. [Model report](reports/replicated_router_model_evidence.md),
+  [token/expert report](reports/replicated_router_token_expert.md), [within-run
+  and replay](reports/replicated_within_run_and_replay.md). All training is
+  fully verified; only remote accounting and full document statistics remain
+  before final consolidated report. Hourly monitor continues while waiting for
+  restored SSH; do not restart experiments or duplicate compute.

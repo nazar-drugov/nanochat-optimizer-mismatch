@@ -1,0 +1,13 @@
+{
+  "inputs": {
+    "endpoint": "15014e6c97a28ba5ac1ba4f98a4fb10953d0732295a9d8e67541754e80ed43b9",
+    "mechanism": "f2845652eaec61a6c04f506f0b0c541d66c8670f1ee221b2902ef5e45493bb9b"
+  },
+  "outputs": {
+    "verified_matched_router_minima": "a2265b046ea6a81559e397fe1d3e6883ed63571f6f6f20efd490332343f354a7",
+    "matched_router_cells": "c8da10bc1860714911d1b1e01ac16d64f1a3e9a57df305e25f9f43262dd01ac6",
+    "paired_router_differences": "627b16186d35848a45caead6db1b940caacfba2c336fb50285f556332f5150b2",
+    "paired_router_seed_blocks": "d1061bf7b5ceac1c123c8ba72944edf391de8c9cabbdc8192582b04ad80466e5",
+    "matched_router_correlations": "0dca3af208baa4843b04baea430eba8dc5ca675965208680aea3c20dcc67bbbc"
+  }
+}

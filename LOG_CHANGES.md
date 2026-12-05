@@ -731,3 +731,11 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   gives 12,960 sparse-layer minima, 1,680 layer correlations, 1,440 D0 and
   1,128 D1 exact endpoint hard-route captures. Three statistical successors
   remain queued; no extra training.
+
+- 2026-12-04 19:16: ORCD ControlMaster socket disappeared; user alerted
+  immediately, no new auth attempted. Last verified 13/16 analysis tasks;
+  three statistical successors eligible. Ran unchanged c165774 model and
+  interval scripts locally on exact extracted CSVs; 21 model tables, full
+  minimum-F verification and 32,832 branch/interval/split references. [Milestone](reports/replicated_router_model_evidence.md)
+  includes full model-level evidence; document stats and remote accounting
+  remain pending. Hourly timer and watcher continue.

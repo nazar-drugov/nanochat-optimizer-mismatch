@@ -73,3 +73,7 @@ updated, re-export it here.
 - [Replicated per-layer, token and expert route evidence](replicated_router_token_expert.md)
   ([HTML](replicated_router_token_expert.html), Dec 4): ten-layer matched-F scatter,
   12,960 layer selections, exact adjacent token/expert diagnostics and coverage.
+- [Replicated model-level stability, balance and replay](replicated_router_model_evidence.md)
+  ([HTML](replicated_router_model_evidence.html), Dec 4): full matched router
+  correlations and paired effects; controlled temporal/horizon slopes and
+  held-out FT-stream prediction; signed replay with base-level heterogeneity.
