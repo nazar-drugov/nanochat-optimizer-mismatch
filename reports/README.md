@@ -77,3 +77,8 @@ updated, re-export it here.
   ([HTML](replicated_router_model_evidence.html), Dec 4): full matched router
   correlations and paired effects; controlled temporal/horizon slopes and
   held-out FT-stream prediction; signed replay with base-level heterogeneity.
+- [Consolidated full-cohort scientific evidence](replicated_router_mechanism_evidence.md)
+  ([HTML](replicated_router_mechanism_evidence.html), Dec 5): provisional
+  consolidated report answering the three questions. Complete verified endpoint,
+  router, model and matched-replay evidence; document-regression/remote accounting
+  explicitly pending restored SSH.

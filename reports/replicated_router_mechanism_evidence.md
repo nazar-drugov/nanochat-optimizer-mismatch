@@ -1,0 +1,175 @@
+# Optimizer mismatch, router instability, and forgetting — full replicated study
+
+**Evidence through December 4, 2026; provisional consolidation published December 5.** This report answers the three questions in [the experiment specification](../docs/report.tex) from the complete trained cohort and all verified saved-data analyses. All training is complete. Full document-level regressions and remote scheduler completion still await restored SSH; those results are not claimed here. This report will be updated when the missing output is verified.
+
+| Scientific question | Answer from the complete trained cohort |
+|---|---|
+| 1. Does mismatch worsen the learning–forgetting trade-off; does sparsity amplify it? | Yes on StarCoderData, for both pretraining optimizers and all four architectures. WikiText shows a Muon-base E4 reversal and near-zero E1 effect; mismatch is not universal. The effect need not involve routing (dense control) and is not monotonic in sparsity. |
+| 2. Does mismatch destabilize or unbalance routers, and do those statistics correlate with forgetting? | At the endpoint targets, mismatch increases base-route displacement in all 12 sparse optimizer/dataset cells. Multi-layer token displacement and expert retention are strong descriptive correlates of the mismatch gap; balance indicators are weaker and vary by dataset. Direct adjacent flips and prospective interval prediction are much less convincing. |
+| 3. Can restoring base routes causally reduce forgetting? | Yes in many evaluated states, but not universally. 22/24 sparse matched-endpoint cell means are positive; the adverse E8 SC Muon→AdamW mean is driven by base43. Same-weight replay is causal for inference at a fixed state, not a causal mediation estimate of mismatch or an intervention during training. |
+
+## Design and evidence coverage
+
+- 24 pretrained bases: E=1,4,8,16 × AdamW/Muon × seeds 42,43,44. E1 disables router losses; no nontrivial routes. Active parameter count is controlled by design, not every architectural property.
+- 1,440 selected fine-tuning endpoints: four optimizer pairs, two datasets, five horizons (SC60/240/960/1920/3200; WT60/240/720/1920/3200), 3 pretrained seeds and 3 paired FT seeds. Independent LR selection for each architecture × pretrain optimizer × FT optimizer × dataset × horizon on seed42 D₁, reused unchanged for 43/44. All 768 new replication endpoints and 1,590 continuation pilot branches exact W&B verified; 60 E16 WikiText seed44 endpoints run by Nazar. [Protocol](../PRETRAINING_PROTOCOL.md), [checkpoint registry](../CHECKPOINTS.md), [pretraining comparison](cross_sparsity_pretraining_replication.md).
+- Learning L = decrease in D₁ token-averaged negative log likelihood; forgetting F = increase in D₀ NLL. Pretraining LR-selection validation excludes D₀; D₁ is fine-tuning validation and learning measurement, not a separate independent test after LR selection. Raw losses are not top-1 accuracy (not saved).
+- 16,416 measured checkpoint references, 12,203 unique physical states; 2,559 clean seed42 LR-grid endpoints. All D₀ hard routes, 9,452 D₁ hard-route and rich-soft states (2,751 historical E8 state omissions). Study-wide uncertainty unit is a pretrained base, not a FT replicate, document, token, or layer; there are only three independent base blocks per architecture × PT optimizer. Report means and sample SD over three FT-seed-averaged bases; paired sign tests are exact and have minimum attainable two-sided p=.25. Document bootstrap/permutation intervals condition on trained models and do not increase the independent model sample size.
+
+## 1. Learning–forgetting trade-off
+
+Use the agreed endpoint targets ℓ₀=1.50 SC and .25 WT within full common support [1.4136,1.7039] and [.1728,.3679]. Each curve joins five separately decayed endpoints; minimize F subject to L≥ℓ₀ per FT seed, then aggregate FT and base seeds. Interpolate only between observed points, no extrapolation. Curves below display mean coordinates and error bars; their threshold intersections need not equal the means of seed-specific minima.
+
+### StarCoderData — ℓ₀=1.5
+Common learning support [1.4136, 1.7039]. Rows: pretraining optimizer. Columns: FT optimizer.
+
+**E=1**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.6705 ± 0.0786 | 0.7920 ± 0.0059 |
+| Muon | 0.9629 ± 0.0336 | 0.8595 ± 0.0017 |
+
+**E=4**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.6518 ± 0.0158 | 0.7872 ± 0.0201 |
+| Muon | 0.9492 ± 0.0445 | 0.6621 ± 0.0161 |
+
+**E=8**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.6270 ± 0.0414 | 0.7845 ± 0.0219 |
+| Muon | 0.9492 ± 0.0683 | 0.6900 ± 0.0507 |
+
+**E=16**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.6661 ± 0.0920 | 0.8674 ± 0.0454 |
+| Muon | 0.7751 ± 0.0179 | 0.6755 ± 0.0054 |
+
+![StarCoderData endpoint trade-off](../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_starcoderdata.png)
+
+### WikiText-103 — ℓ₀=0.25
+Common learning support [0.1728, 0.3679]. Rows: pretraining optimizer. Columns: FT optimizer.
+
+**E=1**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.2165 ± 0.0030 | 0.2511 ± 0.0099 |
+| Muon | 0.2598 ± 0.0071 | 0.2559 ± 0.0108 |
+
+**E=4**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.1943 ± 0.0022 | 0.2320 ± 0.0034 |
+| Muon | 0.1953 ± 0.0050 | 0.2064 ± 0.0240 |
+
+**E=8**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.2053 ± 0.0034 | 0.2266 ± 0.0040 |
+| Muon | 0.2423 ± 0.0017 | 0.1906 ± 0.0023 |
+
+**E=16**
+
+| PT ↓ / FT → | AdamW | Muon |
+|---|---:|---:|
+| AdamW | 0.2040 ± 0.0146 | 0.2587 ± 0.0101 |
+| Muon | 0.2161 ± 0.0061 | 0.1863 ± 0.0049 |
+
+![WikiText-103 endpoint trade-off](../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_wikitext103.png)
+
+![Matched forgetting across sparsities](../results/replicated_endpoint_evidence/derived/matched_forgetting_by_sparsity.png)
+
+**Interpretation:** all 24 paired base means on SC have positive mismatch gaps; AdamW-pretrained gaps grow descriptively .1215→.1355→.1575→.2013 with E, whereas Muon-pretrained gaps .1034→.2871→.2591→.0996 are nonmonotonic. WT AdamW bases show positive gaps in all 12 paired base means. WT Muon base E1 +.0039 (mixed signs), E4 −.0112 (2/3 negative), E8 +.0518 and E16 +.0298 (3/3 positive). The dense result excludes the notion that routing is necessary; E effects are not causal isolation of routing. All 144 SC paired runs learn more at 3200 than 1920, while 132/144 WT pairs learn less (E1 27, E4 33, E8/E16 36 each). This is real endpoint deterioration, not a plotting error or proof each within-run curve deteriorates.
+
+The within-run estimand is distinct: minimize F at the lower agreed threshold 1.00 SC/.12 WT across measured states of each scheduled run (including intermediate, not always LR-decayed points). 39/40 cross-architecture/dataset/horizon cohorts support it; E1 WT60 fails common support (.11474). SC Muon-base T60 reverses at E1/4/8, and SC AdamW-base E1 T≥240 reverses (~−.09). WT AdamW-base T240 and T720 reverse at all E, whereas WT Muon-base T≥240 is positive. No cherry-picking, no mixed estimands.
+
+![SC within-run F](../results/router_mechanism/replicated/within-run/within_run_F_starcoderdata.png)
+![WT within-run F](../results/router_mechanism/replicated/within-run/within_run_F_wikitext103.png)
+
+[Complete endpoint report and raw losses](replicated_endpoint_evidence.md) · [Within-run report and individual minima](replicated_within_run_and_replay.md).
+
+## 2. Stability, balance, and forgetting
+
+Base displacement = fraction of D₀ hard expert assignments differing from base, per layer; adjacent flip = assignments differing between consecutive actual measured states. MaxVio = E × maximum load − 1; load TV = marginal redistribution, not reassignment. Macro retention = average expert's fraction of original tokens retained. Cumulative training load CV is not validation imbalance. Soft gate drift is unavailable for historical E8, so no misleading all-E soft correlation is reported from varying cohorts.
+
+At the matched endpoint minima, all six sparse optimizer-switch cells in each dataset have increased D₀ displacement, and 17/18 paired base means per dataset are positive; MaxVio increases in 15/18 SC and 11/18 WT base means. Even when WT E4 Muon-base forgets less, displacement rises. In the E16 Muon-base arms the mean increase is tiny (+.8/+.4 percentage points on SC/WT).
+
+### Cross-condition correlations at fixed learning
+
+Mean ± SD of three base-block Spearman correlations, calculated within base over 12 sparse optimizer/sparsity cell means for absolute F or six paired differences for ΔF:
+
+| D₀ metric | SC F | SC ΔF | WT F | WT ΔF |
+|---|---:|---:|---:|---:|
+| Base displacement | .543±.169 | .829±.099 | .380±.269 | .657±.099 |
+| MaxVio | .212±.150 | .143±.057 | .219±.192 | .371±.198 |
+| Marginal load TV | .273±.225 | .181±.231 | .319±.196 | .333±.132 |
+| Churn | .655±.157 | .695±.132 | .382±.250 | .562±.144 |
+| Tokens displaced ≥2 layers | .492±.081 | .924±.033 | .382±.280 | .638±.087 |
+| Macro expert retention | −.531±.143 | −.848±.087 | −.380±.269 | −.657±.099 |
+| Cumulative training-load CV | −.317±.087 | .086±.206 | −.040±.099 | −.238±.165 |
+| Expert movement, base-weighted | .091±.183 | .067±.087 | .350±.128 | .714±.000 |
+
+The data favor assignment disruption as a **correlate**, not causal identification. Per-layer instability and MaxVio are heterogeneous: median of layer-specific mean ρ for SC paired ΔF is .429 vs .010, WT .543 vs .352. The per-layer scatter plots requested in the spec are in the [layer, token and expert supplement](replicated_router_token_expert.md), with all 1,680 per-layer correlations for endpoint and within-run minima and exact seed SDs.
+
+![Per-layer Spearman associations](../results/router_mechanism/replicated/layers/layer_spearman.png)
+
+### Temporal checks are less convincing
+
+To reduce cumulative-progress confounding, model ΔF at actual adjacent intervals using ΔL, run intercepts and interval identity, exclude transition and base-first intervals. For 180 per-base/horizon fits per dataset, SC displacement-change slopes are positive in 148/180 (median +.05444 nats per .1 change); WT 103/180 (+.00166). Adjacent flip slopes 103/180 and 87/180 (medians +.01192, −.00013); MaxVio-change slopes 98/180 and 100/180 (medians +.00043, +.00029). Held-out FT stream predictions improve with adjacent flips only 253/540 and 260/540, essentially no median improvement. Lagged adjacent flips have negative median slopes in both corpora; lagged displacement slopes weak +.00203 SC/−.00191 WT. Do not equate a high endpoint correlation with temporal prediction.
+
+Across separately decayed selected-LR horizons, control ΔL and horizon-pair identity. Base displacement slopes positive 29/36 SC and 21/36 WT (median +.11818 and +.01383). On seed42 same-LR grid comparisons, 10/12 SC and 5/12 WT (median +.24052 and −.00989); weaker balance associations. The dataset effect is important.
+
+![Temporal and held-out tests](../results/router_mechanism/replicated/model/displacement_slopes_and_prediction.png)
+
+At SC960/WT720 all sparse cells have complete hard-route data. Mismatch increases multi-layer displacement and terminal adjacent-any-layer flips in 12/18 paired SC and 18/18 WT base means, but F rises in only 9/18 and 14/18 respectively at equal steps. Muon FT has lower cumulative training load CV than AdamW FT in 258/270 SC and 190/270 WT base/FT seed/horizon pairs. Those pairs share model and prefix structure; do not treat them as independent tests. [Full model report](replicated_router_model_evidence.md) · [Exact all-checkpoint adjacent flips](../results/router_mechanism/replicated/interval-export.csv.gz) · [Token/expert metrics](replicated_router_token_expert.md).
+
+### Conditional document-level evidence
+
+The full-cohort document extraction and joint threshold bootstrap finished successfully. The final multivariate document-level regression/permutation job is not yet accessible owing to the SSH outage. We therefore retain the previously verified **partial-cohort** result only as context: token-weighted displacement correlated with document forgetting, but results were sensitive to document versus token weighting and most association was with fixed-route loss. See the [November 29 partial-cohort report](router_mechanism_evidence.md#2-router-stability-balance-and-forgetting). This is not a result for the complete three-base grid; do not merge its evidence with the tables above.
+
+## 3. Causal intervention: replay
+
+For each actual fitted state, force the base model's hard expert choices on identical D₀ prefixes, hold current weights fixed and retain current soft gates. R = natural loss − replay loss and W = replay loss − base loss, so F=R+W. R is a signed causal effect of the implemented intervention at that state, not an estimate of a training-time router freeze, balance intervention, or causal mediation of optimizer mismatch. Reverse-order replay at pretrained weights can allocate route/weight interaction differently.
+
+| Dataset | E | A→A R | A→M R | M→A R | M→M R |
+|---|---:|---:|---:|---:|---:|
+| SC | 4 | .0397 ± .0024 | .0450 ± .0020 | .1241 ± .0042 | .0500 ± .0076 |
+| SC | 8 | .0394 ± .0019 | .0459 ± .0023 | **−.1681 ± .4629** | .0518 ± .0106 |
+| SC | 16 | .0211 ± .0216 | .0106 ± .0542 | .0758 ± .0031 | .0604 ± .0036 |
+| WT | 4 | .0078 ± .0011 | .0084 ± .0007 | .0138 ± .0013 | .0061 ± .0003 |
+| WT | 8 | .0099 ± .0027 | .0104 ± .0017 | .0190 ± .0068 | .0067 ± .0025 |
+| WT | 16 | **−.0099 ± .0350** | .0032 ± .0219 | .0153 ± .0006 | .0084 ± .0002 |
+
+Dense E1: all R exactly zero. In 22/24 sparse cells the mean is positive, but variation across bases matters; conditional interval significance is not independent-model significance. For SC E8 M→A, base-specific R = +.1026, −.7026, +.0957; it is seed 43's 960-step mean R = −1.1779 over its three FT seeds that makes the 240–960 interpolated minimum adverse. Reverse-order R₀ (changing hard routes at pretrained rather than fine-tuned weights) is +.8915 at that matched seed43 minimum, illustrating order dependence. At actual 1920/3200 endpoints the E8 M→A switch reduces R relative to M→M across all three bases, as the earlier [saved-state replay analysis](router_mechanism_evidence.md#what-route-replay-establishes-causally) showed. WT E16 A→A is driven negative by seed44 (base R +.0123,+.0082,−.0502). The ratio of cell-mean R to cell-mean F ranges from approximately −17.7% to +13.1% on SC and −4.8% to +7.8% on WT; a small positive share does not make routing necessary for mismatch. [Full F/R/W cells and seed statistics](../results/router_mechanism/replicated/matched-router/matched_router_cells.csv), [all exact minimum brackets including reverse-order](../results/router_mechanism/replicated/model/matched_learning_minima.csv), [joint resampled conditional intervals](replicated_within_run_and_replay.md).
+
+![Matched replay with conditional document intervals](../results/router_mechanism/replicated/threshold-bootstrap/matched_replay_conditional.png)
+
+The simultaneous D₀/D₁ paired document bootstrap (10,000 draws) reselects the minimum-F bracket for each draw at the fixed target, conditional on the same fitted models. Every SC mismatch contrast remains positive under conditional 95% intervals; WT E4 Muon-base remains negative (−.0112 [−.0204,−.0003]), WT E1 Muon-base uncertain (+.0039 [−.0163,+.0275]). At the primary targets, minimum paired support fraction .9837 (SC E1 AdamW), all others 1.0. E8 SC M→A has conditional R interval [−.2682,−.0602]; WT E16 A→A [−.0122,−.0076]. These conditional intervals cannot establish that the sign of adverse replay generalizes to new models: both means driven by a single pretrained base, while the matched R of the other two bases is positive. The largest positive share, SC E4 M→A, R/F≈13.1%; its additional R under switching +.0742 accounts for approximately .0742/.2871=25.8% of the matched-learning ΔF under this particular signed decomposition, not a universal causal mediation share.
+
+The actual same-step E8 SC Muon-pretrained replay counterexample was verified in the earlier full-E8 analysis: 1,920 and 3,200 switched checkpoints have lower R than matched checkpoints across all three base seeds, and reverse-order contrasts have the opposite sign at 3,200. The full-cohort matched endpoint bootstrap above is verified. The remaining per-checkpoint conditional document replay trajectory intervals await access; no new intervention is implied.
+
+### Scientific conclusion and limitations
+
+- The optimizer mismatch phenomenon extends to MoE models, but is not exclusively MoE-specific, and cannot be summarized by a universal sparsity or training-length law. The dense result is a necessary control.
+- More displaced hard-route assignments are a reproducible feature of mismatch at the matched endpoint thresholds. Multi-layer displacement and expert retention show the strongest paired associations; load imbalance and adjacent instability provide less consistent evidence. Temporal/held-out tests do not support a strong universal router-based predictive mechanism.
+- The same-state hard-route intervention establishes a signed causal effect on validation loss, but the effect is state and base dependent and may be harmful. It does not isolate the training-time causal effect of stability, balance or optimizer mismatch itself; expert movement, soft gate probabilities and hidden representations remain coupled. Do not call W purely expert-weight forgetting or interpret R/F as a unique mediated fraction.
+- With only three independently pretrained bases per condition, use descriptive base SDs, paired sign patterns, and conditional document tests. No claim of definitive population-level significance from many tokens or FT runs. The LR selection is conditional on D₁ and the same validation sample is used to quantify learning. Alternate estimands/thresholds are shown, including reversals and unsupported groups.
+- Retention policy intentionally saved rich intermediate evaluation evidence rather than weights/optimizer state at every FT checkpoint. No new counterfactual forward pass is needed for these saved replay tests, but new interventions or complete historical soft metrics would require further approved work and storage. 
+
+## Evidence index
+
+- [Full endpoint report](replicated_endpoint_evidence.html) and [1,440 raw endpoints](../results/replicated_endpoint_evidence/derived/selected_endpoints.csv), [288 exact minimum-F brackets](../results/replicated_endpoint_evidence/derived/matched_selections.csv).
+- [Within-run minima and conditional replay](replicated_within_run_and_replay.html); [threshold bootstrap](../results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_switches.csv).
+- [Per-layer scatter and token/expert results](replicated_router_token_expert.html); [all exact adjacent intervals](../results/router_mechanism/replicated/interval-export.csv.gz); [layer-specific correlations](../results/router_mechanism/replicated/layers/matched_layer_correlations.csv).
+- [Model-level associations](replicated_router_model_evidence.html); [matched-router cells](../results/router_mechanism/replicated/matched-router/matched_router_cells.csv), [matched-router correlations](../results/router_mechanism/replicated/matched-router/matched_router_correlations.csv), [paired router changes](../results/router_mechanism/replicated/matched-router/paired_router_seed_blocks.csv), [within-run controlled slopes](../results/router_mechanism/replicated/model/within_run_slopes.csv), [horizon slopes](../results/router_mechanism/replicated/model/horizon_slopes.csv).
+- [Checkpoint registry](../CHECKPOINTS.md), [source and route reduction provenance](../results/router_mechanism/replicated/token_expert_provenance.json), [model provenance](../results/router_mechanism/replicated/local_model_provenance.json).
+
+**Operational status:** training 1,440/1,440 selected endpoints, all 24 bases and all 1,590 long-pilot branches complete; cluster analysis 13/16 tasks last verified complete before SSH loss (December 4 19:16 Eastern). The same reviewed model and interval export ran locally and passed independent numeric audits; the last remote model, interval and conditional document jobs were queued. Hourly monitoring remains active. No unverified job completion is asserted.

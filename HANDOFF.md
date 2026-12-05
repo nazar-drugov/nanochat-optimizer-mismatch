@@ -540,3 +540,10 @@ data and eval-set SHA-256s) and `result.json` (status and summary). Fine-tuning 
   fully verified; only remote accounting and full document statistics remain
   before final consolidated report. Hourly monitor continues while waiting for
   restored SSH; do not restart experiments or duplicate compute.
+
+- **Provisional consolidated report, December 5 10:17 Eastern.**
+  [HTML](reports/replicated_router_mechanism_evidence.html) / [MD](reports/replicated_router_mechanism_evidence.md)
+  integrates all independently verified full-cohort scientific results. Clearly
+  marks document regressions and remote accounting as unavailable during the
+  ongoing SSH outage. No additional training required. Hourly monitor active;
+  finalize only when SSH restored and remaining job/output verification succeeds.
