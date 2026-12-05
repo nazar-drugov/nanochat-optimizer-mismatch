@@ -77,4 +77,4 @@ Dense E1: all R exactly zero. In 22/24 sparse cells the mean is positive, but va
 
 ![Conditional replay](../results/router_mechanism/replicated/threshold-bootstrap/matched_replay_conditional.png)
 
-**Pending:** complete cluster accounting and retrieve the full conditional document-level fits and replay trajectory intervals. These will be included in the consolidated three-question report; do not mistake this milestone for a finished document-analysis audit.
+**Subsequent completion (Dec 5):** remote model and interval jobs were verified against all 27 local output files; all agreed exactly or to floating-point precision. Final document analysis and accounting are complete. See the [document inference report](replicated_document_inference.md) and [final consolidation](replicated_router_mechanism_evidence.md).

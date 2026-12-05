@@ -547,3 +547,18 @@ data and eval-set SHA-256s) and `result.json` (status and summary). Fine-tuning 
   marks document regressions and remote accounting as unavailable during the
   ongoing SSH outage. No additional training required. Hourly monitor active;
   finalize only when SSH restored and remaining job/output verification succeeds.
+
+- **Final scientific workflow complete, December 5 18:20 Eastern.**
+  SSH restored, all sixteen analysis tasks exited 0:0 after docstats retry
+  31816309, no jobs remain. Initial docstats 31663460 failed preflight on
+  node-local device numbers, all other 16,416 ordered fields matched;
+  reviewed/tested guard ab99284 repaired it without changing science.
+  Remote 27 model/interval files agree with locally audited data bytewise
+  (20) or numeric precision (7). Five conditional document tables transferred
+  and verified, including 8,208 replay trajectory rows and 12,672 FE fits.
+  [Final consolidated report](reports/replicated_router_mechanism_evidence.html)
+  and [document inference](reports/replicated_document_inference.md).
+  All 24 bases, 1,440 selected endpoints and 2,358 continuation-pilot/replica
+  records verified. Stop hourly compute timer after final report publication;
+  persistent collaboration watcher stays active. Further experiments require
+  new explicit scientific intent/plan, not implied continuation.

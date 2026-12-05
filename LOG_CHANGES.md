@@ -751,3 +751,14 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   strict field comparison allowing only decimal device differences. 12
   targeted tests and independent review passed. Retry only original
   document-statistics analysis, preserving input archives and code pin.
+
+- 2026-12-05 18:20 Eastern: SSH restored; retry 31816309 completed 0:0
+  (6m07s) and all sixteen planned scientific analysis tasks now accounted
+  for. Five final document CSVs transferred and SHA verified; 294,464
+  association rows, 92,020 bins, 12,672 FE results, 288 permutation rows,
+  8,208 trajectory rows. Coverage/decomposition and replay scalar checks
+  passed. [Full document milestone](reports/replicated_document_inference.md)
+  and [final consolidated report](reports/replicated_router_mechanism_evidence.md).
+  Long SC adverse replay in 23/36 sparse base-cells at 3,200, WT only2/36;
+  document displacement–forgetting associations strongly weighting dependent.
+  All training and analysis complete; no remaining scientific compute.

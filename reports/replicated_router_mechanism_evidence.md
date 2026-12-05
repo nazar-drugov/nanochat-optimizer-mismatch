@@ -1,6 +1,6 @@
 # Optimizer mismatch, router instability, and forgetting — full replicated study
 
-**Evidence through December 4, 2026; provisional consolidation published December 5.** This report answers the three questions in [the experiment specification](../docs/report.tex) from the complete trained cohort and all verified saved-data analyses. All training is complete. Full document-level regressions and remote scheduler completion still await restored SSH; those results are not claimed here. This report will be updated when the missing output is verified.
+**Final verified evidence, December 5, 2026.** This report answers the three questions in [the experiment specification](../docs/report.tex) using all trained cohorts and verified saved-data analyses, including the complete conditional document statistics. All training and all sixteen planned analysis tasks have completed successfully after recovery of one document-statistics preflight failure.
 
 | Scientific question | Answer from the complete trained cohort |
 |---|---|
@@ -133,7 +133,19 @@ At SC960/WT720 all sparse cells have complete hard-route data. Mismatch increase
 
 ### Conditional document-level evidence
 
-The full-cohort document extraction and joint threshold bootstrap finished successfully. The final multivariate document-level regression/permutation job is not yet accessible owing to the SSH outage. We therefore retain the previously verified **partial-cohort** result only as context: token-weighted displacement correlated with document forgetting, but results were sensitive to document versus token weighting and most association was with fixed-route loss. See the [November 29 partial-cohort report](router_mechanism_evidence.md#2-router-stability-balance-and-forgetting). This is not a result for the complete three-base grid; do not merge its evidence with the tables above.
+The full-cohort analysis removes document and checkpoint fixed effects and uses 10,000 shared document-cluster multiplier draws, conditional on the trained model states. There are 1,367 scored D₀ documents. Median F slope per .1 of displacement, with positive design × base coefficients in parentheses:
+
+| Comparison | SC token-weighted | SC equal document | WT token-weighted | WT equal document |
+|---|---:|---:|---:|---:|
+| All-horizon levels | +.3501 (36/36) | −.1739 (11/36) | +.1633 (35/36) | +.4268 (20/36) |
+| Increment | +.1161 (36/36) | +.0023 (19/36) | +.0235 (35/36) | −.0095 (18/36) |
+| Switch minus match | +.1259 (18/18) | +.0501 (13/18) | +.0114 (15/18) | −.1893 (6/18) |
+
+Token-weighted displacement is strongly associated with forgetting of the same documents, particularly on StarCoderData, but the equal-document estimand is much less consistent. For level fits, median R slopes are only +.0271 SC/+.0149 WT, while W slopes are +.3127/+.1480; the associations mostly track fixed-hard-route forgetting, not replay recovery. At the original endpoint, the median within-state Spearman association is .0441 SC and .1827 WT. The seed42 conditional permutation Holm family rejects at .05 in 10/12 SC and 11/12 WT settings (including negatives); later seed results are descriptive, not additional family-adjusted tests. Actual adjacent document flip slopes are positive in 33/36 SC and 18/36 WT incremental fits. Expert movement has positive incremental slopes in 14/36 SC and 30/36 WT; cumulative training-load exposure only 5/36 and 2/36. These are within-document, conditionally measured associations, not causal weight or balance interventions.
+
+![Conditional document displacement associations](../results/router_mechanism/replicated/documents-model/document_displacement_weighting.png)
+
+[Full document report with all fits, permutation results and supporting evidence](replicated_document_inference.md).
 
 ## 3. Causal intervention: replay
 
@@ -154,7 +166,11 @@ Dense E1: all R exactly zero. In 22/24 sparse cells the mean is positive, but va
 
 The simultaneous D₀/D₁ paired document bootstrap (10,000 draws) reselects the minimum-F bracket for each draw at the fixed target, conditional on the same fitted models. Every SC mismatch contrast remains positive under conditional 95% intervals; WT E4 Muon-base remains negative (−.0112 [−.0204,−.0003]), WT E1 Muon-base uncertain (+.0039 [−.0163,+.0275]). At the primary targets, minimum paired support fraction .9837 (SC E1 AdamW), all others 1.0. E8 SC M→A has conditional R interval [−.2682,−.0602]; WT E16 A→A [−.0122,−.0076]. These conditional intervals cannot establish that the sign of adverse replay generalizes to new models: both means driven by a single pretrained base, while the matched R of the other two bases is positive. The largest positive share, SC E4 M→A, R/F≈13.1%; its additional R under switching +.0742 accounts for approximately .0742/.2871=25.8% of the matched-learning ΔF under this particular signed decomposition, not a universal causal mediation share.
 
-The actual same-step E8 SC Muon-pretrained replay counterexample was verified in the earlier full-E8 analysis: 1,920 and 3,200 switched checkpoints have lower R than matched checkpoints across all three base seeds, and reverse-order contrasts have the opposite sign at 3,200. The full-cohort matched endpoint bootstrap above is verified. The remaining per-checkpoint conditional document replay trajectory intervals await access; no new intervention is implied.
+The complete replay-trajectory results strengthen the long-horizon counterexample. At the actual endpoints, pointwise paired document 95% intervals identify adverse replay in 0/36, 1/36, 4/36, 8/36 and **23/36** sparse StarCoderData optimizer × E × base cells at 60,240,960,1920,3200. On WikiText the same counts are 1/36, 2/36, 2/36, 2/36, 2/36. Helpful replay is overwhelmingly typical on WikiText but becomes a minority on long StarCoderData runs. These are conditional intervals, not a binomial test over independent models.
+
+![Signed actual-endpoint replay by horizon](../results/router_mechanism/replicated/documents-model/replay_by_horizon.png)
+
+At E8 SC Muon-base 3,200, switched-minus-matched R is −.7385, −1.5321, −.0780 across bases 42–44, with reverse-order contrasts +.8493,+.8253,+.3244. All six conditional intervals exclude zero. Total forgetting gaps are small (−.0017,+.0349,−.0045), demonstrating interaction rather than a unique mediation fraction. [Full trajectory data and uncertainty](replicated_document_inference.md).
 
 ### Scientific conclusion and limitations
 
@@ -162,7 +178,7 @@ The actual same-step E8 SC Muon-pretrained replay counterexample was verified in
 - More displaced hard-route assignments are a reproducible feature of mismatch at the matched endpoint thresholds. Multi-layer displacement and expert retention show the strongest paired associations; load imbalance and adjacent instability provide less consistent evidence. Temporal/held-out tests do not support a strong universal router-based predictive mechanism.
 - The same-state hard-route intervention establishes a signed causal effect on validation loss, but the effect is state and base dependent and may be harmful. It does not isolate the training-time causal effect of stability, balance or optimizer mismatch itself; expert movement, soft gate probabilities and hidden representations remain coupled. Do not call W purely expert-weight forgetting or interpret R/F as a unique mediated fraction.
 - With only three independently pretrained bases per condition, use descriptive base SDs, paired sign patterns, and conditional document tests. No claim of definitive population-level significance from many tokens or FT runs. The LR selection is conditional on D₁ and the same validation sample is used to quantify learning. Alternate estimands/thresholds are shown, including reversals and unsupported groups.
-- Retention policy intentionally saved rich intermediate evaluation evidence rather than weights/optimizer state at every FT checkpoint. No new counterfactual forward pass is needed for these saved replay tests, but new interventions or complete historical soft metrics would require further approved work and storage. 
+- Retention policy intentionally saved rich intermediate evaluation evidence rather than weights/optimizer state at every FT checkpoint. No new counterfactual forward pass is needed for these saved replay tests, but new interventions or complete historical soft metrics would require further approved work and storage.
 
 ## Evidence index
 
@@ -172,4 +188,6 @@ The actual same-step E8 SC Muon-pretrained replay counterexample was verified in
 - [Model-level associations](replicated_router_model_evidence.html); [matched-router cells](../results/router_mechanism/replicated/matched-router/matched_router_cells.csv), [matched-router correlations](../results/router_mechanism/replicated/matched-router/matched_router_correlations.csv), [paired router changes](../results/router_mechanism/replicated/matched-router/paired_router_seed_blocks.csv), [within-run controlled slopes](../results/router_mechanism/replicated/model/within_run_slopes.csv), [horizon slopes](../results/router_mechanism/replicated/model/horizon_slopes.csv).
 - [Checkpoint registry](../CHECKPOINTS.md), [source and route reduction provenance](../results/router_mechanism/replicated/token_expert_provenance.json), [model provenance](../results/router_mechanism/replicated/local_model_provenance.json).
 
-**Operational status:** training 1,440/1,440 selected endpoints, all 24 bases and all 1,590 long-pilot branches complete; cluster analysis 13/16 tasks last verified complete before SSH loss (December 4 19:16 Eastern). The same reviewed model and interval export ran locally and passed independent numeric audits; the last remote model, interval and conditional document jobs were queued. Hourly monitoring remains active. No unverified job completion is asserted.
+- [Full conditional document inference](replicated_document_inference.md), [fixed effects](../results/router_mechanism/replicated/documents-model/document_fixed_effects.csv), [permutations](../results/router_mechanism/replicated/documents-model/document_permutations.csv), [replay trajectories](../results/router_mechanism/replicated/documents-model/document_replay_trajectory.csv).
+
+**Operational status:** all 24 pretrained bases, 1,440 selected endpoints, 1,590 new continuation-pilot branches and 768 new replica endpoints are complete and verified. All sixteen scientific analysis tasks exited 0:0 after the docstats identity-guard recovery; remote model and interval outputs agreed with the independently audited local copy exactly or to numerical precision. Five document-statistics tables match remote SHA-256, full coverage and the scalar replay/decomposition checks. No training or analysis jobs remain.

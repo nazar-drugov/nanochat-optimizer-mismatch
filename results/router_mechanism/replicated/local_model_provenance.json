@@ -40,5 +40,42 @@
   "n_physical_split_intervals": 21655,
   "n_grid_endpoints": 2559,
   "n_branch_interval_split_refs": 32832,
-  "remote_validation_pending": true
+  "remote_validation_pending": false,
+  "remote_output_sha256": {
+    "model/heldout_ft_prediction.csv": "419ed47aa45c775911caf422cae3a3c03b5a909ef444dd5544d2ac63b0af8ee1",
+    "model/horizon_base_signs.csv": "7f78687887c22e9a18058593f4fffc56a4812e57a5f179a2ef455e0a1193f52a",
+    "model/horizon_differences.csv": "e05aebd66ed5b68583a8745f3d915ef6fd3f70990332d392da8e93b0e9143333",
+    "model/horizon_slopes.csv": "6360595d865059a6cb7ac785e964eda03f2819b8781408693971e75e4bd3258d",
+    "model/individual_correlations.csv": "e278ab4807ac605c9179c88d70a6866707c59d557eb4f9891162f1baecc6a49b",
+    "model/intervals.csv": "229bd0699de2797bb42a72432e44ee3443b87f6d53c7b0757c76be5693551857",
+    "model/learning_crossings.csv": "7712a70b691462f7eaf164479edd96ea5524fe1b465050bf892d0600fe162443",
+    "model/lr_grid_differences.csv": "78f555e2ccf95cfc1b7ad5657dfb00c42396e56f368f1a7eab0d839b4273067d",
+    "model/lr_grid_slopes.csv": "80486b65113bc87c723a45e4cdd79300a553a03ccb3f8d723faf22141208c713",
+    "model/matched_learning_minima.csv": "f2845652eaec61a6c04f506f0b0c541d66c8670f1ee221b2902ef5e45493bb9b",
+    "model/mismatch_integrated_learning.csv": "f2f66441aac36f43241e2593ecf767f85e6de255ac258e8ed2101d657e69b979",
+    "model/mismatch_integrated_learning_seed_blocks.csv": "baefb6bf14ab09ddb2c82328df5d1841d62f68ca1e228e6d8fc4922a5992ca73",
+    "model/mismatch_learning.csv": "39be451a93166c919e9108daf3dca7b9a7eac8ddc50d18d28cd40d7cf421c61b",
+    "model/mismatch_learning_seed_blocks.csv": "a34e98c2d9c20d0fc7f91bedffe46e0e424dc0b4bab2428e9adb06c0c9d642a3",
+    "model/mismatch_minimum_forgetting.csv": "3a8999805da927b4baf4c73e09938f5b48a2965e97010695c1f9880517e9143f",
+    "model/mismatch_minimum_forgetting_seed_blocks.csv": "1cef82a9dc800bee188a7e970028c58c29d82376f06a87142fce8a1a66d26c51",
+    "model/mismatch_step_seed_blocks.csv": "9ad8c310d4b5d2ce1f855b8ef2a2b6c3bde81aa5633da351ef57d59b90162341",
+    "model/mismatch_steps.csv": "9cd1637d734b89969a6e453aad767a2d995d4f742c910bb2892ec59fed7af05a",
+    "model/mismatch_steps_slopes.csv": "2200bbf9e26fd1b2a41bbe78964a85c9c478e6b44971dfb9f520f94ac22bb1c8",
+    "model/within_run_base_signs.csv": "88ec5add7bdb31f5b5cac044834968906e98eed5f65d2f0d0ba2f5af5cf197a8",
+    "model/within_run_slopes.csv": "53fe499d89cfc4e10d67b325aca47168260c3020b87d478bdee91676ed23289a",
+    "matched-router/matched_router_cells.csv": "c8da10bc1860714911d1b1e01ac16d64f1a3e9a57df305e25f9f43262dd01ac6",
+    "matched-router/matched_router_correlations.csv": "0dca3af208baa4843b04baea430eba8dc5ca675965208680aea3c20dcc67bbbc",
+    "matched-router/paired_router_differences.csv": "627b16186d35848a45caead6db1b940caacfba2c336fb50285f556332f5150b2",
+    "matched-router/paired_router_seed_blocks.csv": "d1061bf7b5ceac1c123c8ba72944edf391de8c9cabbdc8192582b04ad80466e5",
+    "matched-router/verified_matched_router_minima.csv": "a2265b046ea6a81559e397fe1d3e6883ed63571f6f6f20efd490332343f354a7",
+    "interval-export.csv.gz": "177e4829394490a685b99278af30a3bf014955a4e729651ed9bfcf042cf1cffa"
+  },
+  "remote_verification": {
+    "files": 27,
+    "byte_exact": 20,
+    "numeric_precision": 7,
+    "maximum_coefficient_absolute_error": 9.664491429361988e-14,
+    "maximum_diagnostic_condition_number_absolute_error": 3.673505943879718e-12,
+    "accounting": "model31663459 and intervals31663462 COMPLETED0:0"
+  }
 }

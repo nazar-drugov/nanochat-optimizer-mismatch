@@ -78,7 +78,11 @@ updated, re-export it here.
   correlations and paired effects; controlled temporal/horizon slopes and
   held-out FT-stream prediction; signed replay with base-level heterogeneity.
 - [Consolidated full-cohort scientific evidence](replicated_router_mechanism_evidence.md)
-  ([HTML](replicated_router_mechanism_evidence.html), Dec 5): provisional
-  consolidated report answering the three questions. Complete verified endpoint,
-  router, model and matched-replay evidence; document-regression/remote accounting
-  explicitly pending restored SSH.
+  ([HTML](replicated_router_mechanism_evidence.html), Dec 5): final consolidated report answering the three questions with complete verified
+  endpoint, router, model, matched-replay and conditional document evidence.
+  All sixteen scientific analysis tasks accounted for.
+
+- [Full-cohort conditional document inference](replicated_document_inference.md)
+  ([HTML](replicated_document_inference.html), Dec 5): weighting-sensitive
+  conditional slopes, stratified permutations, replay trajectories across all
+  horizons, and verified completion of the final analysis task.

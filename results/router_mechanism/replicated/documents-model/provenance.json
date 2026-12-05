@@ -1,0 +1,142 @@
+{
+  "scientific_code_pin": "c165774102b4f2b9225c0243d2ac0a6c5f10a1e0",
+  "identity_guard_pin": "ab99284",
+  "remote_root": "/home/hgo/jobs/router-mechanism-replicated-20261204",
+  "failed_preflight_job": "31663460",
+  "retry_job": "31816309",
+  "guard_verified_references": 16416,
+  "conditional_draws": 10000,
+  "n_docs": 1367,
+  "n_scored_tokens": 1047614,
+  "sparse_physical_states": 9202,
+  "output_rows": {
+    "document_state_associations": 294464,
+    "document_displacement_bins": 92020,
+    "document_fixed_effects": 12672,
+    "document_permutations": 288,
+    "document_replay_trajectory": 8208
+  },
+  "input_sha256": {
+    "selected-meta/states.csv": "991e3c6035f8ed6b35383507ef04b4a2f3f698a3b7c8a3df99dcea0dcbbf2406",
+    "selected-docs/states.csv": "516ea7ae9b36f57ad5529a504fd8c3eb74e82bbf160f707db45405d6c4d27004",
+    "selected-docs/documents_d0.npz": "8ba52a7c76b04736b6c1667943ff5ee3c6f36977d0d374a458c286f433768461",
+    "selected-docs/documents_d1_starcoderdata.npz": "a790493a3fd88c81af037835ed4e51af11259fe47ac7fed83cdaa519c2fecad6",
+    "selected-docs/documents_d1_wikitext103.npz": "d1b7f5b306550407d0da6ed94f07f1a4b0ffeecb75ef05fe1d4ef6a4511bac85",
+    "combined/document_router.npz": "13fe800deb0870e6b6bc8659d65cd9b7a998c0d5f503680fba5905debbf57eb4",
+    "retry-docstats.sh": "a62e2e92e0e2fce0bb54fbb07dc58d552ddd620732385fa39f03636c14ec064f",
+    "verify_router_extract_identity.py": "7c40dda3957d44127636c3aa15559bae8711063141a2bc59b3c61f8248aa7286"
+  },
+  "output_sha256": {
+    "documents-model/document_displacement_bins.csv": "0b0081b5cc58890c02de3d261451942234ac39711f8c833fd689dd29fd77d852",
+    "documents-model/document_fixed_effects.csv": "0a77dfdf11a7b815c2c3df4403f5df568cac8b0647c7b9039bed5e665214eba6",
+    "documents-model/document_permutations.csv": "60b1f3c447dc371f5e427dedc771c276d11bd26b7996f6ccd2a768fde087ff57",
+    "documents-model/document_replay_trajectory.csv": "aa38848ae8025a7ea3582c994765cd41e0f2461c85e552ef815ee55fbbf053a4",
+    "documents-model/document_state_associations.csv": "8870ff42b59e6676833864ddb3ecaf9a6b4bd9f63da5dae6d89dd103b9834b20"
+  },
+  "job_accounting": [
+    {
+      "job": "31663448",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:04:24"
+    },
+    {
+      "job": "31663452",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "01:14:36"
+    },
+    {
+      "job": "31663455",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:23"
+    },
+    {
+      "job": "31663458",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:03:29"
+    },
+    {
+      "job": "31663459",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:50"
+    },
+    {
+      "job": "31663456_0",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:07:03"
+    },
+    {
+      "job": "31663456_2",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:32:09"
+    },
+    {
+      "job": "31663456_3",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:38:44"
+    },
+    {
+      "job": "31663456_4",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:11:29"
+    },
+    {
+      "job": "31663456_5",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:16:39"
+    },
+    {
+      "job": "31663456_6",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:46:51"
+    },
+    {
+      "job": "31663456_7",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:49:15"
+    },
+    {
+      "job": "31663460",
+      "state": "FAILED",
+      "exit_code": "1:0",
+      "elapsed": "00:00:02"
+    },
+    {
+      "job": "31663461",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:23"
+    },
+    {
+      "job": "31663462",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:00:17"
+    },
+    {
+      "job": "31663456_1",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:14:12"
+    },
+    {
+      "job": "31816309",
+      "state": "COMPLETED",
+      "exit_code": "0:0",
+      "elapsed": "00:06:07"
+    }
+  ],
+  "max_replay_scalar_absolute_error": 3.552713678800501e-15,
+  "max_FE_decomposition_absolute_error": 4.547473508864641e-13
+}
