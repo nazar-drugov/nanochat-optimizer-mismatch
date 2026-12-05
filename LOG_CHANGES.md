@@ -739,3 +739,15 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   minimum-F verification and 32,832 branch/interval/split references. [Milestone](reports/replicated_router_model_evidence.md)
   includes full model-level evidence; document stats and remote accounting
   remain pending. Hourly timer and watcher continue.
+
+- 2026-12-05 17:38 Eastern: authenticated SSH master restored. Remote model
+  and interval jobs completed 0:0; 27 CSV/gzip outputs matched local copies
+  byte-for-byte or to floating-point precision (maximum coefficient absolute
+  difference <1e-13; seven regression tables differed only numerically,
+  condition number difference <4e-12). Document-statistics job 31663460
+  failed preflight `cmp`: all 16,416 manifest rows differ only in the
+  node-local checkpoint_device (st_dev), with inode, path, state IDs, all
+  scientific fields and ordering identical. Replace byte comparison with
+  strict field comparison allowing only decimal device differences. 12
+  targeted tests and independent review passed. Retry only original
+  document-statistics analysis, preserving input archives and code pin.

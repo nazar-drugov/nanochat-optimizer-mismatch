@@ -40,8 +40,8 @@ model)
     "$py" -m scripts.router_mechanism_model --states "$work/selected-meta/states.csv" --intervals "$work/combined/route_intervals.csv" --grid "$work/grid/states.csv" --out "$work/model"
     "$py" -m scripts.replicated_router_summary --endpoint "$work/matched_selections.csv" --mechanism "$work/model/matched_learning_minima.csv" --out "$work/matched-router" ;;
 docstats)
-    # Exact same extraction ordering/state references in both selected passes.
-    cmp "$work/selected-meta/states.csv" "$work/selected-docs/states.csv"
+    # Exact same ordering/state references except node-local device numbers.
+    "$py" -m scripts.verify_router_extract_identity "$work/selected-meta/states.csv" "$work/selected-docs/states.csv"
     "$py" -m scripts.router_mechanism_documents --input "$work/selected-docs" --router-documents "$work/combined/document_router.npz" --out "$work/documents-model" --repetitions 10000 ;;
 threshold) "$py" -m scripts.router_mechanism_threshold_bootstrap --input "$work/selected-docs" --out "$work/threshold-bootstrap" --repetitions 10000 --all-five-horizons ;;
 intervals) "$py" -m scripts.router_mechanism_interval_export --states "$work/selected-meta/states.csv" --routes "$work/combined" --out "$work/interval-export.csv.gz" ;;
