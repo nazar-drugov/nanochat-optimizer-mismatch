@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from scripts.export_finetune_sparsity import EXPERTS, e_comparisons
+from scripts.plot_styles import pair_style
 from scripts.matched_learning import (
     DATASETS, NAMES, PAIRS, analyze, select_minimum, sensitivity_grid, support, write_csv,
 )
@@ -99,16 +100,18 @@ def summarize(checks):
     return out
 
 
+
+
 def plot_primary(cells, path):
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.2), layout="constrained")
     experts = sorted(EXPERTS)
     offsets = (-.18, -.06, .06, .18)
     for dataset, ax in zip(DATASETS, axes, strict=True):
-        for pair, color, offset in zip(PAIRS, COLORS, offsets, strict=True):
+        for pair, offset in zip(PAIRS, offsets, strict=True):
             rows = [r for r in cells if r["dataset"] == dataset and
                     (r["pretrain_optimizer"], r["ft_optimizer"]) == pair]
             ax.errorbar(np.log2(experts) + offset, [r["mean_forgetting"] for r in rows],
-                        yerr=[r["sd_forgetting"] for r in rows], marker="o", color=color, capsize=3,
+                        yerr=[r["sd_forgetting"] for r in rows], marker="o", capsize=3, **pair_style(pair),
                         label=LABELS[pair], lw=1.5)
         ax.set(title=f"{DATASETS[dataset]} · ℓ₀ = {rows[0]['target_learning']:.2f}",
                xlabel="Experts per layer", ylabel="Minimum forgetting (nats/token)")
@@ -146,17 +149,17 @@ def plot_endpoint_curves(comparisons, targets, path):
         for col, E in enumerate(sorted(EXPERTS)):
             ax = axes[row, col]
             comparison = next(c for c in comparisons[E] if c.estimand == "endpoint" and c.cohort.dataset == dataset)
-            for pair, color in zip(PAIRS, COLORS, strict=True):
+            for pair in PAIRS:
                 curves = [c for c in comparison.curves if (c.pretrain, c.ft) == pair]
                 points = list(zip(*(c.points for c in curves), strict=True))
                 x = [mean(p.learning for p in ps) for ps in points]
                 y = [mean(p.forgetting for p in ps) for ps in points]
                 x_sd = [stdev(p.learning for p in ps) for ps in points]
                 y_sd = [stdev(p.forgetting for p in ps) for ps in points]
-                ax.errorbar(x, y, xerr=x_sd, yerr=y_sd, color=color, capsize=2,
+                ax.errorbar(x, y, xerr=x_sd, yerr=y_sd, capsize=2, **pair_style(pair),
                             lw=1.4, label=LABELS[pair], zorder=2)
                 for marker, a, b in zip(("o", "s", "D"), x, y, strict=True):
-                    ax.scatter(a, b, color=color, marker=marker, s=22, zorder=3)
+                    ax.scatter(a, b, color=pair_style(pair)["color"], marker=marker, s=22, zorder=3)
             ax.axvline(targets[dataset], color="0.4", ls=":", lw=1)
             ax.grid(alpha=.18)
             ax.set_title(f"E={E}")

@@ -42,3 +42,28 @@ def test_all_report_panels_use_pair_styles(monkeypatch):
                        p.read_csv(endpoint / 'matched_cells.csv'), endpoint)
     p.within_run_figures(p.read_csv(within / 'within_run_summary.csv'), within)
     assert len(names) == 5
+
+
+def test_token_expert_panels_use_pair_styles(monkeypatch):
+    from pathlib import Path
+    import matplotlib.pyplot as plt
+    from scripts import plot_replicated_token_expert as p
+
+    root = Path(__file__).resolve().parents[1] / 'results/router_mechanism/replicated/token-expert'
+    names = []
+
+    def inspect(fig, out, name):
+        names.append(name)
+        assert len(fig.axes) == 15
+        for ax in fig.axes:
+            assert len(ax.containers) == 4
+            for pair, container in zip(p.PAIRS, ax.containers):
+                line = container.lines[0]
+                assert line.get_color() == pair_style(pair)['color']
+                assert line.get_linestyle() == pair_style(pair)['ls']
+                assert len(line.get_xdata()) == 5
+        plt.close(fig)
+
+    monkeypatch.setattr(p, 'save', inspect)
+    p.plot(p.read_csv(root / 'terminal_token_expert_summary.csv'), root)
+    assert len(names) == 2

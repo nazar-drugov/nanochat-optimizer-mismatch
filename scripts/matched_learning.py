@@ -57,7 +57,7 @@ COHORTS = (Cohort("starcoderdata", "main", (42, 43, 44), (60, 240, 960, 1920, 32
 FT_SEEDS = (1, 2, 3)
 PRE = ("adamw", "muon")
 OTHER = {"adamw": "muon", "muon": "adamw"}
-DIRECTION_COLORS = {"adamw": "#0072B2", "muon": "#D55E00"}
+from scripts.plot_styles import PRETRAIN_COLORS as DIRECTION_COLORS
 HORIZON_COLORS = {60: "#0072B2", 240: "#E69F00", 720: "#009E73", 960: "#009E73",
                   1920: "#AA4499", 3200: "#D55E00"}
 

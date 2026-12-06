@@ -46,8 +46,8 @@ ENDPOINT_FIELDS = (*ENDPOINT_INPUT, *NLL_FIELDS)
 TRAJECTORY_FIELDS = ("dataset", "steps", "pretrain_optimizer", "ft_optimizer", "base_seed", "ft_seed",
                      "lr", "checkpoint_step", "loss_d0", "loss_d1", "learning", "forgetting", "source",
                      "source_run")
-HORIZON_COLORS = {60: "#0072B2", 240: "#E69F00", 720: "#009E73", 960: "#009E73",
-                  1920: "#AA4499", 3200: "#D55E00"}
+from scripts.plot_styles import pair_style
+
 HORIZON_MARKERS = {60: "o", 240: "s", 720: "D", 960: "D", 1920: "^", 3200: "v"}
 EXPECTED_COVERAGE = {"starcoderdata": ((60, 3), (240, 3), (960, 3), (1920, 3), (3200, 3)),
                      "wikitext103": ((60, 3), (240, 3), (720, 3), (1920, 1), (3200, 1))}
@@ -282,15 +282,16 @@ def plot_arm(series_by_arm, dataset, pre, ft, out_dir):
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.7), sharex=True)
     try:
         for ax, field in zip(axes, ("d0", "d1")):
-            for i, s in enumerate(series):
+            for s in series:
                 pilot = s.n_bases == 1
-                color = HORIZON_COLORS.get(s.horizon, f"C{i}")
+                appearance = pair_style((pre, ft))
+                color = appearance["color"]
                 marker = HORIZON_MARKERS.get(s.horizon, "o")
                 label = f"T={s.horizon:,}, LR={s.lr:.4g}" + (" (base 42 only)" if pilot else "")
                 ax.errorbar([p.checkpoint_step for p in s.points], [getattr(p, "loss_" + field) for p in s.points],
                             yerr=[getattr(p, "sd_" + field) for p in s.points], color=color, marker=marker,
                             markersize=4.2, markerfacecolor="white" if pilot else color,
-                            linestyle="--" if pilot else "-", linewidth=1.6, elinewidth=.9, capsize=1.8,
+                            linestyle=appearance["ls"], linewidth=1.6, elinewidth=.9, capsize=1.8,
                             alpha=.9, label=label)
             ax.set_xscale("symlog", linthresh=8)
             mid = max(s.horizon for s in series if s.horizon <= 960)
@@ -314,9 +315,9 @@ def plot_arm(series_by_arm, dataset, pre, ft, out_dir):
         handles, labels = axes[0].get_legend_handles_labels()
         fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(.5, .9), ncol=3,
                    frameon=False, fontsize=9.2, columnspacing=1.5)
-        note = "Solid: mean ± SD across 3 base-seed means (3 FT seeds per base)."
+        note = "Filled markers: mean ± SD across 3 base-seed means (3 FT seeds per base)."
         if any(s.n_bases == 1 for s in series):
-            note += " Open/dashed: seed 42 only, SD across 3 FT seeds."
+            note += " Open markers: seed 42 only, SD across 3 FT seeds."
         fig.text(.5, .035, note, ha="center", fontsize=9, color="#525252")
         fig.text(.5, .009, "Step 0 recovered from stored loss/change identities; no interpolation or clipping of plotted means/SD.",
                  ha="center", fontsize=9, color="#525252")

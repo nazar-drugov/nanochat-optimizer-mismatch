@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-COLORS = {'adamw': '#1c6684', 'muon': '#ba5329'}
+from scripts.plot_styles import PRETRAIN_COLORS as COLORS
 CORPORA = (('starcoderdata', 'StarCoderData'), ('wikitext103', 'WikiText-103'))
 
 

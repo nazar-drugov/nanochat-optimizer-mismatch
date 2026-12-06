@@ -2,6 +2,47 @@
 
 **2026-12-04, 19:20 Eastern.** This milestone uses the full 1,440 selected runs, 16,416 checkpoint references and 21,655 available split-specific physical intervals (15,653 measured, 6,002 dense structural zeros; 2,751 D₁ intervals unavailable), and 2,559 clean LR-grid endpoints. The cluster SSH master disappeared at 19:16; rather than wait, I ran the unchanged reviewed c165774 model and interval-export scripts on the already downloaded verified inputs. No training or extra forward passes. The full cluster document analysis and exact scheduler accounting are not yet verified. See also the [endpoint](replicated_endpoint_evidence.md), [within-run/replay](replicated_within_run_and_replay.md), and [per-layer/token/expert](replicated_router_token_expert.md) reports.
 
+## Definitions and operational measurements
+
+Fix one pretrained model, one fine-tuning run, and one evaluation distribution D (D₀ or D₁). Let I be the set of scored token positions in its fixed, best-fit-packed evaluation set, N = |I|, K the number of expert-routing layers, and E the number of experts per layer. Write rₜ,ₖ(i) ∈ {0, …, E−1} for the expert actually selected by the model at checkpoint t, layer k and scored prefix i. At t = 0 this is the pretrained model. Every comparison uses the same prefix position and same layer, including the same expert indexing within that run. The hard route reflects the model's actual selection rule, argmax(softmax(z) + selection bias), with zero bias when none applies; soft gate probabilities are separate measurements.
+
+### Base displacement
+
+The fraction of scored prefixes assigned to a different expert relative to the pretrained model, averaged equally across routing layers:
+
+```
+Bₖ(t) = (1/N) Σᵢ∈I 𝟙[rₜ,ₖ(i) ≠ r₀,ₖ(i)]
+B(t)  = (1/K) Σₖ Bₖ(t)
+```
+
+In the scalar logs the per-layer quantity is `flip_rate`; its layer mean is `d0_flip_rate` or `d1_flip_rate` in the model analysis. The trainer evaluates the fixed probe at each measured checkpoint, masks to positions with `doc_ids >= 0`, and compares the current and stored base hard assignments elementwise. The saved token reduction independently verifies the layer fraction against `1 − trace(C)/N`, where `C[a,b]` counts positions reassigned from expert a at the base to expert b at the current checkpoint, whenever raw routes exist. B can remain high even if the current routes have stopped changing.
+
+### Adjacent instability
+
+For consecutive **measured checkpoints of the same run** t₋ and t, the fraction changing expert in that observed interval is
+
+```
+Aₖ(t₋,t) = (1/N) Σᵢ∈I 𝟙[rₜ,ₖ(i) ≠ rₜ₋,ₖ(i)]
+A(t₋,t)  = (1/K) Σₖ Aₖ(t₋,t)
+```
+
+The offline reducer reads saved hard route arrays, flattens each layer's packed positions, applies the identical scored-position mask, computes `previous != current`, and averages each layer's Boolean changes over N tokens, then over K layers. The state manifest's `prev_state_id` fixes the actual predecessor along each run, including the base for its first interval; shared physical prefixes are deduplicated when fitting interval models. `adjacent_flip_fraction` in the route export becomes `d0_adjacent_flip`/`d1_adjacent_flip` in the model table. This is the probability of different assignments at the two endpoints of the measured interval; switches that occur and reverse between measurements are unobserved. Interval lengths vary, so the regressions control interval identity and elapsed time as specified below. Base displacement change ΔB = B(t) − B(t₋) can be negative, whereas A is always nonnegative. The offline reduction also distinguishes returns to the base expert, new departures from the base between consecutive measured checkpoints, and changes between two non-base experts. The base→first interval is excluded from the incremental regression fits.
+
+### Marginal load total variation (TV)
+
+Let pₜ,ₖ(e) = (1/N) Σᵢ∈I 𝟙[rₜ,ₖ(i) = e] be the empirical proportion of scored positions assigned to expert e. The reported TV to base is the total variation distance between the two distributions of expert loads:
+
+```
+TVₖ(t) = (1/2) Σₑ |pₜ,ₖ(e) − p₀,ₖ(e)|
+TV(t)  = (1/K) Σₖ TVₖ(t)
+```
+
+Operationally the trainer uses a histogram (`bincount`) of the scored hard expert IDs, divides by N, and computes half the L1 distance to the base histogram; the offline reducer checks these against the marginal sums of the transition counts. `tv` is the layer statistic, `d0_tv`/`d1_tv` its mean. The separate `adjacent_marginal_tv` compares pₜ₋ with pₜ. The model's `delta_d0_tv` predictor is the change in **TV to base**, rather than the distance between consecutive load vectors. TV to the uniform distribution (`load_tv_uniform`) and soft-probability TV are different quantities.
+
+All three metrics are dimensionless fractions in [0,1]; multiply by 100 to express a fraction as a percentage or a difference as percentage points. Since TV is a marginal distance, TVₖ ≤ Bₖ and the analogous adjacent TV is ≤ Aₖ. For example, if two equally sized groups of tokens exchange experts, every token flips (B = 1) while the marginal expert loads are unchanged (TV = 0). Once these new assignments persist, adjacent instability is zero even though base displacement stays one. E=1 gives structural zeros for hard-route B, A and TV.
+
+The full D₀ cohort has exact hard assignments for 12,203 distinct measured states (1,047,614 scored positions per layer); historical E8 D₁ arrays are missing for 2,751 states, so adjacent D₁ measurements there are unavailable, although per-layer saved scalar summaries can supply base-relative metrics. The model analysis averages layer scalars at each physical checkpoint. For the endpoint F(ℓ₀) correlations it applies the same seed-specific interpolation weights to the scalar B and TV as to the selected F bracket; there is no actual interpolated hard route. For within-run increments, ΔB and ΔTV compare the actual adjacent states, and A uses the paired assignments directly. [Trainer scoring and route comparison](../scripts/finetune.py) · [Hard-route metric formulas](../nanochat/finetune_metrics.py) · [Offline token and interval reduction](../scripts/router_mechanism_tokens.py) · [Scalar extraction](../scripts/router_mechanism_extract.py) · [Model interval construction](../scripts/router_mechanism_model.py) · [Adjacent interval data](../results/router_mechanism/replicated/interval-export.csv.gz).
+
 ## Does optimizer mismatch increase route instability?
 
 At the primary endpoint F minima (SC1.50 / WT.25), *every one of the six sparse optimizer-switch cells in each dataset* has greater average D₀ displacement. In each dataset 17/18 paired pretraining-base means increase; in contrast MaxVio increases in 15/18 SC and 11/18 WT base means. The full eight-cell F comparison shows positive mismatch gaps on SC, but WT Muon-pretrained E4 reverses and E1 is near zero. The old seed-42 exception of E16 Muon-base displacement does not survive as a cell-average reversal in the complete cohort; the average increased displacement is small there.

@@ -13,12 +13,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator
 
-PRETRAIN_COLORS = {"adamw": "#0072B2", "muon": "#D55E00"}
-
-
-def pair_style(pair):
-    pre, ft = pair
-    return {"color": PRETRAIN_COLORS[pre], "ls": "-" if pre == ft else "--"}
+from scripts.plot_styles import pair_style
 
 
 def legend(fig):

@@ -16,8 +16,8 @@ The main E=8 grid has three pretrained seeds (42, 43, 44) for each optimizer, ea
 
 The second figure separates the two coordinates against log training length, making the nonmonotonic WikiText endpoints visible when the trade-off points cluster.
 
-- Solid curves: means of the three pretraining-seed means; each of those means uses three fine-tuning seeds (9 runs per point). Horizontal/vertical bars are ±1 sample SD **across the three base means**; they are not confidence intervals.
-- Open markers and dashed curves: long pilot means for pretraining seed 42 only, ±1 sample SD across fine-tuning seeds 1–3. The dashed line starts at the seed-42 mean of the last fully replicated length, rather than the three-base mean. These intervals describe different sources of variability and are not comparable as estimates of population uncertainty.
+- Filled markers: means of the three pretraining-seed means; each of those means uses three fine-tuning seeds (9 runs per point). Horizontal/vertical bars are ±1 sample SD **across the three base means**; they are not confidence intervals.
+- Open markers: long pilot means for pretraining seed 42 only, ±1 sample SD across fine-tuning seeds 1–3. The open-marker curve starts at the seed-42 mean of the last fully replicated length, rather than the three-base mean. These intervals describe different sources of variability and are not comparable as estimates of population uncertainty.
 - Labels are training steps. These connect endpoints of separately decayed schedules at separately selected LRs, not checkpoints along a single run. They illustrate length dependence but are not the formal matched-learning curves of the paper.
 
 ## What the data suggest

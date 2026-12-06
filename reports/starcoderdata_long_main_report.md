@@ -33,7 +33,7 @@ Means ± sample SD of the three pretraining-seed means (each over three fine-tun
 
 ![Learning and forgetting separately versus horizon](../results/e8/figures/finetune_length_trends.png)
 
-The StarCoderData curves are now fully replicated solid lines through 3,200 steps. WikiText's long points remain seed-42-only open/dashed results. The endpoint graph connects independently decayed and LR-selected endpoints, not the training-time checkpoints of a single run.
+The StarCoderData curves are now fully replicated filled-marker curves through 3,200 steps. WikiText's long points remain seed-42-only open-marker results. The endpoint graph connects independently decayed and LR-selected endpoints, not the training-time checkpoints of a single run.
 
 ### Interpretation (descriptive)
 

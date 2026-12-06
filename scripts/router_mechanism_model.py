@@ -754,12 +754,12 @@ def average_rows(rows, coordinates, metric):
         yield axis[0], np.mean(summarize), np.std(summarize, ddof=1), len(seed_values)
 
 
-def draw_series(ax, rows, axis, metric, color, label):
+def draw_series(ax, rows, axis, metric, color, label, *, ls="-"):
     series = list(average_rows(rows, axis, metric))
     if not series:
         return
     x, y, sd, _ = np.array(series).T
-    ax.plot(x, y, marker=".", lw=1.2, color=color, label=label)
+    ax.plot(x, y, marker=".", lw=1.2, color=color, ls=ls, label=label)
     ax.fill_between(x, y - sd, y + sd, alpha=.12, color=color, linewidth=0)
 
 
@@ -809,8 +809,9 @@ def plot_tables(states, tables, out):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    pair_colors = {("adamw", "adamw"): "#286E9F", ("adamw", "muon"): "#72A8CF",
-                   ("muon", "muon"): "#BD482B", ("muon", "adamw"): "#DC8B68"}
+    from scripts.plot_styles import PRETRAIN_COLORS, pair_style
+    pairs = (("adamw", "adamw"), ("adamw", "muon"),
+             ("muon", "adamw"), ("muon", "muon"))
     columns = {"learning": "Learning (nats/token)", "forgetting": "Forgetting (nats/token)",
                "F_route": "Replay reduction (nats/token)", "d0_flip_rate": "D0 base displacement",
                "d0_maxvio": "D0 MaxVio", "d0_tv": "D0 marginal TV"}
@@ -838,12 +839,12 @@ def plot_tables(states, tables, out):
                     values = {int(row[boundary]) for row in by_size if row.get(boundary) is not None}
                     if len(values) == 1:
                         ax.axvline(values.pop(), color=".55", linewidth=.6, linestyle=":")
-                for pair, color in pair_colors.items():
+                for pair in pairs:
                     block = [row for row in by_size
                              if (row["pretrain_optimizer"], row["ft_optimizer"]) == pair]
                     lrs = sorted({row["lr"] for row in block})
                     label = f"{pair[0]}→{pair[1]} " + "/".join(f"{lr:.2g}" for lr in lrs)
-                    draw_series(ax, block, "checkpoint_step", metric, color, label)
+                    draw_series(ax, block, "checkpoint_step", metric, label=label, **pair_style(pair))
                 ax.set_title(f"E={size} · {title}", fontsize=9)
                 ax.set_xlabel("Training step", fontsize=8)
                 ax.grid(alpha=.2)
@@ -857,7 +858,7 @@ def plot_tables(states, tables, out):
                                  squeeze=False, constrained_layout=True)
         for size, row_axes in zip(model_sizes, axes):
             for (metric, title), ax in zip(columns.items(), row_axes):
-                for direction, color in (("adamw", "#286E9F"), ("muon", "#BD482B")):
+                for direction, color in PRETRAIN_COLORS.items():
                     rows = [
                         row for row in tables["mismatch_learning"]
                         if row["dataset"] == dataset and row["n_experts"] == size
@@ -881,10 +882,10 @@ def plot_tables(states, tables, out):
         for size, row_axes in zip(model_sizes, axes):
             by_size = [row for row in ep if row["n_experts"] == size]
             for metric, ax in zip(("forgetting", "F_route", "d0_flip_rate"), row_axes):
-                for pair, color in pair_colors.items():
+                for pair in pairs:
                     block = [row for row in by_size
                              if (row["pretrain_optimizer"], row["ft_optimizer"]) == pair]
-                    draw_series(ax, block, "steps", metric, color, f"{pair[0]}→{pair[1]}")
+                    draw_series(ax, block, "steps", metric, label=f"{pair[0]}→{pair[1]}", **pair_style(pair))
                 ax.set_title(f"E={size} · {columns[metric]}", fontsize=9)
                 ax.set_xscale("log")
                 horizons = sorted({row["steps"] for row in by_size})

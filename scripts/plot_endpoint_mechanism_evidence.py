@@ -371,6 +371,7 @@ def plot_switches(rows,out,plt):
 
 def plot_actual_endpoints(rows,out,plt):
     from matplotlib.lines import Line2D
+    from scripts.plot_styles import pair_style
     for dataset,label in LABELS.items():
         fig,axes=plt.subplots(2,4,figsize=(11.2,5.6),layout="constrained")
         for ci,e in enumerate(("1","4","8","16")):
@@ -380,12 +381,14 @@ def plot_actual_endpoints(rows,out,plt):
                     pts=sorted([r for r in rows if r["dataset"]==dataset and r["n_experts"]==e and tuple(r[k] for k in PAIR)==pair],key=lambda r:int(r["steps"]))
                     xs=[int(r["steps"]) for r in pts]
                     ys=[r[metric]*scale for r in pts]
-                    ax.plot(xs,ys,c=COLORS[j],marker=MARKERS[pair],ms=4,ls="none")
+                    appearance = pair_style(pair)
+                    for x, y, rec in zip(xs, ys, pts):
+                        ax.plot(x, y, color=appearance["color"], marker=MARKERS[pair], ms=4, ls="none",
+                                markerfacecolor="white" if rec["base_seeds"] == "42" else appearance["color"])
                     for i in range(1,len(xs)):
-                        same_bases=pts[i]["base_seeds"]==pts[i-1]["base_seeds"]
-                        ax.plot(xs[i-1:i+1],ys[i-1:i+1],c=COLORS[j],lw=1.2,ls="-" if same_bases else "--")
+                        ax.plot(xs[i-1:i+1],ys[i-1:i+1],lw=1.2,**appearance)
                     if metric=="F_route":
-                        ax.errorbar(xs,ys,yerr=[r["F_route_sd"] for r in pts],fmt="none",c=COLORS[j],capsize=2,lw=.8)
+                        ax.errorbar(xs,ys,yerr=[r["F_route_sd"] for r in pts],fmt="none",color=appearance["color"],capsize=2,lw=.8)
                 ax.axhline(0,c=".5",lw=.7);style(ax)
                 ax.set_xscale("log");ax.set_xticks(sorted({int(r["steps"]) for r in rows if r["dataset"]==dataset and r["n_experts"]==e}))
                 from matplotlib.ticker import ScalarFormatter,NullLocator
@@ -394,9 +397,9 @@ def plot_actual_endpoints(rows,out,plt):
                 if ci==0:ax.set_ylabel(title)
                 if ri==0:ax.set_title(f"E={e}")
                 else:ax.set_xlabel("Endpoint horizon")
-        handles=[Line2D([0],[0],color=c,marker=MARKERS[pair],label=PAIR_NAMES[pair]) for pair,c in zip(PAIRS,COLORS)]
+        handles=[Line2D([0],[0],**pair_style(pair),marker=MARKERS[pair],label=PAIR_NAMES[pair]) for pair in PAIRS]
         fig.legend(handles=handles,loc="outside lower center",ncols=4,fontsize=9,frameon=False)
-        note = " · dashed E8 segment changes to base 42 only" if dataset=="wikitext103" else ""
+        note = " · open markers: base 42 only"
         fig.suptitle(f"{label} · actual selected-LR endpoints · all audited available lengths{note}\n"
                      "R bars: SD over base means (3 bases) or FT seeds (1 base); ratios use cell means\n"
                      "Each E panel has its own vertical scale",fontsize=10)

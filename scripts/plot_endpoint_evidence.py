@@ -22,10 +22,13 @@ from matplotlib.lines import Line2D
 import numpy as np
 
 from scripts.plot_finetune_endpoints import DATASETS, PAIRS, NAMES, MAIN_LENGTHS, _place_labels
+from scripts.plot_styles import pair_style
 
 EXPERTS = (1, 4, 8, 16)
 COLORS = dict(zip(EXPERTS, ("#0072B2", "#D55E00", "#009E73", "#AA4499")))
-PAIR_COLORS = dict(zip(PAIRS, ("#0072B2", "#D55E00", "#009E73", "#AA4499")))
+
+PAIR_COLORS = {pair: pair_style(pair)["color"] for pair in PAIRS}
+EXPERT_MARKERS = dict(zip(EXPERTS, ("o", "s", "D", "^")))
 LONG_LENGTHS = {d: (*h, 1920, 3200) for d, h in MAIN_LENGTHS.items()}
 TARGETS = {"starcoderdata": 1.50, "wikitext103": .25}
 METRICS = ("learning", "forgetting", "loss_d0", "loss_d1")
@@ -140,19 +143,19 @@ def coverage_counts(index, datasets=DATASETS):
 
 
 def legend_experts(fig, *, coverage):
-    handles = [Line2D([], [], marker="o", color=c, lw=1.8, label=f"E = {e}") for e, c in COLORS.items()]
-    handles += [Line2D([], [], color="0.35", ls=linestyle(n), label=f"{n} horizons") for n in coverage]
+    handles = [Line2D([], [], marker=marker, color="0.35", ls="none", label=f"E = {e}")
+               for e, marker in EXPERT_MARKERS.items()]
+    handles += [Line2D([], [], color="0.35", marker="o", ls="none",
+                       markerfacecolor="0.35" if n == 5 else "white", label=f"{n} horizons")
+                for n in coverage]
     fig.legend(handles=handles, loc="outside lower center", ncols=len(handles), frameon=False, fontsize=10)
 
 
-def linestyle(n):
-    return "-" if n == 5 else "--" if n == 3 else ":"
-
-
-def endpoint_series(ax, rows, color, ls, label_index=0):
+def endpoint_series(ax, rows, color, ls, label_index=0, *, marker="o", filled=True):
     x, xe = values(rows, "learning")
     y, ye = values(rows, "forgetting")
-    ax.errorbar(x, y, xerr=xe, yerr=ye, marker="o", markersize=4, lw=1.55, elinewidth=.9,
+    ax.errorbar(x, y, xerr=xe, yerr=ye, marker=marker, markerfacecolor=color if filled else "white",
+                markersize=4, lw=1.55, elinewidth=.9,
                 capsize=2.2, color=color, ls=ls, alpha=.95, zorder=3)
     offsets = ((-4, 6), (5, 6), (-4, -6), (5, -6))
     dx, dy = offsets[label_index % len(offsets)]
@@ -210,7 +213,9 @@ def save(fig, out, name, *, labels=False):
 def draw_tradeoff_panel(ax, index, dataset, pair, ylabel):
     for k, e in enumerate(EXPERTS):
         rows = series(index, "seed42", dataset, e, pair)
-        endpoint_series(ax, rows, COLORS[e], linestyle(len(rows)), k)
+        appearance = pair_style(pair)
+        endpoint_series(ax, rows, appearance["color"], appearance["ls"], k,
+                        marker=EXPERT_MARKERS[e], filled=len(rows)==5)
     ax.axvline(TARGETS[dataset], color=".4", ls=":", lw=.9, zorder=1)
     ax.set_title(pair_label(pair), fontsize=11, fontweight="semibold")
     ax.set_xlabel("Learning (nats/token)")
@@ -244,8 +249,9 @@ def draw_horizon_panel(ax, index, dataset, pair, metric, title, ylabel):
     for e in EXPERTS:
         rows = series(index, "seed42", dataset, e, pair)
         y, ye = values(rows, metric)
-        ax.errorbar([np.log2(int(r["steps"])) for r in rows], y, yerr=ye, marker="o",
-                    markersize=4, lw=1.55, capsize=2.2, color=COLORS[e], ls=linestyle(len(rows)))
+        ax.errorbar([np.log2(int(r["steps"])) for r in rows], y, yerr=ye, marker=EXPERT_MARKERS[e],
+                    markerfacecolor=PAIR_COLORS[pair] if len(rows)==5 else "white",
+                    markersize=4, lw=1.55, capsize=2.2, **pair_style(pair))
     ax.set_title(title, fontsize=11, fontweight="semibold")
     ax.set_ylabel(ylabel)
     ax.set_xticks(np.log2(LONG_LENGTHS[dataset]), [f"{h:,}" for h in LONG_LENGTHS[dataset]], rotation=25)
@@ -307,7 +313,7 @@ def plot_matched(common, out, *, identical_all_five=False):
             rows = [common[(d, e, *pair)] for e in EXPERTS]
             y, ye = values(rows, "forgetting")
             ax.errorbar(np.log2(EXPERTS) + offset, y, yerr=ye, marker="o", lw=1.6,
-                        capsize=3, markersize=5, color=PAIR_COLORS[pair], label=pair_label(pair))
+                        capsize=3, markersize=5, **pair_style(pair), label=pair_label(pair))
         ax.set(title=f"{DATASETS[d]} · ℓ₀ = {TARGETS[d]:.2f}", xlabel="Experts per layer (log₂ scale)",
                ylabel="Minimum forgetting at L ≥ ℓ₀ (nats/token)")
         ax.set_xticks(np.log2(EXPERTS), [str(e) for e in EXPERTS])
@@ -326,14 +332,14 @@ def plot_replicated_e8(index, out):
     for d, ax in zip(DATASETS, axes):
         for k, pair in enumerate(PAIRS):
             rows = series(index, "e8_three_bases", d, 8, pair)
-            endpoint_series(ax, rows, PAIR_COLORS[pair], "-", k)
+            endpoint_series(ax, rows, PAIR_COLORS[pair], pair_style(pair)["ls"], k)
         ax.set(title=f"{DATASETS[d]} · {len(rows)} horizons", xlabel="Learning (nats/token)",
                ylabel="Forgetting (nats/token)")
         ax.margins(.15)
         style(ax)
     fig.suptitle("E = 8 independently replicated endpoint comparison\nThree pretraining seeds × three FT seeds · ±1 SD across pretraining-seed means",
                  fontsize=14, fontweight="semibold")
-    fig.legend(handles=[Line2D([], [], color=PAIR_COLORS[p], marker="o", lw=1.5, label=pair_label(p)) for p in PAIRS],
+    fig.legend(handles=[Line2D([], [], **pair_style(p), marker="o", lw=1.5, label=pair_label(p)) for p in PAIRS],
                loc="outside lower center", ncols=4, frameon=False)
     save(fig, out, "e8_replicated_learning_forgetting", labels=True)
 

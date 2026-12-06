@@ -768,3 +768,14 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   matched and dashed for mismatched fine-tuning. Added a reproducible plot
   entry point and two passing style/panel tests. All data, mean/SD estimates
   and unsupported-horizon status retained.
+
+- 2026-12-06: centralized optimizer-pair plot styling in
+  `scripts/plot_styles.py` and carried it through report generators for
+  endpoint/LR/validation trajectories, model/router time courses and replay
+  endpoints. Marker shape identifies horizons or E in fixed-pair panels,
+  and open markers identify incomplete historical replication or horizon
+  coverage as labeled. Regenerated available affected line figures from
+  saved tables and added formal B, adjacent A, and marginal TV definitions
+  to the replicated model report. All 70 selected tests passed and independent
+  review verified the style semantics and scoring formulas. No scientific
+  result tables changed.

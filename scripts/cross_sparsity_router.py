@@ -450,16 +450,16 @@ def make_plots(out, cells, layer_cells, series):
             plt.close(fig)
         ss=[r for r in series if r["dataset"]==ds and r["eval_set"]=="D0" and r["n_experts"]>1]
         fig, axes = plt.subplots(3,3,figsize=(13,9),sharex=True,layout="constrained")
-        pair_colors=dict(zip(PAIR,("#2865a8","#d58c19","#3f9763","#8b52a1")))
+        from scripts.plot_styles import pair_style
         for i,e in enumerate((4,8,16)):
             for j,(metric,title) in enumerate((("flip_rate","Instability"),("maxvio","MaxVio"),("tv","Load TV vs base"))):
                 ax=axes[i,j]
                 for pair in PAIR:
                     rr=sorted([r for r in ss if r["n_experts"]==e and (r["pretrain_optimizer"],r["ft_optimizer"])==pair],key=lambda r:r["checkpoint_step"])
                     xs=[r["checkpoint_step"] for r in rr]; ys=[r[metric] for r in rr]
-                    ax.plot(xs,ys,color=pair_colors[pair],marker=".",label="→".join(pair))
+                    ax.plot(xs,ys,**pair_style(pair),marker=".",label="→".join(pair))
                     ax.fill_between(xs,[y-r[metric+"_sd"] for y,r in zip(ys,rr)],
-                                    [y+r[metric+"_sd"] for y,r in zip(ys,rr)],color=pair_colors[pair],alpha=.13)
+                                    [y+r[metric+"_sd"] for y,r in zip(ys,rr)],color=pair_style(pair)["color"],alpha=.13)
                 ax.set_title(f"E={e} · {title}"); ax.grid(alpha=.2)
                 if i==2: ax.set_xlabel("Fine-tuning step")
                 if i==0 and j==0: ax.legend(fontsize=7)

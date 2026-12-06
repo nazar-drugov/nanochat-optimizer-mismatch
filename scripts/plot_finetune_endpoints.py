@@ -5,10 +5,10 @@ pretrain_optimizer, ft_optimizer, base_seed, ft_seed, lr, learning, forgetting,
 source. Include only valid results; do not include overlapping pilot/main runs
 as distinct observations. Source is provenance, not an independent replicate.
 
-The solid curves average the three pretraining-seed means (each over three
+The filled-marker curves average the three pretraining-seed means (each over three
 fine-tuning seeds); error bars are sample SD across those three base means.
-The open/dashed curves are exploratory long-length extensions on base seed 42;
-their error bars are sample SD across its three fine-tuning seeds. A dashed
+The open-marker curves are exploratory long-length extensions on base seed 42;
+their error bars are sample SD across its three fine-tuning seeds. An open-marker
 curve starts at the seed-42 mean of the last fully replicated length (drawn
 separately), not at the three-base mean. Both kinds of bars are one SD, not CIs.
 
@@ -34,6 +34,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.ticker import NullLocator
 from matplotlib.transforms import Bbox
+from scripts.plot_styles import pair_style
 
 
 PAIRS = (("adamw", "adamw"), ("adamw", "muon"), ("muon", "adamw"), ("muon", "muon"))
@@ -42,7 +43,8 @@ DATASETS = {"starcoderdata": "StarCoderData (Python)", "wikitext103": "WikiText-
 MAIN_LENGTHS = {"starcoderdata": (60, 240, 960), "wikitext103": (60, 240, 720)}
 BASE_SEEDS = {42, 43, 44}
 FT_SEEDS = {1, 2, 3}
-COLORS = ("#0072B2", "#D55E00", "#009E73", "#AA4499")
+
+COLORS = tuple(pair_style(pair)["color"] for pair in PAIRS)
 MARKERS = ("o", "s", "D", "^")
 FIELDS = ("dataset", "steps", "pretrain_optimizer", "ft_optimizer", "base_seed",
           "ft_seed", "lr", "learning", "forgetting", "source")
@@ -177,9 +179,9 @@ def collect_points(groups, dataset, *, include_1920=True):
     return lengths, points
 
 
-def _label_points(ax, points, color):
+def _label_points(ax, points, color, marker):
     # Distinct offsets for pairs keep densely overlapping endpoints readable.
-    i = COLORS.index(color)
+    i = MARKERS.index(marker)
     dx, dy = ((-5, -8), (7, 8), (-7, 8), (6, -8))[i]
     for t, p in points:
         ax.annotate(f"{t:,}", (p.learning, p.forgetting), xytext=(dx, dy),
@@ -243,9 +245,9 @@ def _draw_series(ax, points, color, marker, *, pilot=False, skip_first_label=Fal
                 xerr=[p.learning_sd for p in ps], yerr=[p.forgetting_sd for p in ps],
                 color=color, marker=marker, markersize=6.5, markeredgewidth=1.3,
                 markerfacecolor="white" if pilot else color,
-                linestyle="--" if pilot else "-", linewidth=1.7,
+                linestyle=pair_style(PAIRS[MARKERS.index(marker)])["ls"], linewidth=1.7,
                 elinewidth=1.1, capsize=2.6, zorder=4 if pilot else 3)
-    _label_points(ax, points[1:] if skip_first_label else points, color)
+    _label_points(ax, points[1:] if skip_first_label else points, color, marker)
 
 
 def plot(input_csv, out_path, *, include_1920=True):
@@ -275,7 +277,7 @@ def plot(input_csv, out_path, *, include_1920=True):
             ax.set_axisbelow(True)
             ax.spines[["top", "right"]].set_visible(False)
             ax.margins(x=.15, y=.14)
-        handles = [Line2D([], [], color=c, marker=m, lw=1.8, markersize=7,
+        handles = [Line2D([], [], color=c, marker=m, lw=1.8, markersize=7, ls=pair_style((p, f))["ls"],
                           label=f"{NAMES[p]} → {NAMES[f]}")
                    for (p, f), c, m in zip(PAIRS, COLORS, MARKERS)]
         fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .895), ncol=4,
@@ -284,12 +286,12 @@ def plot(input_csv, out_path, *, include_1920=True):
                      y=.97, fontsize=16, fontweight="semibold")
         fig.text(.5, .92, "Each point is a selected-LR endpoint; labels give optimizer steps.",
                  ha="center", fontsize=10, color="#525252")
-        style_handles = [Line2D([], [], color="#525252", marker="o", lw=1.5,
-                                label="Solid: mean ± SD across 3 base-seed means")]
+        style_handles = [Line2D([], [], color="#525252", marker="o", ls="none", lw=1.5,
+                                label="Filled: mean ± SD across 3 base-seed means")]
         if has_pilot:
             style_handles.append(Line2D([], [], color="#525252", marker="o", markerfacecolor="white",
-                                        linestyle="--", lw=1.5,
-                                        label="Open/dashed: seed 42 only, mean ± SD across 3 FT seeds"))
+                                        linestyle="none", lw=1.5,
+                                        label="Open: seed 42 only, mean ± SD across 3 FT seeds"))
         fig.legend(handles=style_handles, loc="lower center", bbox_to_anchor=(.5, .03),
                    ncol=len(style_handles), frameon=False, fontsize=9.5)
         fig.text(.5, .022, "Each base mean averages 3 fine-tuning seeds. Error bars are sample SD, not confidence intervals.",
@@ -315,7 +317,7 @@ def _draw_length_series(ax, points, metric, color, marker, *, pilot=False):
                 yerr=[getattr(p, metric + "_sd") for p in values],
                 color=color, marker=marker, markersize=6.5, markeredgewidth=1.3,
                 markerfacecolor="white" if pilot else color,
-                linestyle="--" if pilot else "-", linewidth=1.7,
+                linestyle=pair_style(PAIRS[MARKERS.index(marker)])["ls"], linewidth=1.7,
                 elinewidth=1.1, capsize=2.6, zorder=4 if pilot else 3)
 
 
@@ -355,7 +357,7 @@ def plot_length_trends(input_csv, out_path, *, include_1920=True):
                 ax.set_axisbelow(True)
                 ax.spines[["top", "right"]].set_visible(False)
                 ax.margins(x=.07, y=.12)
-        handles = [Line2D([], [], color=c, marker=m, lw=1.8, markersize=7,
+        handles = [Line2D([], [], color=c, marker=m, lw=1.8, markersize=7, ls=pair_style((p, f))["ls"],
                           label=f"{NAMES[p]} → {NAMES[f]}")
                    for (p, f), c, m in zip(PAIRS, COLORS, MARKERS)]
         fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(.5, .91), ncol=4,
@@ -364,12 +366,12 @@ def plot_length_trends(input_csv, out_path, *, include_1920=True):
                      y=.97, fontsize=16, fontweight="semibold")
         fig.text(.5, .935, "Each endpoint uses the selected learning rate for its optimizer pair and length.",
                  ha="center", fontsize=10, color="#525252")
-        styles = [Line2D([], [], color="#525252", marker="o", lw=1.5,
-                         label="Solid: mean ± SD across 3 base-seed means")]
+        styles = [Line2D([], [], color="#525252", marker="o", ls="none", lw=1.5,
+                         label="Filled: mean ± SD across 3 base-seed means")]
         if has_pilot:
             styles.append(Line2D([], [], color="#525252", marker="o", markerfacecolor="white",
-                                 linestyle="--", lw=1.5,
-                                 label="Open/dashed: seed 42 only, mean ± SD across 3 FT seeds"))
+                                 linestyle="none", lw=1.5,
+                                 label="Open: seed 42 only, mean ± SD across 3 FT seeds"))
         fig.legend(handles=styles, loc="lower center", bbox_to_anchor=(.5, .035),
                    ncol=len(styles), frameon=False, fontsize=9.5)
         fig.text(.5, .027, "Each base mean averages 3 fine-tuning seeds. Error bars are sample SD, not confidence intervals.",

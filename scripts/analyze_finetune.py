@@ -525,13 +525,14 @@ def arm_label(base, ft):
 
 
 def make_plots(out, runs, lr_rows, selected, matches, router_rows, router_runs, ell0, bases=BASES):
+    from scripts.plot_styles import pair_style
     fig, axes = plt.subplots(1, len(bases), figsize=(5.5*len(bases), 4), sharey=True, squeeze=False)
     axes = axes[0]
     for ax, base in zip(axes, bases):
         for ft in OPTS:
             rows = sorted((x for x in lr_rows if (x["base_run"], x["ft_optimizer"]) == (base, ft)
                            and x["mean_final_d1_loss"] is not None), key=lambda x: x["lr"])
-            ax.plot([x["lr"] for x in rows], [x["mean_final_d1_loss"] for x in rows], "o-", label=ft)
+            ax.plot([x["lr"] for x in rows], [x["mean_final_d1_loss"] for x in rows], marker="o", label=ft, **pair_style((base.split("-")[-2], ft)))
             chosen = next(x for x in rows if x["selected"])
             ax.scatter(chosen["lr"], chosen["mean_final_d1_loss"], s=130,
                        facecolors="none", edgecolors="black")
@@ -551,7 +552,7 @@ def make_plots(out, runs, lr_rows, selected, matches, router_rows, router_runs, 
             continue
         label = f"{arm_label(*run.arm)}, s{run.seed}"
         ax.plot([0, *[p["learning"] for p in run.curve]],
-                [0, *[p["forgetting"] for p in run.curve]], alpha=.5, label=label)
+                [0, *[p["forgetting"] for p in run.curve]], alpha=.5, label=label, **pair_style((run.arm[0].split("-")[-2], run.arm[1])))
     if ell0 is not None:
         ax.axvline(ell0, color="black", linestyle="--", label="matched learning")
     ax.set(xlabel="D1 learning (nats/token)", ylabel="D0 forgetting (nats/token)")

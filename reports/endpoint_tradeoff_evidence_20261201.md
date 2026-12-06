@@ -251,7 +251,7 @@ The matched-learning switch-minus-match difference in R is positive in 11 of 12 
 
 ### Replay at all selected final endpoints
 
-These figures use actual independently decayed endpoints. Vertical scales are independent per E. E8 points average pretrained-base means where three bases are available; for WikiText the long-horizon section switches to base 42 only (dashed), so this is not a fully replicated curve.
+These figures use actual independently decayed endpoints. Vertical scales are independent per E. E8 points average pretrained-base means where three bases are available; for WikiText the long-horizon section switches to base 42 only (open markers), so this is not a fully replicated curve.
 
 ![StarCoderData signed replay and total forgetting at actual selected endpoints](../results/endpoint_evidence_20261201/actual_endpoint_replay_starcoderdata.png)
 

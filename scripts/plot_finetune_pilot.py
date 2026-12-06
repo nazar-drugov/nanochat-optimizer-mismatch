@@ -17,14 +17,11 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from scripts.plot_styles import pair_style
 
 PAIRS = [("adamw", "adamw"), ("adamw", "muon"), ("muon", "adamw"), ("muon", "muon")]
 NAMES = {"adamw": "AdamW", "muon": "Muon"}
 DATASETS = {"starcoderdata": "StarCoderData", "wikitext103": "WikiText-103"}
-# ordinal blue ramp (light surface), short → long; extra steps if a summary has more lengths
-RAMP = ["#84b9f3", "#257de0", "#0f4a96", "#519ced", "#1757ac", "#0e3d7e"]
-ORDERED_RAMP = {3: ["#84b9f3", "#257de0", "#0f4a96"], 4: ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"],
-                5: ["#84b9f3", "#519ced", "#257de0", "#1757ac", "#0e3d7e"]}
 MARKERS = ["o", "s", "D", "^", "v", "P"]
 INK, INK2, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 FORGET_CAP = 3.4  # forgetting above this (diverged runs) is drawn at the edge
@@ -45,7 +42,6 @@ def plot(summary_path, out_dir):
     stem = Path(summary_path).stem.removesuffix("_summary")
     dataset = next((name for key, name in DATASETS.items() if key in stem), stem)
     lengths = sorted({c["T"] for c in cells})
-    colors = ORDERED_RAMP.get(len(lengths), RAMP[:len(lengths)])
     picks = selected(cells)
     off_scale = []
     good_learn = [c["learn"] for c in cells if c["learn"] >= 0]
@@ -53,6 +49,7 @@ def plot(summary_path, out_dir):
 
     fig, axes = plt.subplots(2, len(PAIRS), figsize=(13, 6.4), sharex="col", sharey="row")
     for col, (pre, ft) in enumerate(PAIRS):
+        appearance = pair_style((pre, ft))
         for row, field in enumerate(("learn", "forget")):
             ax = axes[row, col]
             for i, T in enumerate(lengths):
@@ -68,10 +65,10 @@ def plot(summary_path, out_dir):
                         y = learn_lim[0] if field == "learn" else FORGET_CAP
                     xs.append(c["lr"]); ys.append(y)
                     if diverged:
-                        ax.scatter([c["lr"]], [y], marker="x", s=40, color=colors[i], linewidths=2, zorder=4,
+                        ax.scatter([c["lr"]], [y], marker="x", s=40, color=appearance["color"], linewidths=2, zorder=4,
                                    clip_on=False)
                 good = [(x, y) for x, y, c in zip(xs, ys, pts) if c["learn"] >= 0]
-                ax.plot([x for x, _ in good], [y for _, y in good], color=colors[i], lw=2,
+                ax.plot([x for x, _ in good], [y for _, y in good], **appearance, lw=2,
                         marker=MARKERS[i], ms=6, mec="white", mew=1.2, label=f"{T} steps", zorder=3)
                 lr = picks.get((pre, ft, T))
                 sel = next((c for c in pts if c["lr"] == lr), None)
