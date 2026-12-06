@@ -1,0 +1,13 @@
+dataset,metric,comparison,n,rho,p_permutation
+starcoderdata,displacement,"rho(m, F)",12,0.5431235431235432,0.04569771511424429
+starcoderdata,displacement,"rho(dm, dF)",6,0.8285714285714286,0.016666666666666666
+starcoderdata,maxvio,"rho(m, F)",12,0.21212121212121213,0.4712764361781911
+starcoderdata,maxvio,"rho(dm, dF)",6,0.14285714285714285,0.7222222222222222
+starcoderdata,load_tv,"rho(m, F)",12,0.2727272727272727,0.33858307084645767
+starcoderdata,load_tv,"rho(dm, dF)",6,0.18095238095238095,0.6888888888888889
+wikitext103,displacement,"rho(m, F)",12,0.3799533799533799,0.1774911254437278
+wikitext103,displacement,"rho(dm, dF)",6,0.6571428571428571,0.15
+wikitext103,maxvio,"rho(m, F)",12,0.2191142191142191,0.448327583620819
+wikitext103,maxvio,"rho(dm, dF)",6,0.37142857142857144,0.45
+wikitext103,load_tv,"rho(m, F)",12,0.31934731934731936,0.2550872456377181
+wikitext103,load_tv,"rho(dm, dF)",6,0.3333333333333333,0.5166666666666667

@@ -857,3 +857,10 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
 
 - 2026-12-06: the paper trade-off figures are back on linear axes, with one
   marker size and no run-length legend (Harry's choice). Data unchanged.
+
+- 2026-12-06: added `reports/claim_statistics.md` at Harry's request: pooled
+  sign tests for the mismatch gap (SC 24/24, WT 21/24 bases) and router metrics,
+  permutation p-values for the router correlations, percentage gaps, the
+  run-length explanation for per-step instability, and an absolute-loss
+  comparison of optimizer pairs. New `scripts/claim_statistics.py` (6 tests)
+  writes `results/claim_statistics/`. Exploratory, saved data only.

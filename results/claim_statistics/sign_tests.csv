@@ -1,0 +1,17 @@
+claim,dataset,scope,positive,n,p_two_sided
+forgetting,starcoderdata,all bases,24,24,1.1920928955078125e-07
+forgetting,starcoderdata,without seed 42,16,16,3.0517578125e-05
+displacement,starcoderdata,adamw to muon,9,9,0.00390625
+displacement,starcoderdata,muon to adamw,8,9,0.0390625
+maxvio,starcoderdata,adamw to muon,9,9,0.00390625
+maxvio,starcoderdata,muon to adamw,6,9,0.5078125
+load_tv,starcoderdata,adamw to muon,9,9,0.00390625
+load_tv,starcoderdata,muon to adamw,5,9,1.0
+forgetting,wikitext103,all bases,21,24,0.0002771615982055664
+forgetting,wikitext103,without seed 42,15,16,0.000518798828125
+displacement,wikitext103,adamw to muon,9,9,0.00390625
+displacement,wikitext103,muon to adamw,8,9,0.0390625
+maxvio,wikitext103,adamw to muon,9,9,0.00390625
+maxvio,wikitext103,muon to adamw,2,9,0.1796875
+load_tv,wikitext103,adamw to muon,9,9,0.00390625
+load_tv,wikitext103,muon to adamw,4,9,1.0

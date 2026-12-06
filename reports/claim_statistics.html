@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Significance, effect sizes and open questions behind the paper&#x27;s claims</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+table caption{text-align:left;caption-side:top;color:var(--ink);font-size:.92rem;padding:0 0 .55em}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+figure.report-figure{margin:1.45em 0 1.8em}
+figure.report-figure figcaption{color:var(--muted);font-size:.92rem;line-height:1.45;margin-top:.6em}
+figure.report-figure figcaption strong{color:var(--ink)}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="significance-effect-sizes-and-open-questions-behind-the-paper-s-claims">Significance, effect sizes and open questions behind the paper's claims</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#definitions">Definitions</a></li><li><a href="#1-is-the-mismatch-effect-significant">1. Is the mismatch effect significant?</a></li><li><a href="#2-what-are-the-p-values-of-the-router-correlations">2. What are the p-values of the router correlations?</a></li><li><a href="#3-how-large-is-the-gap-relative-to-total-forgetting">3. How large is the gap relative to total forgetting?</a></li><li><a href="#4-why-does-per-step-instability-not-rise">4. Why does per-step instability not rise?</a></li><li><a href="#5-why-does-adamw-adamw-look-best-on-starcoderdata">5. Why does AdamW → AdamW look best on StarCoderData?</a></li><li><a href="#6-are-the-two-halves-of-question-2-the-same-question">6. Are the two halves of question 2 the same question?</a></li><li><a href="#limitations">Limitations</a></li><li><a href="#supporting-data">Supporting data</a></li></ol></nav>
+<p><strong>December 6, 2026.</strong> Setup, analysis and results for six questions raised while outlining the paper: (1) is the mismatch effect significant, (2) what are the p-values of the router correlations, (3) how large is the gap relative to total forgetting, (4) why per-step routing instability does not rise, (5) why AdamW → AdamW looks best on StarCoderData, and (6) whether the two halves of question 2 are the same question. Saved results only; no new training or forward passes.</p>
+<p><strong>These tests were chosen after seeing the results and are not corrected for multiple comparisons. Treat them as exploratory.</strong></p>
+<h2 id="definitions">Definitions</h2>
+<ul>
+<li><strong>Unit.</strong> Values are first averaged over the three fine-tuning seeds, leaving one value per pretrained base. There are 24 bases: 4 sparsities (E = 1, 4, 8, 16) × 2 pretraining optimizers × 3 seeds, each pretrained separately. The seeds share the same data order.</li>
+<li><strong>F</strong>: minimum forgetting at learning of <em>at least</em> ℓ₀ (1.50 on StarCoderData, 0.25 on WikiText-103), in nats/token.</li>
+<li><strong>Gap</strong>: mismatched minus matched, from the same base.</li>
+<li>Router metrics are measured on held-out D₀ at the same matched-learning points, which are mostly interpolated between run lengths.</li>
+</ul>
+<h2 id="1-is-the-mismatch-effect-significant">1. Is the mismatch effect significant?</h2>
+<p><strong>Setup.</strong> With three seeds, a sign test on one setting cannot go below p = 0.25. If mismatch did nothing, each separately pretrained base would be equally likely to show a positive or a negative gap, so the test can pool settings.</p>
+<p><strong>Analysis.</strong> Exact two-sided sign test over bases. The two datasets share bases and are never combined. The test is repeated without seed 42, which was used to select the fine-tuning learning rates.</p>
+<p>Table: Pooled sign tests for the forgetting gap. Rows are datasets; columns give the number of bases with a positive gap and the two-sided p-value, for all bases and without seed 42.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th style="text-align:right">Positive gaps</th>
+<th style="text-align:right">p</th>
+<th style="text-align:right">Positive without seed 42</th>
+<th style="text-align:right">p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StarCoderData</td>
+<td style="text-align:right">24/24</td>
+<td style="text-align:right">1.2 × 10⁻⁷</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">3.1 × 10⁻⁵</td>
+</tr>
+<tr>
+<td>WikiText-103</td>
+<td style="text-align:right">21/24</td>
+<td style="text-align:right">2.8 × 10⁻⁴</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">5.2 × 10⁻⁴</td>
+</tr>
+</tbody>
+</table></div>
+<p>Table: Pooled sign tests for router metrics. Cells give the number of the nine sparse bases (E = 4, 8, 16 × three seeds) in which mismatch raises the metric, with the two-sided p-value.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">SC, AdamW → Muon</th>
+<th style="text-align:right">SC, Muon → AdamW</th>
+<th style="text-align:right">WT, AdamW → Muon</th>
+<th style="text-align:right">WT, Muon → AdamW</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Displacement</td>
+<td style="text-align:right">9/9 (0.004)</td>
+<td style="text-align:right">8/9 (0.04)</td>
+<td style="text-align:right">9/9 (0.004)</td>
+<td style="text-align:right">8/9 (0.04)</td>
+</tr>
+<tr>
+<td>MaxVio</td>
+<td style="text-align:right">9/9 (0.004)</td>
+<td style="text-align:right">6/9 (0.51)</td>
+<td style="text-align:right">9/9 (0.004)</td>
+<td style="text-align:right">2/9 (0.18)</td>
+</tr>
+<tr>
+<td>Load TV</td>
+<td style="text-align:right">9/9 (0.004)</td>
+<td style="text-align:right">5/9 (1.0)</td>
+<td style="text-align:right">9/9 (0.004)</td>
+<td style="text-align:right">4/9 (1.0)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading.</strong> Mismatch generally raises forgetting and displacement across the settings studied. Load imbalance rises reliably only for AdamW → Muon. The tests concern direction, not size, and say nothing about any single E.</p>
+<h2 id="2-what-are-the-p-values-of-the-router-correlations">2. What are the p-values of the router correlations?</h2>
+<p><strong>Setup.</strong> Within each pretraining seed, ρ(m, F) is the Spearman correlation between a router metric and forgetting across 12 sparse settings (E × pretraining × fine-tuning optimizer). ρ(Δm, ΔF) correlates the <em>gaps</em> in both across 6 optimizer switches (E × pretraining optimizer). The reported ρ is the mean over the three seeds.</p>
+<p><strong>Analysis.</strong> Permutation test: shuffle which setting each forgetting value belongs to, using the same shuffle for all three seeds, and recompute the mean ρ. The two-sided p-value is the share of shuffles with a correlation at least as strong. 20,000 random shuffles for 12 settings; all 720 for 6.</p>
+<p>Table: Seed-averaged Spearman correlations with permutation p-values in parentheses. Rows are router metrics; columns separate datasets and the two correlations.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">SC ρ(m, F)</th>
+<th style="text-align:right">SC ρ(Δm, ΔF)</th>
+<th style="text-align:right">WT ρ(m, F)</th>
+<th style="text-align:right">WT ρ(Δm, ΔF)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Displacement</td>
+<td style="text-align:right">0.54 (0.05)</td>
+<td style="text-align:right">0.83 (0.02)</td>
+<td style="text-align:right">0.38 (0.18)</td>
+<td style="text-align:right">0.66 (0.15)</td>
+</tr>
+<tr>
+<td>MaxVio</td>
+<td style="text-align:right">0.21 (0.47)</td>
+<td style="text-align:right">0.14 (0.72)</td>
+<td style="text-align:right">0.22 (0.45)</td>
+<td style="text-align:right">0.37 (0.45)</td>
+</tr>
+<tr>
+<td>Load TV</td>
+<td style="text-align:right">0.27 (0.34)</td>
+<td style="text-align:right">0.18 (0.69)</td>
+<td style="text-align:right">0.32 (0.26)</td>
+<td style="text-align:right">0.33 (0.52)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading.</strong> Only displacement on StarCoderData falls near or below 0.05, and no entry would survive a Bonferroni correction for these 12 tests. The association is suggestive, not established. With six points, a large p-value is also not evidence of no association. ρ(m, F) mixes sparsities, and the metrics themselves rise with E.</p>
+<h2 id="3-how-large-is-the-gap-relative-to-total-forgetting">3. How large is the gap relative to total forgetting?</h2>
+<p><strong>Setup.</strong> The same absolute gap means more on WikiText-103, where forgetting is about a third as large as on StarCoderData.</p>
+<p><strong>Analysis.</strong> Mean gap divided by mean <em>matched</em> forgetting, so +25% means 25% more forgetting from switching optimizer.</p>
+<p>Table: Mismatch gap as a percentage of matched forgetting. Cells give the ratio of means over three bases, with the range of the individual bases in brackets.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dataset, pretraining</th>
+<th style="text-align:right">E = 1</th>
+<th style="text-align:right">E = 4</th>
+<th style="text-align:right">E = 8</th>
+<th style="text-align:right">E = 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC, AdamW</td>
+<td style="text-align:right">+18% [+8, +35]</td>
+<td style="text-align:right">+21% [+19, +23]</td>
+<td style="text-align:right">+25% [+18, +33]</td>
+<td style="text-align:right">+30% [+19, +44]</td>
+</tr>
+<tr>
+<td>SC, Muon</td>
+<td style="text-align:right">+12% [+7, +15]</td>
+<td style="text-align:right">+43% [+38, +47]</td>
+<td style="text-align:right">+38% [+35, +41]</td>
+<td style="text-align:right">+15% [+12, +17]</td>
+</tr>
+<tr>
+<td>WT, AdamW</td>
+<td style="text-align:right">+16% [+12, +19]</td>
+<td style="text-align:right">+19% [+17, +21]</td>
+<td style="text-align:right">+10% [+9, +11]</td>
+<td style="text-align:right">+27% [+22, +32]</td>
+</tr>
+<tr>
+<td>WT, Muon</td>
+<td style="text-align:right">+2% [−2, +4]</td>
+<td style="text-align:right">−5% [−14, +2]</td>
+<td style="text-align:right">+27% [+25, +28]</td>
+<td style="text-align:right">+16% [+14, +17]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading.</strong> In relative terms the WikiText-103 penalty is often as large as the StarCoderData one. There is no consistent trend with sparsity. The percentages depend on ℓ₀.</p>
+<h2 id="4-why-does-per-step-instability-not-rise">4. Why does per-step instability not rise?</h2>
+<p><strong>Setup.</strong> At matched learning, mismatch raises the mean fraction of routes that change per checkpoint interval in 36 of 36 sparse comparisons, but the same quantity per optimizer step in only 22 of 36.</p>
+<p><strong>Analysis.</strong> Look up which run lengths the two sides of a comparison come from.</p>
+<p>Table: Example, StarCoderData, E = 8, AdamW-pretrained. Rows are the two fine-tuning optimizers; columns give the run lengths behind the matched-learning point in all nine runs and the mean observed route changes per 100 steps.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fine-tuning</th>
+<th>Run lengths used</th>
+<th style="text-align:right">Changes per 100 steps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW (matched)</td>
+<td>between 60 and 240 steps</td>
+<td style="text-align:right">0.66</td>
+</tr>
+<tr>
+<td>Muon (mismatched)</td>
+<td>960 steps</td>
+<td style="text-align:right">0.21</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading.</strong> Longer runs have wider checkpoint gaps and therefore a lower observed per-step rate, so this comparison largely reflects run length rather than mismatch. At equal run length the checkpoints are identical, and both versions rise in the same 159 of 180 comparisons. Between-checkpoint instability is left out of the paper's correlation table for this reason. See <a href="replicated_router_mechanism_evidence.md#how-long-is-each-adjacent-instability-interval">the interval table</a>.</p>
+<h2 id="5-why-does-adamw-adamw-look-best-on-starcoderdata">5. Why does AdamW → AdamW look best on StarCoderData?</h2>
+<p><strong>Setup.</strong> F and learning are measured relative to each base's <em>own</em> starting loss. Muon-pretrained bases start lower on D₀ and on both fine-tuning sets, so AdamW → AdamW could look good only because its starting point is worse.</p>
+<p><strong>Analysis.</strong> Repeat the comparison in absolute losses: the lowest D₀ loss each pair reaches at a given D₁ loss or better, interpolated between run lengths as for F. Five targets per sparsity, evenly spaced over the D₁-loss range that every run covers, so 20 comparisons per dataset.</p>
+<p>Table: Optimizer pair with the lowest absolute D₀ loss, counted over 20 sparsity × target comparisons. &quot;One epoch&quot; limits WikiText-103 to runs of at most 720 steps, as in the paper's trade-off figure; StarCoderData never exceeds one epoch.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Best pair</th>
+<th style="text-align:right">StarCoderData</th>
+<th style="text-align:right">WikiText-103, one epoch</th>
+<th style="text-align:right">WikiText-103, all lengths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AdamW → AdamW</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Muon → Muon</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>AdamW → Muon</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Muon → AdamW</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reading.</strong> On StarCoderData, AdamW → AdamW is still usually best, so the starting point does not explain it. The cause is unknown. On WikiText-103, Muon → Muon usually gives the best final model, which F alone does not show. The mismatch gap is unaffected, because both of its sides start from the same base.</p>
+<h2 id="6-are-the-two-halves-of-question-2-the-same-question">6. Are the two halves of question 2 the same question?</h2>
+<p>No. They use the same runs but test different links.</p>
+<p>Table: The three comparisons behind question 2. Columns give what is compared and where the evidence is.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Compares</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does mismatch change routing?</td>
+<td>Metric, mismatched vs matched</td>
+<td><a href="paper-figures/q2_router_effects.png">Router effects figure</a>; section 1 above</td>
+</tr>
+<tr>
+<td>Does routing go with forgetting?</td>
+<td>Metric vs F, across settings</td>
+<td>ρ(m, F), section 2</td>
+</tr>
+<tr>
+<td>Do the two effects move together?</td>
+<td>Change in metric vs change in F</td>
+<td>ρ(Δm, ΔF), section 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first can hold without the second: MaxVio rises in every AdamW → Muon comparison but correlates only weakly with forgetting. None of the three is causal evidence. At E = 1 the StarCoderData gap exists with no routing at all.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li>Three bases per setting, so significance comes only from pooling settings. Pooled tests do not support claims about one E.</li>
+<li>The sign test treats the bases as independent. They share training data and, within each setting, the selected learning rate.</li>
+<li>The permutation tests treat settings as exchangeable, although they share sparsities and optimizers.</li>
+<li>All matched-learning results depend on ℓ₀. A gap-against-ℓ₀ figure for all 24 bases does not exist yet.</li>
+</ul>
+<h2 id="supporting-data">Supporting data</h2>
+<p>Generated by <code>python -m scripts.claim_statistics</code> (<a href="../scripts/claim_statistics.py">source</a>, <a href="../tests/test_claim_statistics.py">tests</a>):</p>
+<ul>
+<li><a href="../results/claim_statistics/sign_tests.csv">Sign tests</a> (section 1)</li>
+<li><a href="../results/claim_statistics/correlation_tests.csv">Correlation tests</a> (section 2)</li>
+<li><a href="../results/claim_statistics/percentage_gaps.csv">Percentage gaps</a> (section 3)</li>
+<li><a href="../results/claim_statistics/absolute_frontier.csv">Absolute-loss comparison</a> (section 5)</li>
+</ul>
+<p>Section 4 uses the existing <a href="../results/router_mechanism/replicated/horizon-diagnostics/run_matched_learning_metrics.csv">matched-learning run values</a> and <a href="replicated_router_mechanism_evidence.md">consolidated report</a>.</p>
+
+<footer><a href="claim_statistics.md">Markdown source</a></footer>
+</main></body>
+</html>
