@@ -1,0 +1,287 @@
+"""Paper versions of the main figures and tables, written to reports/paper-figures/.
+
+Reads only the audited summary tables; no estimate is recomputed differently
+from the consolidated report. Figures are drawn at their printed size (ACL
+layout: text width 6.3 in, column width 3.03 in) in a Times-like font. Tables
+are bare LaTeX tabulars for \\input; captions are left to the authors.
+
+  python -m scripts.paper_figures
+  python -m scripts.paper_figures --latex /path/to/tectonic   # also PDF versions of the tables
+"""
+import argparse
+import csv
+from pathlib import Path
+from statistics import mean, stdev
+import subprocess
+import tempfile
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.ticker import MaxNLocator, NullLocator
+
+from scripts import plot_replay_compact
+from scripts.plot_replay_by_steps import load as load_replay
+from scripts.plot_styles import PRETRAIN_COLORS, pair_style
+
+ENDPOINTS = Path("results/replicated_endpoint_evidence/derived")
+ROUTER = Path("results/router_mechanism/replicated")
+OUT = Path("reports/paper-figures")
+TEXT_WIDTH, COLUMN_WIDTH = 6.3, 3.03
+DATASETS = {"starcoderdata": "StarCoderData", "wikitext103": "WikiText-103"}
+TARGETS = {"starcoderdata": 1.5, "wikitext103": .25}
+STEPS = {"starcoderdata": (60, 240, 960, 1920, 3200), "wikitext103": (60, 240, 720, 1920, 3200)}
+EXPERTS, BASES = (1, 4, 8, 16), (42, 43, 44)
+OPTIMIZERS = {"adamw": "AdamW", "muon": "Muon"}
+PAIRS = (("adamw", "adamw"), ("adamw", "muon"), ("muon", "adamw"), ("muon", "muon"))
+MARKER_SIZES = (1.6, 2.3, 3.0, 3.7, 4.4)  # one per run length, shortest first
+ROUTER_METRICS = {"displacement": ("Displacement", 100, "pp"), "maxvio": ("MaxVio", 1, ""),
+                  "load_tv": ("Load TV", 100, "pp")}
+STYLE = {"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8, "axes.titlesize": 8.5,
+         "axes.labelsize": 8, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5,
+         "axes.linewidth": .6, "xtick.major.width": .6, "ytick.major.width": .6, "xtick.major.size": 2.5,
+         "ytick.major.size": 2.5, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42}
+
+
+def read(path):
+    with open(path, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def save(fig, out, name):
+    for suffix in ("pdf", "png"):
+        fig.savefig(out / f"{name}.{suffix}", dpi=300)
+    plt.close(fig)
+
+
+def expert_axis(ax, experts):
+    ax.set_xscale("log", base=2)
+    ax.set_xlim(experts[0] / 1.25, experts[-1] * 1.25)
+    ax.set_xticks(experts, [str(e) for e in experts])
+    ax.xaxis.set_minor_locator(NullLocator())
+
+
+# ---------------------------------------------------------------------------
+# Question 1
+
+def tradeoff_series(rows):
+    """(dataset, E, pair) -> five (learning, sd, forgetting, sd), shortest run first."""
+    out = {}
+    for d in DATASETS:
+        for e in EXPERTS:
+            for pair in PAIRS:
+                g = {int(r["steps"]): r for r in rows
+                     if (r["dataset"], int(r["n_experts"]), r["pretrain_optimizer"], r["ft_optimizer"]) == (d, e, *pair)}
+                if tuple(sorted(g)) != STEPS[d]:
+                    raise ValueError(f"incomplete endpoint series: {d}, E={e}, {pair}")
+                out[d, e, pair] = [tuple(float(g[t][k]) for k in ("mean_learning", "sd_learning",
+                                                                  "mean_forgetting", "sd_forgetting"))
+                                   for t in STEPS[d]]
+    return out
+
+
+def plot_tradeoff(series, out):
+    fig, axes = plt.subplots(2, 4, figsize=(TEXT_WIDTH, 3.5), sharex="row", sharey="row", layout="constrained")
+    for (d, name), row in zip(DATASETS.items(), axes):
+        for e, ax in zip(EXPERTS, row):
+            for pair in PAIRS:
+                style = pair_style(pair)
+                x, xsd, y, ysd = zip(*series[d, e, pair])
+                ax.errorbar(x, y, xerr=xsd, yerr=ysd, fmt="none", ecolor=style["color"], elinewidth=.5, alpha=.55)
+                ax.plot(x, y, lw=1, **style)
+                for xi, yi, size in zip(x, y, MARKER_SIZES):
+                    ax.plot(xi, yi, "o", ms=size, mec=style["color"], mew=.8,
+                            mfc=style["color"] if pair[0] == pair[1] else "white")
+            ax.axvline(TARGETS[d], color=".35", ls=":", lw=.8, zorder=0)
+            ax.grid(alpha=.2, lw=.4)
+            if d == "starcoderdata":
+                ax.set_title(f"$E = {e}$")
+        row[0].set_ylabel(f"{name}\nForgetting (nats/token)")
+    for ax in axes[1]:
+        ax.set_xlabel("Learning (nats/token)")
+    pairs = [Line2D([], [], marker="o", ms=3.2, lw=1, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
+                    label=rf"{OPTIMIZERS[p[0]]} $\rightarrow$ {OPTIMIZERS[p[1]]}", **pair_style(p)) for p in PAIRS]
+    sizes = [Line2D([], [], marker="o", ls="none", color=".45", ms=s, label=t)
+             for s, t in zip(MARKER_SIZES, ("60 steps", "240", "960 (SC) / 720 (WT)", "1,920", "3,200"))]
+    fig.legend(handles=pairs, loc="outside upper center", ncols=4, frameon=False)
+    fig.legend(handles=sizes, loc="outside lower center", ncols=5, frameon=False, handletextpad=.1)
+    save(fig, out, "q1_tradeoff")
+
+
+def mismatch_gaps(rows):
+    """(dataset, pretraining optimizer, E) -> mismatched-minus-matched F of each pretrained base."""
+    runs = {}
+    for r in rows:
+        key = (r["dataset"], r["pretrain_optimizer"], int(r["n_experts"]), int(r["base_seed"]))
+        runs.setdefault(key, {})[int(r["ft_seed"])] = float(r["penalty"])
+    out = {}
+    for d in DATASETS:
+        for pre in OPTIMIZERS:
+            for e in EXPERTS:
+                per_base = [runs[d, pre, e, b] for b in BASES]
+                if any(sorted(v) != [1, 2, 3] for v in per_base):
+                    raise ValueError(f"expected three fine-tuning seeds per base: {d}, {pre}, E={e}")
+                out[d, pre, e] = [mean(v.values()) for v in per_base]
+    return out
+
+
+def plot_gaps(gaps, out):
+    fig, axes = plt.subplots(1, 2, figsize=(COLUMN_WIDTH, 1.75), layout="constrained")
+    for (d, name), ax in zip(DATASETS.items(), axes):
+        for pre, shift in (("adamw", .94), ("muon", 1.06)):
+            x = [e * shift for e in EXPERTS]
+            values = [gaps[d, pre, e] for e in EXPERTS]
+            color = PRETRAIN_COLORS[pre]
+            for xi, v in zip(x, values):
+                ax.plot([xi] * 3, v, "o", ms=2, color=color, alpha=.4, mew=0)
+            ax.errorbar(x, [mean(v) for v in values], yerr=[stdev(v) for v in values], marker="o", ms=3.5, lw=1.1,
+                        elinewidth=.8, capsize=1.5, capthick=.8, color=color)
+        ax.axhline(0, color=".35", lw=.7)
+        expert_axis(ax, EXPERTS)
+        ax.set_title(name)
+        ax.yaxis.set_major_locator(MaxNLocator(5, steps=(1, 2, 5, 10)))
+        ax.grid(axis="y", alpha=.25, lw=.4)
+    axes[0].set_ylabel(r"$\Delta F$ (nats/token)")
+    fig.supxlabel("Experts per layer $E$", fontsize=8)
+    fig.legend(handles=pretrain_handles(), loc="outside upper center", ncols=2, frameon=False, columnspacing=1.2)
+    save(fig, out, "q1_mismatch_gap")
+
+
+def pretrain_handles():
+    return [Line2D([], [], marker="o", ms=3.5, lw=1.1, color=PRETRAIN_COLORS[p], label=f"{n}-pretrained")
+            for p, n in OPTIMIZERS.items()]
+
+
+def estimate(value, sd, digits, bold=False):
+    """Text-mode digits (the paper's Times), with the SD in small type and without its leading zero."""
+    text = f"{abs(value):.{digits}f}"
+    text = rf"\textbf{{{text}}}" if bold else text
+    sign = "$-$" if value < 0 else ""
+    return rf"{sign}{text}{{\scriptsize\,$\pm${f'{sd:.{digits}f}'.lstrip('0')}}}"
+
+
+def forgetting_table(rows):
+    """E x pretraining optimizer (rows) by dataset x fine-tuning optimizer (columns)."""
+    cells = {(r["dataset"], int(r["n_experts"]), r["pretrain_optimizer"], r["ft_optimizer"]):
+             (float(r["mean_forgetting"]), float(r["sd_forgetting"])) for r in rows}
+    if cells.keys() != {(d, e, *p) for d in DATASETS for e in EXPERTS for p in PAIRS}:
+        raise ValueError("matched-learning cells are incomplete")
+
+    def entry(key):
+        return estimate(*cells[key], 3, bold=key[2] == key[3])
+    lines = [
+        "% Minimum forgetting F (nats/token) at learning >= l0 (StarCoderData 1.50, WikiText-103 0.25).",
+        "% Mean +- sample SD over three pretrained bases (each the mean of three fine-tuning seeds).",
+        "% Bold = matched optimizers (the diagonal of each 2x2 block), NOT the best value.",
+        "% Needs booktabs and multirow. Generated by scripts/paper_figures.py; do not edit by hand.",
+        r"\begin{tabular}{@{}llcccc@{}}", r"\toprule",
+        r" & & \multicolumn{2}{c}{StarCoderData, $\Omega_1$} & \multicolumn{2}{c}{WikiText-103, $\Omega_1$} \\",
+        r"\cmidrule(lr){3-4}\cmidrule(l){5-6}",
+        r"$E$ & $\Omega_0$ & AdamW & Muon & AdamW & Muon \\"]
+    for e in EXPERTS:
+        lines.append(r"\midrule")
+        for i, (pre, name) in enumerate(OPTIMIZERS.items()):
+            first = rf"\multirow{{2}}{{*}}{{{e}}}" if i == 0 else ""
+            values = " & ".join(entry((d, e, pre, ft)) for d in DATASETS for ft in OPTIMIZERS)
+            lines.append(rf"{first} & {name} & {values} \\")
+    return "\n".join([*lines, r"\bottomrule", r"\end{tabular}", ""])
+
+
+# ---------------------------------------------------------------------------
+# Question 2
+
+def router_effects(rows):
+    """(dataset, metric, pretraining optimizer, E) -> mean and SD of the paired difference, in plotted units."""
+    out = {}
+    for r in rows:
+        if r["horizon"] == "matched_learning" and r["metric"] in ROUTER_METRICS and r["n_experts"] != "1":
+            scale = ROUTER_METRICS[r["metric"]][1]
+            out[r["dataset"], r["metric"], r["pretrain_optimizer"], int(r["n_experts"])] = (
+                scale * float(r["mean"]), scale * float(r["sd"]))
+    if len(out) != 2 * len(ROUTER_METRICS) * 2 * 3:
+        raise ValueError("router contrasts are incomplete")
+    return out
+
+
+def plot_router_effects(effects, out):
+    fig, axes = plt.subplots(2, 3, figsize=(TEXT_WIDTH, 3.0), sharex=True, sharey="col", layout="constrained")
+    for (d, name), row in zip(DATASETS.items(), axes):
+        for (metric, (label, _, unit)), ax in zip(ROUTER_METRICS.items(), row):
+            for pre, shift in (("adamw", .97), ("muon", 1.03)):
+                v = [effects[d, metric, pre, e] for e in EXPERTS[1:]]
+                ax.errorbar([e * shift for e in EXPERTS[1:]], [a for a, _ in v], yerr=[b for _, b in v], marker="o",
+                            ms=3.5, lw=1.1, elinewidth=.8, capsize=1.5, capthick=.8, color=PRETRAIN_COLORS[pre])
+            ax.axhline(0, color=".35", lw=.7)
+            expert_axis(ax, EXPERTS[1:])
+            ax.yaxis.set_major_locator(MaxNLocator(5, steps=(1, 2, 5, 10)))
+            ax.grid(axis="y", alpha=.25, lw=.4)
+            if d == "starcoderdata":
+                ax.set_title(rf"$\Delta$ {label}" + (f" ({unit})" if unit else ""))
+        row[0].set_ylabel(f"{name}\nswitch $-$ match")
+    fig.supxlabel("Experts per layer $E$", fontsize=8)
+    fig.legend(handles=pretrain_handles(), loc="outside upper center", ncols=2, frameon=False)
+    save(fig, out, "q2_router_effects")
+
+
+def correlation_table(rows):
+    cells = {(r["dataset"], r["comparison"], r["metric"]): (float(r["mean_rho"]), float(r["sd_rho"])) for r in rows}
+    lines = [
+        "% Spearman rank correlation between a router metric and forgetting at matched learning, sparse models only.",
+        "% Computed within each pretraining seed, then mean +- sample SD over the three seeds.",
+        "% F: 12 conditions per seed (E x pretraining x fine-tuning optimizer). Delta F: 6 switches per seed",
+        "% (mismatched minus matched, for both the metric and forgetting). Metrics measured on held-out D0.",
+        "% Needs booktabs. Generated by scripts/paper_figures.py; do not edit by hand.",
+        r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
+        r" & \multicolumn{2}{c}{StarCoderData} & \multicolumn{2}{c}{WikiText-103} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
+        r"Router metric & $F$ & $\Delta F$ & $F$ & $\Delta F$ \\", r"\midrule"]
+    for metric, (label, _, _) in ROUTER_METRICS.items():
+        values = []
+        for d in DATASETS:
+            for comparison in ("absolute_F", "paired_delta_F"):
+                values.append(estimate(*cells[d, comparison, metric], 2))
+        lines.append(rf"{label} & {' & '.join(values)} \\")
+    return "\n".join([*lines, r"\bottomrule", r"\end{tabular}", ""])
+
+
+# ---------------------------------------------------------------------------
+
+def compile_table(latex, tex, pdf):
+    """Typeset one tabular alone, at the paper's font and size."""
+    document = "\n".join([
+        r"\documentclass[border=4pt]{standalone}", r"\usepackage{times}", r"\usepackage[T1]{fontenc}",
+        r"\usepackage{amsmath,booktabs,multirow}", r"\begin{document}", r"\footnotesize\setlength{\tabcolsep}{3pt}",
+        tex, r"\end{document}"])
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp) / "table.tex"
+        source.write_text(document)
+        subprocess.run([str(latex), str(source)], check=True, capture_output=True, cwd=tmp)
+        pdf.write_bytes((Path(tmp) / "table.pdf").read_bytes())
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--out", type=Path, default=OUT)
+    p.add_argument("--latex", type=Path, help="tectonic or pdflatex, to typeset the tables as PDFs")
+    a = p.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    with plt.rc_context(STYLE):
+        plot_tradeoff(tradeoff_series(read(ENDPOINTS / "endpoint_summary.csv")), a.out)
+        plot_gaps(mismatch_gaps(read(ENDPOINTS / "matched_per_seed.csv")), a.out)
+        plot_router_effects(router_effects(read(ROUTER / "horizon-diagnostics/paired_contrasts.csv")), a.out)
+        plot_replay_compact.plot(
+            plot_replay_compact.pair_shares(load_replay(read(ROUTER / "horizon-diagnostics/horizon_base_means.csv"))),
+            plot_replay_compact.outcome_counts(read(ROUTER / "documents-model/document_replay_trajectory.csv")),
+            a.out, name="q3_replay", figsize=(TEXT_WIDTH, 3.6))
+    tables = {"q1_forgetting_table": forgetting_table(read(ENDPOINTS / "matched_cells.csv")),
+              "q2_router_correlation_table": correlation_table(
+                  read(ROUTER / "horizon-diagnostics/matched_forgetting_correlations.csv"))}
+    for name, tex in tables.items():
+        (a.out / f"{name}.tex").write_text(tex)
+        if a.latex:
+            compile_table(a.latex.resolve(), tex, a.out / f"{name}.pdf")
+
+
+if __name__ == "__main__":
+    main()

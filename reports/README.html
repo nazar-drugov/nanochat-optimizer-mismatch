@@ -17,10 +17,14 @@ small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:upp
 nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
 nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
 table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+table caption{text-align:left;caption-side:top;color:var(--ink);font-size:.92rem;padding:0 0 .55em}
 td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
 th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
 img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
 p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+figure.report-figure{margin:1.45em 0 1.8em}
+figure.report-figure figcaption{color:var(--muted);font-size:.92rem;line-height:1.45;margin-top:.6em}
+figure.report-figure figcaption strong{color:var(--ink)}
 footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
 @media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
 </style>
@@ -29,6 +33,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <div class="eyebrow">Optimizer mismatch study · evidence report</div>
 <h1 id="optimizer-mismatch-study-report-index">Optimizer-mismatch study — report index</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#q1-does-optimizer-mismatch-increase-forgetting-at-a-fixed-amount-of-learning">Q1. Does optimizer mismatch increase forgetting at a fixed amount of learning?</a></li><li><a href="#q2-does-switching-optimizers-change-routes-or-balance-and-are-those-changes-associated-with-forgetting">Q2. Does switching optimizers change routes or balance, and are those changes associated with forgetting?</a></li><li><a href="#q3-does-restoring-pretrained-routes-causally-reverse-forgetting-and-by-how-much">Q3. Does restoring pretrained routes causally reverse forgetting, and by how much?</a></li><li><a href="#methods-pretraining-and-provenance">Methods, pretraining and provenance</a></li><li><a href="#history-and-scope">History and scope</a></li></ol></nav>
 <p><strong>Start here:</strong> <a href="replicated_router_mechanism_evidence.md">Consolidated scientific evidence</a> · <a href="replicated_router_mechanism_evidence.html">HTML with figures</a>. This is the authoritative synthesis of the three research questions in <a href="../docs/report.tex">the experiment specification</a>. It incorporates the completed three-base replication and saved-data mechanism analyses, with the December 6 presentation updates. Earlier snapshots are retained in <a href="HISTORY.md">HISTORY.md</a>, not silently replaced as scientific records.</p>
+<p><strong>Paper figures and LaTeX tables:</strong> <a href="paper-figures/README.md">paper-figures/</a>.</p>
 <h2 id="q1-does-optimizer-mismatch-increase-forgetting-at-a-fixed-amount-of-learning">Q1. Does optimizer mismatch increase forgetting at a fixed amount of learning?</h2>
 <p><a href="replicated_router_mechanism_evidence.html#1-learning-forgetting-trade-off">Read Q1 in the consolidated report</a> · <a href="replicated_endpoint_evidence.md">Complete replicated endpoints</a> (<a href="replicated_endpoint_evidence.html">HTML</a>) · <a href="replicated_within_run_and_replay.md">Within-run minima and conditional replay</a> (<a href="replicated_within_run_and_replay.html">HTML</a>).</p>
 <p>The full cohort comprises 24 pretrained bases and 1,440 selected-LR fine-tuning endpoints: four expert counts (1, 4, 8, 16), four pretraining-to-fine-tuning optimizer pairs, two datasets, five independently decayed horizons, three base seeds and three FT seeds per base. The endpoint and within-run estimands are distinct; error bars describe variability across the three base-seed means.</p>

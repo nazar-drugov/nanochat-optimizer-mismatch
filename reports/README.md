@@ -2,6 +2,8 @@
 
 **Start here:** [Consolidated scientific evidence](replicated_router_mechanism_evidence.md) · [HTML with figures](replicated_router_mechanism_evidence.html). This is the authoritative synthesis of the three research questions in [the experiment specification](../docs/report.tex). It incorporates the completed three-base replication and saved-data mechanism analyses, with the December 6 presentation updates. Earlier snapshots are retained in [HISTORY.md](HISTORY.md), not silently replaced as scientific records.
 
+**Paper figures and LaTeX tables:** [paper-figures/](paper-figures/README.md).
+
 ## Q1. Does optimizer mismatch increase forgetting at a fixed amount of learning?
 
 [Read Q1 in the consolidated report](replicated_router_mechanism_evidence.html#1-learning-forgetting-trade-off) · [Complete replicated endpoints](replicated_endpoint_evidence.md) ([HTML](replicated_endpoint_evidence.html)) · [Within-run minima and conditional replay](replicated_within_run_and_replay.md) ([HTML](replicated_within_run_and_replay.html)).

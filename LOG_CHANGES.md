@@ -839,3 +839,11 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
 - 2026-12-06: added a paper-sized replay summary (`scripts/plot_replay_compact.py`)
   combining the fixed-run-length χ₁ results by optimizer pair with the
   helps/harms counts. Same saved data as the full figures (3 tests passed).
+
+- 2026-12-06: added print-size paper figures and LaTeX tables under
+  `reports/paper-figures/` (`scripts/paper_figures.py`): trade-off curves,
+  forgetting table and mismatch gap (Q1), router effects and a three-row
+  correlation table (Q2), and the compact replay figure (Q3). Harry agreed to
+  report only displacement, MaxVio and load TV for Q2. All table entries were
+  checked against the per-run matched minima (5 tests). Captions are left to
+  the authors. No new analysis or cluster compute.

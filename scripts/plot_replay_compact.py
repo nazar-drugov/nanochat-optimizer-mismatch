@@ -56,9 +56,9 @@ def outcome_counts(rows):
     return out
 
 
-def plot(shares, counts, out):
+def plot(shares, counts, out, name="replay_compact", figsize=(6.8, 3.9)):
     plt.rcParams.update({"pdf.fonttype": 42})
-    fig, axes = plt.subplots(2, 2, figsize=(6.8, 3.9), sharex="col", sharey="row", layout="constrained",
+    fig, axes = plt.subplots(2, 2, figsize=figsize, sharex="col", sharey="row", layout="constrained",
                              gridspec_kw={"height_ratios": (1.75, 1)})
     for (d, title), top, bottom in zip(TITLES.items(), *axes):
         x = np.arange(len(STEPS[d]))
@@ -85,14 +85,14 @@ def plot(shares, counts, out):
             ax.spines[["top", "right"]].set_visible(False)
             ax.tick_params(labelsize=8)
         top.grid(axis="y", alpha=.25, lw=.6)
-    axes[0, 0].set_ylabel("Forgetting recovered\nby replay, χ₁ (%)", fontsize=8.5)
+    axes[0, 0].set_ylabel("Forgetting recovered\nby replay, $\\chi_1$ (%)", fontsize=8.5)
     axes[1, 0].set_ylabel("Settings (of 36)", fontsize=8.5)
     handles = [Line2D([], [], marker="o", ms=4, lw=1.4, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
                       label=f"{OPTIMIZER[p[0]]} → {OPTIMIZER[p[1]]}", **pair_style(p)) for p in PAIRS]
     handles += [Patch(color=c, label=f"replay {o}" if o != "unclear" else "unclear") for o, c in OUTCOMES.items()]
     fig.legend(handles=handles, loc="outside lower center", ncols=4, frameon=False, fontsize=8)
     for suffix in ("png", "pdf"):
-        fig.savefig(out / f"replay_compact.{suffix}", dpi=300)
+        fig.savefig(out / f"{name}.{suffix}", dpi=300)
     plt.close(fig)
 
 
