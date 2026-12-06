@@ -854,3 +854,6 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   now bolds the better fine-tuning optimizer per block row, and the correlation
   table separates rho(m, F) from rho(delta m, delta F). No matched WikiText
   value depends on the omitted runs (tested). 10 tests passed.
+
+- 2026-12-06: the paper trade-off figures are back on linear axes, with one
+  marker size and no run-length legend (Harry's choice). Data unchanged.

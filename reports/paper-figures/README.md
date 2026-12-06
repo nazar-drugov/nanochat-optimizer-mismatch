@@ -23,12 +23,11 @@ filled markers are matched optimizers and dashed lines with open markers are mis
 - **`q1_tradeoff`**: each point is the end of a separately decayed run at its own selected learning rate, not a
   moment in one run. Lines connect adjacent run lengths, which the figure does not label: 60, 240, 960, 1,920 and
   3,200 steps (StarCoderData) and 60, 240 and 720 steps (WikiText), always increasing from left to right. Mean ± SD over three pretrained bases (each averaged
-  over three fine-tuning seeds). Forgetting is on a log scale, learning is linear. Dotted line: the learning target
+  over three fine-tuning seeds). Dotted line: the learning target
   ℓ₀ (1.50 StarCoderData, 0.25 WikiText-103). **Only runs within one pass
   over the fine-tuning data are shown:** WikiText stops at 720 steps (0.96 passes), because 1,920 and 3,200 steps are
   2.6 and 4.3 passes; StarCoderData at 3,200 steps is 0.97 passes. State this and point to the appendix version.
-  Lines are the linear interpolation used for the forgetting table, so they curve on the log axis. The curves are not
-  monotone, so they are not strict Pareto frontiers.
+  The curves are not monotone, so they are not strict Pareto frontiers.
 - **`appendix_tradeoff_all_lengths`**: the same figure with the multi-epoch WikiText runs (60, 240, 720, 1,920 and 3,200
   steps). Here the WikiText curves bend back, so run length does not always increase from left to right.
 - **`q1_forgetting_table`**: minimum forgetting F at learning of *at least* ℓ₀, in nats/token. Ω₀ is the pretraining

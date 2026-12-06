@@ -19,7 +19,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, NullLocator
+from matplotlib.ticker import MaxNLocator, NullLocator
 
 from scripts import plot_replay_compact
 from scripts.plot_replay_by_steps import load as load_replay
@@ -82,43 +82,21 @@ def tradeoff_series(rows):
     return out
 
 
-def dense(values, n=25):
-    """Evenly spaced points on each linear segment between consecutive values."""
-    out = [a + (b - a) * i / n for a, b in zip(values, values[1:]) for i in range(n)]
-    return [*out, values[-1]]
-
-
-def log_axis(axis, ticks):
-    axis.set_major_locator(FixedLocator(ticks))
-    axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
-    axis.set_minor_locator(NullLocator())
-
-
 def plot_tradeoff(series, out, name="q1_tradeoff", max_epochs=1):
-    """Forgetting (log scale) against learning; max_epochs=None keeps the multi-epoch WikiText runs.
-
-    Segments are drawn as the linear interpolation the matched-learning estimate uses, so they bend
-    slightly on the log axis and cross the learning target at the interpolated forgetting.
-    """
+    """Forgetting against learning; max_epochs=None keeps the multi-epoch WikiText runs."""
     fig, axes = plt.subplots(2, 4, figsize=(TEXT_WIDTH, 3.3), sharex="row", sharey="row", layout="constrained")
     shown = {d: sum(max_epochs is None or t * TOKENS_PER_STEP <= max_epochs * TOKENS_PER_EPOCH[d] for t in STEPS[d])
              for d in DATASETS}
     for (d, title), row in zip(DATASETS.items(), axes):
-        points = [q for e in EXPERTS for pair in PAIRS for q in series[d, e, pair][:shown[d]]]
-        row[0].set_ylim(min(y - s for _, _, y, s in points) / 1.12, max(y + s for _, _, y, s in points) * 1.12)
-        lo, hi = min(x - s for x, s, _, _ in points), max(x + s for x, s, _, _ in points)
-        row[0].set_xlim(lo - .05 * (hi - lo), hi + .05 * (hi - lo))
         for e, ax in zip(EXPERTS, row):
             for pair in PAIRS:
                 style = pair_style(pair)
                 x, xsd, y, ysd = zip(*series[d, e, pair][:shown[d]])
                 ax.errorbar(x, y, xerr=xsd, yerr=ysd, fmt="none", ecolor=style["color"], elinewidth=.5, alpha=.55)
-                ax.plot(dense(x), dense(y), lw=1, **style)
+                ax.plot(x, y, lw=1, **style)
                 ax.plot(x, y, "o", ms=3.2, mec=style["color"], mew=.8,
                         mfc=style["color"] if pair[0] == pair[1] else "white")
             ax.axvline(TARGETS[d], color=".35", ls=":", lw=.8, zorder=0)
-            ax.set_yscale("log")
-            log_axis(ax.yaxis, (.3, .5, 1, 1.5) if d == "starcoderdata" else (.1, .2, .3, .4))
             ax.grid(alpha=.2, lw=.4)
             if d == "starcoderdata":
                 ax.set_title(f"$E = {e}$")
