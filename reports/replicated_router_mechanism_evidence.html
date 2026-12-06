@@ -877,8 +877,15 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <h2 id="3-causal-intervention-replay">3. Causal intervention: replay</h2>
 <p><strong>Question 3. Can restoring the pretrained routes causally reverse forgetting, and how much of the observed forgetting is accounted for by routing?</strong></p>
 <p>For each actual fitted state, force the base model's hard expert choices on identical D₀ prefixes, hold current weights fixed and retain current soft gates. R = natural loss − replay loss and W = replay loss − base loss, so F=R+W. R is a signed causal effect of the implemented intervention at that state, not an estimate of a training-time router freeze, balance intervention, or causal mediation of optimizer mismatch. Reverse-order replay at pretrained weights can allocate route/weight interaction differently.</p>
+<h3 id="what-was-measured">What was measured</h3>
+<ul>
+<li><strong>Replicates.</strong> Every sparsity × optimizer pair × dataset × run length has three pretrained bases (seeds 42–44) and three fine-tuning seeds each, so nine runs. Points in the figures are base means over the three fine-tuning seeds. The three bases are the independent replicates. With E=4/8/16 this gives 36 base-level cells per dataset and run length.</li>
+<li><strong>Evaluation data.</strong> Replay is measured on D₀ (held-out FineWeb-Edu), using the same 1,047,614 scored tokens from 1,367 documents for every run and checkpoint. This is about half of the D₀ file (1,881 documents, 2,000,142 tokens).</li>
+<li><strong>No replay on D₁.</strong> The fine-tuning evaluation sets were scored only with the model's own routes (learning and route statistics). Whether restoring base routes costs learning on D₁ is therefore unknown. Fine-tuned weights were not retained for these runs, so measuring it requires rerunning fine-tuning.</li>
+<li><strong>Gate under replay.</strong> A forced expert's output is scaled by the <em>current</em> router's softmax probability for that expert, which can be small. Replay is therefore not a full restoration of the base router.</li>
+</ul>
 <h3 id="routing-accounted-share-at-matched-learning">Routing-accounted share χ₁ at matched learning</h3>
-<p>Define χ₁ = R/F. Use the same seed-specific minimum-F endpoint brackets as Q1, then average R and F over three FT seeds within each pretrained base and take their ratio. Each point below is one of the three independent pretrained bases; the colored horizontal bar is the ratio of cell-mean R to cell-mean F, not the unweighted mean of ratios. A scatter plot preserves the actual three independent observations better than quartiles from a boxplot. Filled marks/solid bars denote matching, open marks/dashed bars mismatch; shapes identify base seed. Negative χ₁ means restoring the base hard routes worsens loss. There is no clipping to [0, 100%]: this is a signed decomposition, not a nonnegative mediation fraction.</p>
+<p>Replay itself is always run on real models. The matched-learning R and F are then linear interpolations between two run lengths, using the weights that give minimum F at learning ≥ ℓ₀; 192 of the 216 sparse values are interpolated and 24 (all SC) are real endpoints. No model was replayed at the interpolated point. Define χ₁ = R/F. Use the same seed-specific minimum-F endpoint brackets as Q1, then average R and F over three FT seeds within each pretrained base and take their ratio. Each point below is one of the three independent pretrained bases; the colored horizontal bar is the ratio of cell-mean R to cell-mean F, not the unweighted mean of ratios. A scatter plot preserves the actual three independent observations better than quartiles from a boxplot. Filled marks/solid bars denote matching, open marks/dashed bars mismatch; shapes identify base seed. Negative χ₁ means restoring the base hard routes worsens loss. There is no clipping to [0, 100%]: this is a signed decomposition, not a nonnegative mediation fraction.</p>
 <figure class="report-figure" id="figure-23">
 <img src="../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_starcoderdata.png" alt="SC routing-accounted share χ₁ at matched learning" />
 <figcaption><strong>Figure 23.</strong> SC routing-accounted share χ₁ at matched learning</figcaption>
@@ -932,10 +939,127 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <figcaption><strong>Figure 25.</strong> Matched replay with conditional document intervals</figcaption>
 </figure>
 <p>The simultaneous D₀/D₁ paired document bootstrap (10,000 draws) reselects the minimum-F bracket for each draw at the fixed target, conditional on the same fitted models. Every SC mismatch contrast remains positive under conditional 95% intervals; WT E4 Muon-base remains negative (−.0112 [−.0204,−.0003]), WT E1 Muon-base uncertain (+.0039 [−.0163,+.0275]). At the primary targets, minimum paired support fraction .9837 (SC E1 AdamW), all others 1.0. E8 SC M→A has conditional R interval [−.2682,−.0602]; WT E16 A→A [−.0122,−.0076]. These conditional intervals cannot establish that the sign of adverse replay generalizes to new models: both means driven by a single pretrained base, while the matched R of the other two bases is positive. The largest positive share, SC E4 M→A, R/F≈13.1%; its additional R under switching +.0742 accounts for approximately .0742/.2871=25.8% of the matched-learning ΔF under this particular signed decomposition, not a universal causal mediation share.</p>
-<p>The complete replay-trajectory results strengthen the long-horizon counterexample. At the actual endpoints, pointwise paired document 95% intervals identify adverse replay in 0/36, 1/36, 4/36, 8/36 and <strong>23/36</strong> sparse StarCoderData optimizer × E × base cells at 60,240,960,1920,3200. On WikiText the same counts are 1/36, 2/36, 2/36, 2/36, 2/36. Helpful replay is overwhelmingly typical on WikiText but becomes a minority on long StarCoderData runs. These are conditional intervals, not a binomial test over independent models.</p>
+<h3 id="replay-at-fixed-run-length">Replay at fixed run length</h3>
+<p>These are the same quantities at each run length, on real endpoints with no interpolation and no learning target. Runs in one panel have the same length and checkpoint schedule, but separately selected learning rates and unequal learning.</p>
+<div class="table-wrap"><table id="table-19"><caption><strong>Table 19.</strong> Route-replay share at fixed run length. Rows are dataset and run length. Columns give the median and range of χ₁ over 36 sparse base-level cells, the number of cells with R &gt; 0, and the median mismatched-minus-matched change in χ₁ by pretraining optimizer, with the number of positive changes among nine pairs. Shares are in percent and changes in percentage points.</caption>
+<thead>
+<tr>
+<th>Dataset</th>
+<th style="text-align:right">Steps</th>
+<th style="text-align:right">Median χ₁</th>
+<th style="text-align:right">Range of χ₁</th>
+<th style="text-align:right">R &gt; 0</th>
+<th style="text-align:right">AdamW → Muon minus match</th>
+<th style="text-align:right">Muon → AdamW minus match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SC</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">+6.1</td>
+<td style="text-align:right">+0.4 to +9.8</td>
+<td style="text-align:right">36/36</td>
+<td style="text-align:right">+0.7 (6/9)</td>
+<td style="text-align:right">−2.1 (1/9)</td>
+</tr>
+<tr>
+<td>SC</td>
+<td style="text-align:right">240</td>
+<td style="text-align:right">+7.9</td>
+<td style="text-align:right">−0.6 to +14.4</td>
+<td style="text-align:right">35/36</td>
+<td style="text-align:right">+1.9 (7/9)</td>
+<td style="text-align:right">+4.9 (8/9)</td>
+</tr>
+<tr>
+<td>SC</td>
+<td style="text-align:right">960</td>
+<td style="text-align:right">+5.4</td>
+<td style="text-align:right">−102.4 to +13.0</td>
+<td style="text-align:right">32/36</td>
+<td style="text-align:right">+1.3 (7/9)</td>
+<td style="text-align:right">+2.4 (7/9)</td>
+</tr>
+<tr>
+<td>SC</td>
+<td style="text-align:right">1,920</td>
+<td style="text-align:right">+3.7</td>
+<td style="text-align:right">−97.7 to +9.6</td>
+<td style="text-align:right">28/36</td>
+<td style="text-align:right">+1.2 (8/9)</td>
+<td style="text-align:right">+2.7 (6/9)</td>
+</tr>
+<tr>
+<td>SC</td>
+<td style="text-align:right">3,200</td>
+<td style="text-align:right">−3.0</td>
+<td style="text-align:right">−118.4 to +6.1</td>
+<td style="text-align:right">13/36</td>
+<td style="text-align:right">+1.2 (5/9)</td>
+<td style="text-align:right">+2.7 (6/9)</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">+3.2</td>
+<td style="text-align:right">−3.5 to +8.0</td>
+<td style="text-align:right">35/36</td>
+<td style="text-align:right">+1.8 (9/9)</td>
+<td style="text-align:right">+1.1 (7/9)</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">240</td>
+<td style="text-align:right">+4.6</td>
+<td style="text-align:right">−23.5 to +9.7</td>
+<td style="text-align:right">34/36</td>
+<td style="text-align:right">−0.1 (4/9)</td>
+<td style="text-align:right">+2.6 (9/9)</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">720</td>
+<td style="text-align:right">+4.3</td>
+<td style="text-align:right">−36.1 to +10.2</td>
+<td style="text-align:right">34/36</td>
+<td style="text-align:right">−0.5 (2/9)</td>
+<td style="text-align:right">+3.5 (9/9)</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">1,920</td>
+<td style="text-align:right">+3.2</td>
+<td style="text-align:right">−39.8 to +7.0</td>
+<td style="text-align:right">34/36</td>
+<td style="text-align:right">+0.3 (6/9)</td>
+<td style="text-align:right">+2.7 (9/9)</td>
+</tr>
+<tr>
+<td>WT</td>
+<td style="text-align:right">3,200</td>
+<td style="text-align:right">+2.9</td>
+<td style="text-align:right">−30.3 to +5.2</td>
+<td style="text-align:right">34/36</td>
+<td style="text-align:right">+0.1 (6/9)</td>
+<td style="text-align:right">+0.4 (7/9)</td>
+</tr>
+</tbody>
+</table></div>
 <figure class="report-figure" id="figure-26">
+<img src="../results/router_mechanism/replicated/replay-by-steps/chi1_fixed_steps_starcoderdata.png" alt="StarCoderData share of forgetting recovered by route replay at fixed run length" />
+<figcaption><strong>Figure 26.</strong> StarCoderData share of forgetting recovered by route replay at fixed run length</figcaption>
+</figure>
+<figure class="report-figure" id="figure-27">
+<img src="../results/router_mechanism/replicated/replay-by-steps/chi1_fixed_steps_wikitext103.png" alt="WikiText-103 share of forgetting recovered by route replay at fixed run length" />
+<figcaption><strong>Figure 27.</strong> WikiText-103 share of forgetting recovered by route replay at fixed run length</figcaption>
+</figure>
+<p>On SC the median share falls from +7.9% at 240 steps to −3.0% at 3,200, and the range widens to below −100%. Negative cells occur in matched as well as mismatched pairs. Muon-pretrained E16 stays positive at every length. On WT the median stays between +2.9% and +4.6%; the negative cells are AdamW-pretrained E16 seed 44. The table reports medians because single bases dominate several means. Learning rates differ between lengths, so the trend with length is not a pure duration effect.</p>
+<p>The same figures for the recovered loss R in nats/token: <a href="../results/router_mechanism/replicated/replay-by-steps/recovered_loss_fixed_steps_starcoderdata.png">SC</a>, <a href="../results/router_mechanism/replicated/replay-by-steps/recovered_loss_fixed_steps_wikitext103.png">WT</a>. <a href="../results/router_mechanism/replicated/replay-by-steps/replay_by_steps.csv">All summary values, including means</a>, generated by <code>python -m scripts.plot_replay_by_steps</code>.</p>
+<p>The complete replay-trajectory results strengthen the long-horizon counterexample. At the actual endpoints, pointwise paired document 95% intervals identify adverse replay in 0/36, 1/36, 4/36, 8/36 and <strong>23/36</strong> sparse StarCoderData optimizer × E × base cells at 60,240,960,1920,3200. On WikiText the same counts are 1/36, 2/36, 2/36, 2/36, 2/36. Helpful replay is overwhelmingly typical on WikiText but becomes a minority on long StarCoderData runs. These are conditional intervals, not a binomial test over independent models.</p>
+<figure class="report-figure" id="figure-28">
 <img src="../results/router_mechanism/replicated/documents-model/replay_by_horizon.png" alt="Signed actual-endpoint replay by horizon" />
-<figcaption><strong>Figure 26.</strong> Signed actual-endpoint replay by horizon</figcaption>
+<figcaption><strong>Figure 28.</strong> Signed actual-endpoint replay by horizon</figcaption>
 </figure>
 <p>At E8 SC Muon-base 3,200, switched-minus-matched R is −.7385, −1.5321, −.0780 across bases 42–44, with reverse-order contrasts +.8493,+.8253,+.3244. All six conditional intervals exclude zero. Total forgetting gaps are small (−.0017,+.0349,−.0045), demonstrating interaction rather than a unique mediation fraction. <a href="replicated_document_inference.md">Full trajectory data and uncertainty</a>.</p>
 <h3 id="scientific-conclusion-and-limitations">Scientific conclusion and limitations</h3>

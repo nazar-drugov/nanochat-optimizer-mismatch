@@ -336,9 +336,16 @@ Token-weighted displacement is strongly associated with forgetting of the same d
 
 For each actual fitted state, force the base model's hard expert choices on identical D₀ prefixes, hold current weights fixed and retain current soft gates. R = natural loss − replay loss and W = replay loss − base loss, so F=R+W. R is a signed causal effect of the implemented intervention at that state, not an estimate of a training-time router freeze, balance intervention, or causal mediation of optimizer mismatch. Reverse-order replay at pretrained weights can allocate route/weight interaction differently.
 
+### What was measured
+
+- **Replicates.** Every sparsity × optimizer pair × dataset × run length has three pretrained bases (seeds 42–44) and three fine-tuning seeds each, so nine runs. Points in the figures are base means over the three fine-tuning seeds. The three bases are the independent replicates. With E=4/8/16 this gives 36 base-level cells per dataset and run length.
+- **Evaluation data.** Replay is measured on D₀ (held-out FineWeb-Edu), using the same 1,047,614 scored tokens from 1,367 documents for every run and checkpoint. This is about half of the D₀ file (1,881 documents, 2,000,142 tokens).
+- **No replay on D₁.** The fine-tuning evaluation sets were scored only with the model's own routes (learning and route statistics). Whether restoring base routes costs learning on D₁ is therefore unknown. Fine-tuned weights were not retained for these runs, so measuring it requires rerunning fine-tuning.
+- **Gate under replay.** A forced expert's output is scaled by the *current* router's softmax probability for that expert, which can be small. Replay is therefore not a full restoration of the base router.
+
 ### Routing-accounted share χ₁ at matched learning
 
-Define χ₁ = R/F. Use the same seed-specific minimum-F endpoint brackets as Q1, then average R and F over three FT seeds within each pretrained base and take their ratio. Each point below is one of the three independent pretrained bases; the colored horizontal bar is the ratio of cell-mean R to cell-mean F, not the unweighted mean of ratios. A scatter plot preserves the actual three independent observations better than quartiles from a boxplot. Filled marks/solid bars denote matching, open marks/dashed bars mismatch; shapes identify base seed. Negative χ₁ means restoring the base hard routes worsens loss. There is no clipping to [0, 100%]: this is a signed decomposition, not a nonnegative mediation fraction.
+Replay itself is always run on real models. The matched-learning R and F are then linear interpolations between two run lengths, using the weights that give minimum F at learning ≥ ℓ₀; 192 of the 216 sparse values are interpolated and 24 (all SC) are real endpoints. No model was replayed at the interpolated point. Define χ₁ = R/F. Use the same seed-specific minimum-F endpoint brackets as Q1, then average R and F over three FT seeds within each pretrained base and take their ratio. Each point below is one of the three independent pretrained bases; the colored horizontal bar is the ratio of cell-mean R to cell-mean F, not the unweighted mean of ratios. A scatter plot preserves the actual three independent observations better than quartiles from a boxplot. Filled marks/solid bars denote matching, open marks/dashed bars mismatch; shapes identify base seed. Negative χ₁ means restoring the base hard routes worsens loss. There is no clipping to [0, 100%]: this is a signed decomposition, not a nonnegative mediation fraction.
 
 ![SC routing-accounted share χ₁ at matched learning](../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_starcoderdata.png)
 
@@ -364,6 +371,33 @@ Dense E1: all R exactly zero. In 22/24 sparse cells the mean is positive, but va
 ![Matched replay with conditional document intervals](../results/router_mechanism/replicated/threshold-bootstrap/matched_replay_conditional.png)
 
 The simultaneous D₀/D₁ paired document bootstrap (10,000 draws) reselects the minimum-F bracket for each draw at the fixed target, conditional on the same fitted models. Every SC mismatch contrast remains positive under conditional 95% intervals; WT E4 Muon-base remains negative (−.0112 [−.0204,−.0003]), WT E1 Muon-base uncertain (+.0039 [−.0163,+.0275]). At the primary targets, minimum paired support fraction .9837 (SC E1 AdamW), all others 1.0. E8 SC M→A has conditional R interval [−.2682,−.0602]; WT E16 A→A [−.0122,−.0076]. These conditional intervals cannot establish that the sign of adverse replay generalizes to new models: both means driven by a single pretrained base, while the matched R of the other two bases is positive. The largest positive share, SC E4 M→A, R/F≈13.1%; its additional R under switching +.0742 accounts for approximately .0742/.2871=25.8% of the matched-learning ΔF under this particular signed decomposition, not a universal causal mediation share.
+
+### Replay at fixed run length
+
+These are the same quantities at each run length, on real endpoints with no interpolation and no learning target. Runs in one panel have the same length and checkpoint schedule, but separately selected learning rates and unequal learning.
+
+Table: Route-replay share at fixed run length. Rows are dataset and run length. Columns give the median and range of χ₁ over 36 sparse base-level cells, the number of cells with R > 0, and the median mismatched-minus-matched change in χ₁ by pretraining optimizer, with the number of positive changes among nine pairs. Shares are in percent and changes in percentage points.
+
+| Dataset | Steps | Median χ₁ | Range of χ₁ | R > 0 | AdamW → Muon minus match | Muon → AdamW minus match |
+|---|---:|---:|---:|---:|---:|---:|
+| SC | 60 | +6.1 | +0.4 to +9.8 | 36/36 | +0.7 (6/9) | −2.1 (1/9) |
+| SC | 240 | +7.9 | −0.6 to +14.4 | 35/36 | +1.9 (7/9) | +4.9 (8/9) |
+| SC | 960 | +5.4 | −102.4 to +13.0 | 32/36 | +1.3 (7/9) | +2.4 (7/9) |
+| SC | 1,920 | +3.7 | −97.7 to +9.6 | 28/36 | +1.2 (8/9) | +2.7 (6/9) |
+| SC | 3,200 | −3.0 | −118.4 to +6.1 | 13/36 | +1.2 (5/9) | +2.7 (6/9) |
+| WT | 60 | +3.2 | −3.5 to +8.0 | 35/36 | +1.8 (9/9) | +1.1 (7/9) |
+| WT | 240 | +4.6 | −23.5 to +9.7 | 34/36 | −0.1 (4/9) | +2.6 (9/9) |
+| WT | 720 | +4.3 | −36.1 to +10.2 | 34/36 | −0.5 (2/9) | +3.5 (9/9) |
+| WT | 1,920 | +3.2 | −39.8 to +7.0 | 34/36 | +0.3 (6/9) | +2.7 (9/9) |
+| WT | 3,200 | +2.9 | −30.3 to +5.2 | 34/36 | +0.1 (6/9) | +0.4 (7/9) |
+
+![StarCoderData share of forgetting recovered by route replay at fixed run length](../results/router_mechanism/replicated/replay-by-steps/chi1_fixed_steps_starcoderdata.png)
+
+![WikiText-103 share of forgetting recovered by route replay at fixed run length](../results/router_mechanism/replicated/replay-by-steps/chi1_fixed_steps_wikitext103.png)
+
+On SC the median share falls from +7.9% at 240 steps to −3.0% at 3,200, and the range widens to below −100%. Negative cells occur in matched as well as mismatched pairs. Muon-pretrained E16 stays positive at every length. On WT the median stays between +2.9% and +4.6%; the negative cells are AdamW-pretrained E16 seed 44. The table reports medians because single bases dominate several means. Learning rates differ between lengths, so the trend with length is not a pure duration effect.
+
+The same figures for the recovered loss R in nats/token: [SC](../results/router_mechanism/replicated/replay-by-steps/recovered_loss_fixed_steps_starcoderdata.png), [WT](../results/router_mechanism/replicated/replay-by-steps/recovered_loss_fixed_steps_wikitext103.png). [All summary values, including means](../results/router_mechanism/replicated/replay-by-steps/replay_by_steps.csv), generated by `python -m scripts.plot_replay_by_steps`.
 
 The complete replay-trajectory results strengthen the long-horizon counterexample. At the actual endpoints, pointwise paired document 95% intervals identify adverse replay in 0/36, 1/36, 4/36, 8/36 and **23/36** sparse StarCoderData optimizer × E × base cells at 60,240,960,1920,3200. On WikiText the same counts are 1/36, 2/36, 2/36, 2/36, 2/36. Helpful replay is overwhelmingly typical on WikiText but becomes a minority on long StarCoderData runs. These are conditional intervals, not a binomial test over independent models.
 

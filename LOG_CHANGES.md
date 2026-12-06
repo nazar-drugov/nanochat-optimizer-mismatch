@@ -827,3 +827,11 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   first reproduces all 40 published per-seed correlations from the saved
   per-run values (5 tests passed). Pooled and per-seed values differ by at
   most .10. The original table is unchanged; no cluster compute.
+
+- 2026-12-06: at Harry's request, Section 3 of the joint report now also shows
+  route replay at fixed run length (χ₁ figures for both datasets, a summary
+  table, and linked R figures) and states the replicates, the D₀ tokens used
+  and that replay was never run on D₁. New `scripts/plot_replay_by_steps.py`
+  uses the saved endpoint base means; its R and F match the independent
+  per-document replay analysis for all 360 sparse cells (4 tests passed).
+  Matched-learning figures unchanged; no new forward passes or cluster compute.
