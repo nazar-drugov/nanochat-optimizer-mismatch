@@ -819,3 +819,11 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   length, next to the two adjacent-instability figures. Read from the saved
   D₀ interval export; all 144 runs per dataset and length share one schedule.
   Documentation only; no figures, results or analysis code changed.
+
+- 2026-12-06: at Harry's request, added a version of the matched-learning
+  router–forgetting correlation table with the three pretraining seeds pooled
+  (36 points for F, 18 for ΔF per dataset) and a scatter figure of the
+  displacement and MaxVio points. New `scripts/pooled_router_forgetting.py`
+  first reproduces all 40 published per-seed correlations from the saved
+  per-run values (5 tests passed). Pooled and per-seed values differ by at
+  most .10. The original table is unchanged; no cluster compute.
