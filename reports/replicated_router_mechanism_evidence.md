@@ -146,9 +146,26 @@ Each marker is a separately decayed selected-LR run endpoint, averaged first ove
 
 ![WT endpoint displacement versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_wikitext103.png)
 
+#### How long is each adjacent-instability interval?
+
+An interval is the gap between two consecutive saved checkpoints, **not a fixed number of steps**. Checkpoints are roughly log-spaced, so gaps widen through training and then shorten near the end. The schedule depends only on run length: every E, optimizer pair, LR and seed uses the same one, and StarCoderData and WikiText share it at equal lengths. One step is 65,536 training tokens.
+
+| Run length (steps) | Dataset | Training tokens | Checkpoint steps | Interval lengths used (steps) | Intervals | Mean length (steps) |
+|---:|---|---:|---|---|---:|---:|
+| 60 | SC, WT | 3.9M | 2, 4, 8, 16, 32, 48, 54, 60 | 2, 4, 8, 16, 16, 6, 6 | 7 | 8.29 |
+| 240 | SC, WT | 15.7M | 2, 4, 8, 16, 32, 64, 128, 192, 216, 240 | 2, 4, 8, 16, 32, 64, 64, 24, 24 | 9 | 26.44 |
+| 720 | WT only | 47.2M | 2, 4, 8, 16, 32, 64, 128, 256, 512, 576, 648, 720 | 2, 4, 8, 16, 32, 64, 128, 256, 64, 72, 72 | 11 | 65.27 |
+| 960 | SC only | 62.9M | 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 864, 960 | 2, 4, 8, 16, 32, 64, 128, 256, 256, 96, 96 | 11 | 87.09 |
+| 1,920 | SC, WT | 125.8M | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 1536, 1728, 1920 | 2, 4, 8, 16, 32, 64, 128, 256, 512, 512, 192, 192 | 12 | 159.83 |
+| 3,200 | SC, WT | 209.7M | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 2560, 2880, 3200 | 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 512, 320, 320 | 13 | 246.00 |
+
+The first gap, from the base model to step 2, is excluded. The last two intervals of every run cover the LR decay (the final 20% of steps). In the figures below, the **left column** averages the changed fraction over these intervals with equal weight, so a 2-step interval counts as much as a 1,024-step one. The **right column** divides the summed changed fractions by the total steps covered (run length − 2), then multiplies by 100.
+
 ![SC average adjacent instability versus horizon, both normalizations](../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_starcoderdata.png)
 
 ![WT average adjacent instability versus horizon, both normalizations](../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_wikitext103.png)
+
+#### Balance metrics at the final checkpoint
 
 ![SC endpoint MaxVio versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_starcoderdata.png)
 
@@ -158,7 +175,7 @@ Each marker is a separately decayed selected-LR run endpoint, averaged first ove
 
 ![WT endpoint load TV versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_wikitext103.png)
 
-**Why both adjacent-instability normalizations matter.** Interval lengths vary substantially with the chosen training horizon. The following averages pool the sparse E, all optimizer settings and all seed pairs equally:
+**Why both adjacent-instability normalizations matter.** Interval lengths vary substantially with the chosen training horizon. The exact intervals are in [the table above the adjacent-instability figures](#how-long-is-each-adjacent-instability-interval). The following averages pool the sparse E, all optimizer settings and all seed pairs equally:
 
 | Dataset | Horizon | Mean gap (steps) | Mean fraction changed per interval | Observed disagreements per 100 steps |
 |---|---:|---:|---:|---:|

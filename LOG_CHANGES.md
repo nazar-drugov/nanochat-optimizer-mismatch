@@ -808,3 +808,9 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   the entire endpoint/interval join, 288 matched minima, 576 base means,
   paired contrasts, normalization counts and signed replay shares without
   discrepancy. No new cluster compute.
+
+- 2026-12-06: the consolidated report (Section 2) now lists the exact
+  checkpoint steps and adjacent-instability interval lengths for every run
+  length, next to the two adjacent-instability figures. Read from the saved
+  D₀ interval export; all 144 runs per dataset and length share one schedule.
+  Documentation only; no figures, results or analysis code changed.

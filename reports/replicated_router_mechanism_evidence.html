@@ -309,13 +309,86 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </ul>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_starcoderdata.png" alt="SC endpoint displacement versus horizon" /></p>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_wikitext103.png" alt="WT endpoint displacement versus horizon" /></p>
+<h4 id="how-long-is-each-adjacent-instability-interval">How long is each adjacent-instability interval?</h4>
+<p>An interval is the gap between two consecutive saved checkpoints, <strong>not a fixed number of steps</strong>. Checkpoints are roughly log-spaced, so gaps widen through training and then shorten near the end. The schedule depends only on run length: every E, optimizer pair, LR and seed uses the same one, and StarCoderData and WikiText share it at equal lengths. One step is 65,536 training tokens.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th style="text-align:right">Run length (steps)</th>
+<th>Dataset</th>
+<th style="text-align:right">Training tokens</th>
+<th>Checkpoint steps</th>
+<th>Interval lengths used (steps)</th>
+<th style="text-align:right">Intervals</th>
+<th style="text-align:right">Mean length (steps)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">60</td>
+<td>SC, WT</td>
+<td style="text-align:right">3.9M</td>
+<td>2, 4, 8, 16, 32, 48, 54, 60</td>
+<td>2, 4, 8, 16, 16, 6, 6</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8.29</td>
+</tr>
+<tr>
+<td style="text-align:right">240</td>
+<td>SC, WT</td>
+<td style="text-align:right">15.7M</td>
+<td>2, 4, 8, 16, 32, 64, 128, 192, 216, 240</td>
+<td>2, 4, 8, 16, 32, 64, 64, 24, 24</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">26.44</td>
+</tr>
+<tr>
+<td style="text-align:right">720</td>
+<td>WT only</td>
+<td style="text-align:right">47.2M</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 512, 576, 648, 720</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 64, 72, 72</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">65.27</td>
+</tr>
+<tr>
+<td style="text-align:right">960</td>
+<td>SC only</td>
+<td style="text-align:right">62.9M</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 864, 960</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 256, 96, 96</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">87.09</td>
+</tr>
+<tr>
+<td style="text-align:right">1,920</td>
+<td>SC, WT</td>
+<td style="text-align:right">125.8M</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 1536, 1728, 1920</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 512, 512, 192, 192</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">159.83</td>
+</tr>
+<tr>
+<td style="text-align:right">3,200</td>
+<td>SC, WT</td>
+<td style="text-align:right">209.7M</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 2560, 2880, 3200</td>
+<td>2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 512, 320, 320</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">246.00</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first gap, from the base model to step 2, is excluded. The last two intervals of every run cover the LR decay (the final 20% of steps). In the figures below, the <strong>left column</strong> averages the changed fraction over these intervals with equal weight, so a 2-step interval counts as much as a 1,024-step one. The <strong>right column</strong> divides the summed changed fractions by the total steps covered (run length − 2), then multiplies by 100.</p>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_starcoderdata.png" alt="SC average adjacent instability versus horizon, both normalizations" /></p>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_wikitext103.png" alt="WT average adjacent instability versus horizon, both normalizations" /></p>
+<h4 id="balance-metrics-at-the-final-checkpoint">Balance metrics at the final checkpoint</h4>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_starcoderdata.png" alt="SC endpoint MaxVio versus horizon" /></p>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_wikitext103.png" alt="WT endpoint MaxVio versus horizon" /></p>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_starcoderdata.png" alt="SC endpoint load TV versus horizon" /></p>
 <p><img src="../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_wikitext103.png" alt="WT endpoint load TV versus horizon" /></p>
-<p><strong>Why both adjacent-instability normalizations matter.</strong> Interval lengths vary substantially with the chosen training horizon. The following averages pool the sparse E, all optimizer settings and all seed pairs equally:</p>
+<p><strong>Why both adjacent-instability normalizations matter.</strong> Interval lengths vary substantially with the chosen training horizon. The exact intervals are in <a href="#how-long-is-each-adjacent-instability-interval">the table above the adjacent-instability figures</a>. The following averages pool the sparse E, all optimizer settings and all seed pairs equally:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
