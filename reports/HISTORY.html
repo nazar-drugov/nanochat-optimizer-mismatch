@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scientific report history</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="scientific-report-history">Scientific report history</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#november-24-27-original-e8-pilots-and-corrected-evidence">November 24–27 — original E8 pilots and corrected evidence</a></li><li><a href="#november-27-29-sparsity-extension-lr-sweeps-and-pilot-grids">November 27–29 — sparsity extension, LR sweeps and pilot grids</a></li><li><a href="#november-29-december-2-long-pilots-and-endpoint-snapshots">November 29–December 2 — long pilots and endpoint snapshots</a></li><li><a href="#december-2-4-complete-pretrained-and-fine-tuned-seed-replication">December 2–4 — complete pretrained and fine-tuned seed replication</a></li><li><a href="#december-4-6-full-cohort-mechanistic-analysis-and-final-consolidation">December 4–6 — full-cohort mechanistic analysis and final consolidation</a></li></ol></nav>
+<p><a href="README.md">Current report index</a> · <a href="replicated_router_mechanism_evidence.md">Authoritative consolidated evidence</a> · <a href="replicated_router_mechanism_evidence.html">HTML</a>.</p>
+<p>This chronology preserves the original files at their existing paths. “Historical” means a record of what was known or agreed at that milestone; “superseded” means a later complete-cohort report should be used for current scientific conclusions. The November 26 exported Claude artifacts retain their source links in the original reports. Nothing here changes the underlying datasets or invalidates valid historical observations.</p>
+<h2 id="november-24-27-original-e8-pilots-and-corrected-evidence">November 24–27 — original E8 pilots and corrected evidence</h2>
+<ul>
+<li><strong>Nov 24–26:</strong> <a href="tracker.md">Implementation tracker</a> — historical planning snapshot (<a href="https://claude.ai/artifact/4tbXf1M5nneqzSYW4NEJYo">original artifact</a>); superseded for current status.</li>
+<li><strong>Nov 25:</strong> <a href="pretraining_summary.md">E8 pretraining summary</a> — original LR sweep, transfer check and six-base recipe (<a href="https://claude.ai/artifact/TP3GZWWwJHK2EqVu3GHdyk">original artifact</a>); superseded for cross-sparsity conclusions.</li>
+<li><strong>Nov 25–26:</strong> <a href="finetune_pilot_report.md">Fine-tuning pilot report</a> — seed-42 LR selection, corrected design and observations (<a href="https://claude.ai/artifact/2uN17JfULvGvtcTFzYUgKx">original artifact</a>); superseded for final grids.</li>
+<li><strong>Nov 26:</strong> <a href="finetune_replay_bug_impact.md">Replay bug impact</a> — historical diagnostic comparison; affected older measurements were invalid and must not be pooled with corrected results.</li>
+<li><strong>Nov 27:</strong> <a href="starcoderdata_long_main_report.md">StarCoderData long-main replication</a> — five selected horizons replicated at E8.</li>
+<li><strong>Nov 27:</strong> <a href="finetuning_mismatch_endpoints.md">Learning–forgetting endpoints</a> — E8 curves with replicated SC and provisional long WT pilot; superseded by full replication.</li>
+<li><strong>Nov 27:</strong> <a href="finetune_validation_trajectories.md">Raw validation trajectories</a> — eight E8 D0/D1 NLL figures with step-zero baselines; useful historical saved-trajectory detail.</li>
+<li><strong>Nov 27:</strong> <a href="matched_learning_analysis.md">Matched-learning analysis</a> — original E8 endpoint and within-run estimands and targets; later full-cohort tables supersede numbers.</li>
+</ul>
+<h2 id="november-27-29-sparsity-extension-lr-sweeps-and-pilot-grids">November 27–29 — sparsity extension, LR sweeps and pilot grids</h2>
+<ul>
+<li><strong>Nov 27:</strong> <a href="sparsity_extension_plan.md">Sparsity extension plan</a> — initial E1 dense-control and E4/E16 design.</li>
+<li><strong>Nov 27:</strong> <a href="finetune_checkpoint_storage_plan.md">Checkpoint retention plan</a> — quota/retention trade-offs. Historical proposal, not present-day storage policy.</li>
+<li><strong>Nov 27:</strong> <a href="finetune_rich_router_capture.md">Rich router capture</a> — compact all-token summaries, sampled logits and scored-mask tests.</li>
+<li><strong>Nov 27:</strong> <a href="sparsity_launch_report.md">Sparsity launch report</a> — pinned implementation, initial Slurm launch and gates; completed later.</li>
+<li><strong>Nov 27:</strong> <a href="sparsity_e1_pretraining_lr_sweep.md">E1 LR sweep</a> and <a href="sparsity_e4_pretraining_lr_sweep.md">E4 LR sweep</a> — independently selected 0.5B rates and 3B transfer checks.</li>
+<li><strong>Nov 27:</strong> <a href="sparsity_pretraining_progress.md">Pretraining progress</a> — validation and transfer snapshot.</li>
+<li><strong>Nov 28:</strong> <a href="sparsity_pretraining_and_ft_launch.md">Pretraining and FT launch</a> — E1/E4 seed-42 bases and early fine-tuning.</li>
+<li><strong>Nov 28:</strong> <a href="sparsity_e1_initial_finetune_grid.md">E1 initial FT grid</a> — provisional edge selection, superseded by final LR choices.</li>
+<li><strong>Nov 28:</strong> <a href="nazar_e8_sparsity_pilot.md">Nazar's independent E8 pilot</a> — distinct source and incomplete transfer trials, not part of the canonical replicated endpoint grid.</li>
+<li><strong>Nov 28:</strong> <a href="sparsity_e16_handoff.md">E16 handoff</a> — cross-author allocation and source provenance.</li>
+<li><strong>Nov 28:</strong> <a href="sparsity_e4_initial_finetune_grid.md">E4 initial FT grid</a> — provisional edge selection.</li>
+<li><strong>Nov 28:</strong> <a href="sparsity_e1_finetune_pilot_complete.md">E1 completed FT pilot</a> and <a href="sparsity_e4_finetune_pilot_complete.md">E4 completed FT pilot</a> — corrected/bracketed short-horizon LRs.</li>
+<li><strong>Nov 28:</strong> <a href="sparsity_e16_pretrain_lr_selected.md">E16 pretraining LR selection</a> — final transfer selection.</li>
+<li><strong>Nov 29:</strong> <a href="sparsity_e16_initial_finetune_grid.md">E16 initial FT grid</a> and <a href="sparsity_e16_finetune_pilot_complete.md">completed FT pilot</a> — provisional then final short-horizon selections.</li>
+<li><strong>Nov 29:</strong> <a href="sparsity_pretraining_complete.md">Seed-42 cross-sparsity pretraining completed</a> — selected bases; superseded by 24-base replication.</li>
+<li><strong>Nov 29:</strong> <a href="cross_sparsity_matched_learning_and_routing.md">Cross-sparsity matched learning and routing</a> — retrospective seed-42 pilot comparisons; now superseded for all-base estimates.</li>
+<li><strong>Nov 29:</strong> <a href="router_mechanism_analysis_plan.md">Router mechanism analysis plan</a> — approved analysis choices and proposed interventions.</li>
+<li><strong>Nov 29:</strong> <a href="router_mechanism_evidence.md">Initial mechanism evidence</a> (<a href="router_mechanism_evidence.html">HTML</a>) — partial captured-state cohort, superseded by the full replicated analysis.</li>
+</ul>
+<h2 id="november-29-december-2-long-pilots-and-endpoint-snapshots">November 29–December 2 — long pilots and endpoint snapshots</h2>
+<ul>
+<li><strong>Nov 29:</strong> <a href="sparsity_horizon_replication_plan.md">Long-horizon and replication plan</a> — approved staged design, LR selection and retention decisions.</li>
+<li><strong>Nov 29:</strong> <a href="sparsity_long_canary_repeat_check.md">Long-pilot canary repeats</a> — same short-control identity and checked numerical variation; provenance retained.</li>
+<li><strong>Nov 30:</strong> <a href="sparsity_long_starcoderdata_e1_e4.md">E1/E4 StarCoderData long pilots</a> — five horizons and LR selections.</li>
+<li><strong>Nov 30:</strong> <a href="endpoint_tradeoff_evidence.md">576-endpoint snapshot</a> (<a href="endpoint_tradeoff_evidence.html">HTML</a>) — as-available cross-E trade-offs; superseded.</li>
+<li><strong>Dec 1:</strong> <a href="sparsity_long_wikitext_e4.md">E4 WikiText long pilot</a> and <a href="sparsity_long_wikitext_e1.md">E1 WikiText long pilot</a> — bracketed LRs and learning turnover.</li>
+<li><strong>Dec 1:</strong> <a href="sparsity_long_starcoderdata_e16.md">E16 StarCoderData long pilot</a> — completed seed-42 selections.</li>
+<li><strong>Dec 1:</strong> <a href="endpoint_tradeoff_evidence_20261201.md">648-endpoint snapshot</a> (<a href="endpoint_tradeoff_evidence_20261201.html">HTML</a>) — expanded pilot coverage; superseded.</li>
+<li><strong>Dec 2:</strong> <a href="sparsity_long_wikitext_e16.md">E16 WikiText long pilot</a> — completed long LR choices.</li>
+<li><strong>Dec 2:</strong> <a href="endpoint_tradeoff_evidence_20261202.md">672-endpoint snapshot</a> (<a href="endpoint_tradeoff_evidence_20261202.html">HTML</a>) — all seed-42 five-horizon pilot endpoints plus existing E8 replication; immutable precursor to the final endpoint export.</li>
+</ul>
+<h2 id="december-2-4-complete-pretrained-and-fine-tuned-seed-replication">December 2–4 — complete pretrained and fine-tuned seed replication</h2>
+<ul>
+<li><strong>Dec 2:</strong> <a href="sparsity_pretraining_replication_e1.md">E1 six-base audit</a> — pinned dense-control sources and W&amp;B histories.</li>
+<li><strong>Dec 3:</strong> <a href="sparsity_pretraining_replication_e4.md">E4 six-base audit</a>, <a href="sparsity_pretraining_replication_e16.md">E16 six-base audit</a> — actual pinned sources and W&amp;B histories.</li>
+<li><strong>Dec 3:</strong> <a href="cross_sparsity_pretraining_replication.md">24-base pretraining comparison</a> — complete, current pretraining evidence.</li>
+<li><strong>Dec 3:</strong> <a href="sparsity_finetuning_replication_e8.md">E8 fully replicated endpoints</a> (<a href="sparsity_finetuning_replication_e8.html">HTML</a>).</li>
+<li><strong>Dec 3:</strong> <a href="sparsity_finetuning_replication_e1_starcoderdata.md">E1 StarCoderData</a> (<a href="sparsity_finetuning_replication_e1_starcoderdata.html">HTML</a>) and <a href="sparsity_finetuning_replication_e4_starcoderdata.md">E4 StarCoderData</a> (<a href="sparsity_finetuning_replication_e4_starcoderdata.html">HTML</a>) — intermediate replication milestones.</li>
+<li><strong>Dec 3:</strong> <a href="sparsity_finetuning_replication_e16_starcoderdata.md">E16 StarCoderData</a> (<a href="sparsity_finetuning_replication_e16_starcoderdata.html">HTML</a>) — all 720 SC endpoints now replicated.</li>
+<li><strong>Dec 4:</strong> <a href="sparsity_finetuning_replication_e16_wikitext_nazar.md">Nazar E16 WT seed-44 wave</a> (<a href="sparsity_finetuning_replication_e16_wikitext_nazar.html">HTML</a>) — independent cross-account handoff, complete 60 branches.</li>
+<li><strong>Dec 4:</strong> <a href="sparsity_finetuning_replication_e16_wikitext.md">E16 WikiText joint audit</a> (<a href="sparsity_finetuning_replication_e16_wikitext.html">HTML</a>) — full E16 and E8 cohorts.</li>
+<li><strong>Dec 4:</strong> <a href="replicated_endpoint_evidence.md">Complete 1,440-endpoint evidence</a> (<a href="replicated_endpoint_evidence.html">HTML</a>) — current full-cohort learning–forgetting evidence; supersedes partial replication estimates.</li>
+</ul>
+<h2 id="december-4-6-full-cohort-mechanistic-analysis-and-final-consolidation">December 4–6 — full-cohort mechanistic analysis and final consolidation</h2>
+<ul>
+<li><strong>Dec 4:</strong> <a href="replicated_within_run_and_replay.md">Within-run minima and replay</a> (<a href="replicated_within_run_and_replay.html">HTML</a>) — current within-run estimands and paired document-bootstrap replay.</li>
+<li><strong>Dec 4:</strong> <a href="replicated_router_token_expert.md">Per-layer, token and expert results</a> (<a href="replicated_router_token_expert.html">HTML</a>) — current route reductions and matched-F associations.</li>
+<li><strong>Dec 4:</strong> <a href="replicated_router_model_evidence.md">Model-level stability, balance and replay</a> (<a href="replicated_router_model_evidence.html">HTML</a>) — current controlled temporal/horizon analysis and replay; includes later formal definitions.</li>
+<li><strong>Dec 5:</strong> <a href="replicated_document_inference.md">Full conditional document inference</a> (<a href="replicated_document_inference.html">HTML</a>) — current conditional weighting, permutation and trajectory replay results; final computation recovery complete.</li>
+<li><strong>Dec 5–6:</strong> <a href="replicated_router_mechanism_evidence.md">Consolidated three-question report</a> (<a href="replicated_router_mechanism_evidence.html">HTML</a>) — authoritative synthesis with complete verified evidence, updated optimizer plot convention, equal-step/common-threshold router contrasts and signed χ₁.</li>
+</ul>
+<p>For live operational status and decisions, use <a href="../HANDOFF.md">HANDOFF.md</a>, <a href="../PRETRAINING_PROTOCOL.md">PRETRAINING_PROTOCOL.md</a>, <a href="../LOG_CHANGES.md">LOG_CHANGES.md</a> and the <a href="../CHECKPOINTS.md">global checkpoint registry</a>.</p>
+
+<footer><a href="HISTORY.md">Markdown source</a></footer>
+</main></body>
+</html>

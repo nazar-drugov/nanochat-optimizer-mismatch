@@ -1,88 +1,56 @@
-# Reports
+# Optimizer-mismatch study — report index
 
-Markdown copies of the study's Claude artifacts, so they live with the code. The online originals may be
-newer; these are snapshots taken 2026-11-26 (each file's header names its source and revision).
+**Start here:** [Consolidated scientific evidence](replicated_router_mechanism_evidence.md) · [HTML with figures](replicated_router_mechanism_evidence.html). This is the authoritative synthesis of the three research questions in [the experiment specification](../docs/report.tex). It incorporates the completed three-base replication and saved-data mechanism analyses, with the December 6 presentation updates. Earlier snapshots are retained in [HISTORY.md](HISTORY.md), not silently replaced as scientific records.
 
-| File | Source | Content | State |
-|---|---|---|---|
-| `pretraining_summary.md` | https://claude.ai/artifact/TP3GZWWwJHK2EqVu3GHdyk | E=8 pretraining recipe, 0.5B LR sweep, 3B transfer check, the six base models | Current |
-| `finetune_pilot_report.md` | https://claude.ai/artifact/2uN17JfULvGvtcTFzYUgKx | Seed-42 fine-tuning pilots (StarCoderData, WikiText): design, decisions, LR selections, observations | Current to 2026-11-26 06:30; main grids and long pilot finished later (see `HANDOFF.md` §6) |
-| `finetuning_mismatch_endpoints.md` | Local report | Learning–forgetting endpoint curves with seed SDs, raw results, and long-pilot status | Complete; StarCoderData all horizons replicated, WikiText long pilot only |
-| `finetune_validation_trajectories.md` | Local report | Eight D0/D1 raw validation NLL trajectory figures, baseline and endpoint tables, selected LRs and seed SDs | Complete; all five horizons per dataset |
-| `sparsity_long_canary_repeat_check.md` | Local report | Exact repeated short-control identity, numerical differences, recovery | E1/E4 canary results verified |
-| `sparsity_horizon_replication_plan.md` | Local report | Approved two-stage long-pilot and pretrained-seed replication plan, storage and checkpoints | Approved 2026-11-29 |
-| `sparsity_long_starcoderdata_e1_e4.md` | Local report | Completed E1/E4 StarCoderData long LR grids, endpoint F(1.50), adverse replay and repeated controls | Verified 480 branches; seed-42 pilot |
-| `router_mechanism_analysis_plan.md` | Local report | Proposed document-level and temporal mechanism analysis, paired optimizer contrasts, causal replay and controlled load/assignment interventions | Approved; saved-data analysis underway |
-| `sparsity_long_starcoderdata_e16.md` | Local report | E16 SC long LR selections, fixed-learning and base-optimizer-specific adverse replay | Complete; 225/225 W&B verified |
-| `sparsity_long_wikitext_e1.md` | Local report | Dense WikiText five horizons, bracketed LRs, learning turnover, fixed-learning and replay | Complete; 285/285 W&B verified |
-| `sparsity_long_wikitext_e4.md` | Local report | E4 WikiText five horizons, bracketed LRs, learning turnover, fixed-learning and replay | Complete; 285/285 W&B verified |
-| `sparsity_long_wikitext_e16.md` | Local report | Final E16 WT long LR choices, backward learning, matched F and positive replay | Complete; 315/315 W&B verified |
-| `cross_sparsity_pretraining_replication.md` | Local report | Complete 24-base comparison, val/D0 means and paired optimizer advantages, selected LRs | Complete; all 24 bases audited and 12 new W&B histories verified |
-| `sparsity_pretraining_replication_e4.md` | Local report | E4 six pinned bases, val/D0 with seed spread, pool-backed new sources | Complete; four new W&B histories verified |
-| `sparsity_pretraining_replication_e16.md` | Local report | E16 six pinned bases, original Nazar pins, new pool-backed sources | Complete; four new W&B histories verified |
-| `sparsity_pretraining_replication_e1.md` | Local report | E1 six pinned bases, three seeds per optimizer, validation/D0 and seed spread | Complete; new four full W&B histories verified |
-| `sparsity_finetuning_replication_e16_wikitext.md` / HTML | Local report | E16 all 360 endpoints, WikiText E8/E16 F 2×2 and five-horizon curves | Dec. 4; 120 new joint WT endpoints fully verified |
-| `sparsity_finetuning_replication_e16_wikitext_nazar.md` / HTML | Local report | Cross-account E16 WikiText seed44 handoff, exact data/pin and W&B/registry verification | Dec. 4; all 60/60 branches, 13/13 GPU jobs verified |
-| `sparsity_finetuning_replication_e16_starcoderdata.md` / `sparsity_finetuning_replication_e16_starcoderdata.html` | Local report | Fully replicated all-E StarCoderData tradeoffs, F 2×2 cells and scaling | Dec. 3; all 720 SC selected endpoints, W&B verified E16 120 replicas |
-| `sparsity_finetuning_replication_e4_starcoderdata.md` / `sparsity_finetuning_replication_e4_starcoderdata.html` | Local report | E1/E4/E8 three-base StarCoderData tradeoffs and F 2×2 cells | Dec. 3; all 120 new E4 StarCoderData endpoints W&B verified |
-| `sparsity_finetuning_replication_e1_starcoderdata.md` / `sparsity_finetuning_replication_e1_starcoderdata.html` | Local report | Dense control vs E8 three-base StarCoderData tradeoff and F 2×2 cells | Dec. 3; all 120 new E1 StarCoderData endpoints W&B verified |
-| `sparsity_finetuning_replication_e8.md` / `sparsity_finetuning_replication_e8.html` | Local report | Complete E8 both-dataset five-horizon endpoint replication, F 2×2 and raw losses | Dec. 3; 360 E8 endpoints, all 48 new W&B histories verified |
-| `endpoint_tradeoff_evidence_20261202.md` / `endpoint_tradeoff_evidence_20261202.html` | Local report | Complete five-horizon seed-42 endpoint cross-E evidence, ten 2×2 tables, layer metrics and replay | Dec. 2 snapshot; 672 selected endpoints, pretrained-seed replication queued |
-| `endpoint_tradeoff_evidence_20261201.md` / `endpoint_tradeoff_evidence_20261201.html` | Local report | Updated endpoint-only cross-E trade-offs, ten 2×2 tables, layer metrics and signed replay | Dec. 1 snapshot; 648 selected endpoints, only E16 WikiText long unfinished |
-| `endpoint_tradeoff_evidence.md` / `endpoint_tradeoff_evidence.html` | Local report | Endpoint-only cross-E trade-offs, ten matched-learning 2×2 tables, log scaling, layer diagnostics and signed replay | Nov. 30 snapshot; 576 selected endpoints, unfinished LR sweeps excluded |
-| `router_mechanism_evidence.md` / `router_mechanism_evidence.html` | Local report | Three research questions, 2×2 forgetting, time and horizon associations, and replay evidence | Complete for the captured-state cohort |
-| `cross_sparsity_matched_learning_and_routing.md` | Local report | Common endpoint targets, cross-E 2×2 F, log2 fits, threshold robustness, router correlations and conditional replay intervals | Complete on seed-42 pilot cohort |
-| `matched_learning_analysis.md` | Local report | Headline 2×2 minimum-forgetting F at endpoint and within-run learning thresholds, paired contrasts, seed SDs and sensitivity | Complete for E=8; document bootstrap and replay analysis remain open |
-| `sparsity_extension_plan.md` | Local report | E=1 dense control and E=4/16 extension design, LR tuning, implementation blockers, compute estimates, decisions | Initial seed-42, three-horizon plan approved; see launch report |
-| `finetune_checkpoint_storage_plan.md` | Local report | Actual ORCD quota and measured checkpoint sizes, hard-link deduplication, retention scope and registry | Storage decision needed for full state retention |
-| `finetune_rich_router_capture.md` | Local report | Approved compact all-token router summaries, raw sampled logits, correct scored flip attribution, tests and GPU canary | Implemented and deployed; GPU canaries pending |
-| `sparsity_launch_report.md` | Local report | Reviewed implementation, pinned cluster checkout, E=1/4/16 launch IDs, workflow ledgers and pending gates | Submitted 2026-11-27; awaiting Slurm scheduling |
-| `sparsity_e1_pretraining_lr_sweep.md` | Local report | Dense E1 seed-42 0.5B independent LR selection and transfer jobs | Complete; 3B checks queued |
-| `sparsity_e4_pretraining_lr_sweep.md` | Local report | E4 seed-42 0.5B independent LR selection and transfer jobs | Complete; 3B checks queued |
-| `sparsity_e16_finetune_pilot_complete.md` | Local report | Final E16 LR choices and 72 selected endpoints | Complete; 414/414 W&B verified |
-| `sparsity_e16_initial_finetune_grid.md` | Local report | E16 initial 360 branches and LR bracketing | Complete; see final report |
-| `sparsity_pretraining_complete.md` | Local report | Final selected seed-42 base losses and LRs across all four sparsities, figure, W&B verification | All bases and selected-LR pilots complete |
-| `sparsity_e16_pretrain_lr_selected.md` | Local report | E16 final full-budget LR choices and comparison to E1/E4/E8 | Complete; see final-base report |
-| `sparsity_e16_handoff.md` | Local report | E16 transfer to Nazar and evidence reuse | Handoff confirmed, coordinator running and remaining GPU trials queued |
-| `nazar_e8_sparsity_pilot.md` | Local report | Independent E8 pilot purpose, LR comparison, provenance and offline W&B | Short sweep complete; 2/6 3B trials complete, remainder cancelled |
-| `sparsity_e4_finetune_pilot_complete.md` | Local report | Final E4 LR selections and 72 selected endpoints | Complete; 414/414 W&B |
-| `sparsity_e4_initial_finetune_grid.md` | Local report | E4 initial FT grid and provisional LR selections | 360/360 synced; 36 extension branches submitted |
-| `sparsity_e1_finetune_pilot_complete.md` | Local report | Final dense-control LR picks, 72 selected endpoints, and replay identity check | Complete; 405/405 W&B |
-| `sparsity_e1_initial_finetune_grid.md` | Local report | Dense initial FT grid, provisional LR winners and first edge extension | 360/360, WikiText bracketed; SC extensions queued |
-| `sparsity_pretraining_and_ft_launch.md` | Local report | Final E1/E4 seed-42 bases, E16 sweep, and initial FT progress | Snapshot 2026-11-28 09:20 Eastern |
-| `sparsity_pretraining_progress.md` | Local report | Cross-E validation losses, perplexities, LR fits and initial 3B transfer checks | Snapshot 2026-11-27 23:19 EST |
-| `finetune_replay_bug_impact.md` | Local report | Fixed-LR paired before/after comparison of the replay bug relative to seed spread | Complete |
-| `starcoderdata_long_main_report.md` | Local report | Replicated StarCoderData long horizons, checks and endpoint interpretation | Complete |
-| `tracker.md` | https://claude.ai/artifact/4tbXf1M5nneqzSYW4NEJYo | Implementation tracker: stages, plan, implemented items, action items | Stale since 2026-11-24 (kept for its resolved decisions) |
+## Q1. Does optimizer mismatch increase forgetting at a fixed amount of learning?
 
-Charts are PNGs written by the repo's generators into their own output folders and linked from here, not
-stored in `reports/`: `scripts/plot_finetune_pilot.py` → `results/e8/figures/` (rerun it after a summary JSON
-changes). The online docs' interactive charts are not exported.
+[Read Q1 in the consolidated report](replicated_router_mechanism_evidence.html#1-learning-forgetting-trade-off) · [Complete replicated endpoints](replicated_endpoint_evidence.md) ([HTML](replicated_endpoint_evidence.html)) · [Within-run minima and conditional replay](replicated_within_run_and_replay.md) ([HTML](replicated_within_run_and_replay.html)).
 
-For the current state of the study, read `HANDOFF.md` and `LOG_CHANGES.md`. If an online report is
-updated, re-export it here.
+The full cohort comprises 24 pretrained bases and 1,440 selected-LR fine-tuning endpoints: four expert counts (1, 4, 8, 16), four pretraining-to-fine-tuning optimizer pairs, two datasets, five independently decayed horizons, three base seeds and three FT seeds per base. The endpoint and within-run estimands are distinct; error bars describe variability across the three base-seed means.
 
-- [Complete three-base learning–forgetting endpoint evidence](replicated_endpoint_evidence.md)
-  ([HTML](replicated_endpoint_evidence.html), Dec 4): all 1,440 selected endpoints,
-  four sparsities, two datasets, full replication, headline F 2×2 tables at fixed
-  learning, seed-level contrasts, and raw endpoint losses. Supersedes partial
-  sparsity-specific endpoint snapshots for final matched-learning comparisons.
-- [Complete-cohort within-run F and conditional replay milestone](replicated_within_run_and_replay.md)
-  ([HTML](replicated_within_run_and_replay.html), Dec 4): agreed lower within-run
-  targets, 1,404 supported minima, and joint D0/D1 document-bootstrap replay results.
-- [Replicated per-layer, token and expert route evidence](replicated_router_token_expert.md)
-  ([HTML](replicated_router_token_expert.html), Dec 4): ten-layer matched-F scatter,
-  12,960 layer selections, exact adjacent token/expert diagnostics and coverage.
-- [Replicated model-level stability, balance and replay](replicated_router_model_evidence.md)
-  ([HTML](replicated_router_model_evidence.html), Dec 4): full matched router
-  correlations and paired effects; controlled temporal/horizon slopes and
-  held-out FT-stream prediction; signed replay with base-level heterogeneity.
-- [Consolidated full-cohort scientific evidence](replicated_router_mechanism_evidence.md)
-  ([HTML](replicated_router_mechanism_evidence.html), Dec 5): final consolidated report answering the three questions with complete verified
-  endpoint, router, model, matched-replay and conditional document evidence.
-  All sixteen scientific analysis tasks accounted for.
+| Evidence | Data and figures |
+|---|---|
+| Raw learning, forgetting, LR and absolute validation losses | [1,440 endpoints](../results/replicated_endpoint_evidence/derived/selected_endpoints.csv) · [160 endpoint summaries](../results/replicated_endpoint_evidence/derived/endpoint_summary.csv) |
+| Endpoint trade-off and matched forgetting | [SC curves](../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_starcoderdata.png) · [WT curves](../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_wikitext103.png) · [F by sparsity](../results/replicated_endpoint_evidence/derived/matched_forgetting_by_sparsity.png) |
+| Final learning and forgetting versus run length | SC [L](../results/replicated_endpoint_evidence/derived/endpoint_learning_vs_steps_starcoderdata.png) / [F](../results/replicated_endpoint_evidence/derived/endpoint_forgetting_vs_steps_starcoderdata.png) · WT [L](../results/replicated_endpoint_evidence/derived/endpoint_learning_vs_steps_wikitext103.png) / [F](../results/replicated_endpoint_evidence/derived/endpoint_forgetting_vs_steps_wikitext103.png) |
+| Agreed endpoint thresholds (SC 1.50, WT 0.25) | [F cells](../results/replicated_endpoint_evidence/derived/matched_cells.csv) · [seed-specific minima and brackets](../results/replicated_endpoint_evidence/derived/matched_selections.csv) · [paired differences](../results/replicated_endpoint_evidence/derived/matched_per_seed.csv) · [support](../results/replicated_endpoint_evidence/derived/coverage.csv) |
+| Agreed within-run thresholds (SC 1.00, WT 0.12) | [SC minima](../results/router_mechanism/replicated/within-run/within_run_F_starcoderdata.png) · [WT minima](../results/router_mechanism/replicated/within-run/within_run_F_wikitext103.png) · [summary and support](../results/router_mechanism/replicated/within-run/within_run_summary.csv) · [individual minima](../results/router_mechanism/replicated/within-run/within_run_selections.csv) |
 
-- [Full-cohort conditional document inference](replicated_document_inference.md)
-  ([HTML](replicated_document_inference.html), Dec 5): weighting-sensitive
-  conditional slopes, stratified permutations, replay trajectories across all
-  horizons, and verified completion of the final analysis task.
+## Q2. Does switching optimizers change routes or balance, and are those changes associated with forgetting?
+
+[Read Q2 in the consolidated report](replicated_router_mechanism_evidence.html#2-stability-balance-and-forgetting) · [Model-level stability and balance](replicated_router_model_evidence.md) ([HTML](replicated_router_model_evidence.html)) · [Per-layer, token and expert evidence](replicated_router_token_expert.md) ([HTML](replicated_router_token_expert.html)) · [Conditional document inference](replicated_document_inference.md) ([HTML](replicated_document_inference.html)).
+
+The model-level report defines base displacement, between-checkpoint instability and marginal-load TV. Read results conditional on the selected-LR protocol and distinguish association from causal evidence.
+
+| Evidence | Data and figures |
+|---|---|
+| Equal-step router diagnostics | [Endpoint-run metrics](../results/router_mechanism/replicated/horizon-diagnostics/run_horizon_metrics.csv) · [means/SDs](../results/router_mechanism/replicated/horizon-diagnostics/horizon_summary.csv) |
+| Router metric versus horizon: SC | [Displacement](../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_starcoderdata.png) · [Adjacent instability](../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_starcoderdata.png) · [MaxVio](../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_starcoderdata.png) · [Load TV](../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_starcoderdata.png) |
+| Router metric versus horizon: WT | [Displacement](../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_wikitext103.png) · [Adjacent instability](../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_wikitext103.png) · [MaxVio](../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_wikitext103.png) · [Load TV](../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_wikitext103.png) |
+| Router differences at common endpoint learning threshold | [paired effects by E](../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_router_contrasts.png) · [paired base differences](../results/router_mechanism/replicated/horizon-diagnostics/paired_base_differences.csv) · [summary contrasts](../results/router_mechanism/replicated/horizon-diagnostics/paired_contrasts.csv) · [Spearman correlations](../results/router_mechanism/replicated/horizon-diagnostics/matched_forgetting_correlations.csv) · [paired-centered categorical correlations](../results/router_mechanism/replicated/horizon-diagnostics/contrast_overview.csv) |
+| Temporal and cross-horizon checks | [controlled slopes](../results/router_mechanism/replicated/model/within_run_slopes.csv) · [held-out FT prediction](../results/router_mechanism/replicated/model/heldout_ft_prediction.csv) · [horizon slopes](../results/router_mechanism/replicated/model/horizon_slopes.csv) · [exact adjacent checkpoint data](../results/router_mechanism/replicated/interval-export.csv.gz) |
+| Token, expert and layer evidence | [SC terminal profiles](../results/router_mechanism/replicated/token-expert/token_expert_horizons_starcoderdata.png) · [WT terminal profiles](../results/router_mechanism/replicated/token-expert/token_expert_horizons_wikitext103.png) · [terminal summaries](../results/router_mechanism/replicated/token-expert/terminal_token_expert_summary.csv) · [layer correlations](../results/router_mechanism/replicated/layers/matched_layer_correlations.csv) |
+| Document-level inference | [weighting comparison](../results/router_mechanism/replicated/documents-model/document_displacement_weighting.png) · [12,672 conditional fixed-effect fits](../results/router_mechanism/replicated/documents-model/document_fixed_effects.csv) · [stratified permutation tests](../results/router_mechanism/replicated/documents-model/document_permutations.csv) |
+
+## Q3. Does restoring pretrained routes causally reverse forgetting, and by how much?
+
+[Read Q3 in the consolidated report](replicated_router_mechanism_evidence.html#3-causal-intervention-replay) · [Replay results and interpretation](replicated_router_mechanism_evidence.md) · [Model-level replay](replicated_router_model_evidence.md) · [Conditional replay trajectories](replicated_document_inference.md).
+
+Replay intervenes on hard route assignments at fixed fine-tuned weights, retaining the current soft gates. The signed decomposition is F = R + W; χ₁ = R/F is not a unique causal mediation fraction.
+
+| Evidence | Data and figures |
+|---|---|
+| Base-specific χ₁ at headline matched learning | [SC](../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_starcoderdata.png) · [WT](../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_wikitext103.png) · [base components and ratios](../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_base_means.csv) · [cell summaries](../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_summary.csv) |
+| Signed R and W, paired router effects | [verified minima](../results/router_mechanism/replicated/matched-router/verified_matched_router_minima.csv) · [matched cells](../results/router_mechanism/replicated/matched-router/matched_router_cells.csv) · [paired seed blocks](../results/router_mechanism/replicated/matched-router/paired_router_seed_blocks.csv) |
+| Conditional resampling and actual endpoint replay | [threshold-bootstrap arm estimates](../results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_arms.csv) · [paired switch estimates](../results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_switches.csv) · [replay trajectory data](../results/router_mechanism/replicated/documents-model/document_replay_trajectory.csv) · [replay signs by horizon](../results/router_mechanism/replicated/documents-model/replay_by_horizon.png) |
+
+## Methods, pretraining and provenance
+
+- [Complete 24-base pretraining comparison](cross_sparsity_pretraining_replication.md) · [base manifest](../results/cross_sparsity_pretraining_replication/base_manifest.json) · [raw pretraining metrics](../results/cross_sparsity_pretraining_replication/final_pretraining.csv).
+- [Experiment specification](../docs/report.tex) · [protocol and approved decisions](../PRETRAINING_PROTOCOL.md) · [handoff/current status](../HANDOFF.md) · [implementation and recovery log](../LOG_CHANGES.md) · [project working norms](../AGENTS.md).
+- [Cross-author checkpoint registry](../CHECKPOINTS.md) · [run inventory](../results/checkpoint_registry/runs.csv) · [checkpoint inventory](../results/checkpoint_registry/checkpoints.csv) · [endpoint source hashes](../results/replicated_endpoint_evidence/derived/provenance.json) · [W&B replica provenance](../results/replicated_endpoint_evidence/derived/replica_wandb_provenance.csv).
+- [Mechanism selected runs](../results/router_mechanism/replicated/selected_runs.csv) · [seed-42 LR-grid runs](../results/router_mechanism/replicated/grid_runs.csv) · [horizon-diagnostic provenance](../results/router_mechanism/replicated/horizon-diagnostics/provenance.json) · [document provenance](../results/router_mechanism/replicated/documents-model/provenance.json).
+
+## History and scope
+
+[Complete report history](HISTORY.md) lists the original pilot, LR selection, bug correction, launch, replication and mechanism milestones in order. Partial pilot or replication snapshots are superseded for *full-cohort conclusions*, but remain useful for the decisions and run provenance they document. Older retention proposals and the tracker are historical; consult the adopted protocol and handoff for current practice. No original report or artifact path has been removed.

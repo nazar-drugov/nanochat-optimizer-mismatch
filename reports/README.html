@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimizer-mismatch study — report index</title>
+<style>
+:root{color-scheme:light;--ink:#142934;--muted:#48606f;--rule:#cfdae0;--link:#145b7f}
+*{box-sizing:border-box} body{background:#edf3f6;color:var(--ink);font:16px/1.62 system-ui,sans-serif;margin:0}
+main{background:#fff;max-width:1150px;margin:clamp(0px,3vw,40px) auto;padding:clamp(18px,5vw,66px);
+border:1px solid #e2e9ed;border-radius:10px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.025em}h1{font-size:clamp(2.15rem,5vw,3.3rem);max-width:850px;margin:0 0 1.2rem}
+h2{font-size:1.8rem;border-top:1px solid var(--rule);padding-top:1.2em;margin-top:2em}
+h3{font-size:1.25rem;margin-top:1.7em} p,ul,ol{max-width:85ch} a{color:var(--link);text-underline-offset:.17em}
+a:hover{text-decoration-thickness:.15em}a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-size:.75rem;font-weight:700;margin-bottom:.8rem}
+nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
+nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
+th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
+img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
+p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
+@media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">Optimizer mismatch study · evidence report</div>
+<h1 id="optimizer-mismatch-study-report-index">Optimizer-mismatch study — report index</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#q1-does-optimizer-mismatch-increase-forgetting-at-a-fixed-amount-of-learning">Q1. Does optimizer mismatch increase forgetting at a fixed amount of learning?</a></li><li><a href="#q2-does-switching-optimizers-change-routes-or-balance-and-are-those-changes-associated-with-forgetting">Q2. Does switching optimizers change routes or balance, and are those changes associated with forgetting?</a></li><li><a href="#q3-does-restoring-pretrained-routes-causally-reverse-forgetting-and-by-how-much">Q3. Does restoring pretrained routes causally reverse forgetting, and by how much?</a></li><li><a href="#methods-pretraining-and-provenance">Methods, pretraining and provenance</a></li><li><a href="#history-and-scope">History and scope</a></li></ol></nav>
+<p><strong>Start here:</strong> <a href="replicated_router_mechanism_evidence.md">Consolidated scientific evidence</a> · <a href="replicated_router_mechanism_evidence.html">HTML with figures</a>. This is the authoritative synthesis of the three research questions in <a href="../docs/report.tex">the experiment specification</a>. It incorporates the completed three-base replication and saved-data mechanism analyses, with the December 6 presentation updates. Earlier snapshots are retained in <a href="HISTORY.md">HISTORY.md</a>, not silently replaced as scientific records.</p>
+<h2 id="q1-does-optimizer-mismatch-increase-forgetting-at-a-fixed-amount-of-learning">Q1. Does optimizer mismatch increase forgetting at a fixed amount of learning?</h2>
+<p><a href="replicated_router_mechanism_evidence.html#1-learning-forgetting-trade-off">Read Q1 in the consolidated report</a> · <a href="replicated_endpoint_evidence.md">Complete replicated endpoints</a> (<a href="replicated_endpoint_evidence.html">HTML</a>) · <a href="replicated_within_run_and_replay.md">Within-run minima and conditional replay</a> (<a href="replicated_within_run_and_replay.html">HTML</a>).</p>
+<p>The full cohort comprises 24 pretrained bases and 1,440 selected-LR fine-tuning endpoints: four expert counts (1, 4, 8, 16), four pretraining-to-fine-tuning optimizer pairs, two datasets, five independently decayed horizons, three base seeds and three FT seeds per base. The endpoint and within-run estimands are distinct; error bars describe variability across the three base-seed means.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Data and figures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw learning, forgetting, LR and absolute validation losses</td>
+<td><a href="../results/replicated_endpoint_evidence/derived/selected_endpoints.csv">1,440 endpoints</a> · <a href="../results/replicated_endpoint_evidence/derived/endpoint_summary.csv">160 endpoint summaries</a></td>
+</tr>
+<tr>
+<td>Endpoint trade-off and matched forgetting</td>
+<td><a href="../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_starcoderdata.png">SC curves</a> · <a href="../results/replicated_endpoint_evidence/derived/endpoint_tradeoff_wikitext103.png">WT curves</a> · <a href="../results/replicated_endpoint_evidence/derived/matched_forgetting_by_sparsity.png">F by sparsity</a></td>
+</tr>
+<tr>
+<td>Final learning and forgetting versus run length</td>
+<td>SC <a href="../results/replicated_endpoint_evidence/derived/endpoint_learning_vs_steps_starcoderdata.png">L</a> / <a href="../results/replicated_endpoint_evidence/derived/endpoint_forgetting_vs_steps_starcoderdata.png">F</a> · WT <a href="../results/replicated_endpoint_evidence/derived/endpoint_learning_vs_steps_wikitext103.png">L</a> / <a href="../results/replicated_endpoint_evidence/derived/endpoint_forgetting_vs_steps_wikitext103.png">F</a></td>
+</tr>
+<tr>
+<td>Agreed endpoint thresholds (SC 1.50, WT 0.25)</td>
+<td><a href="../results/replicated_endpoint_evidence/derived/matched_cells.csv">F cells</a> · <a href="../results/replicated_endpoint_evidence/derived/matched_selections.csv">seed-specific minima and brackets</a> · <a href="../results/replicated_endpoint_evidence/derived/matched_per_seed.csv">paired differences</a> · <a href="../results/replicated_endpoint_evidence/derived/coverage.csv">support</a></td>
+</tr>
+<tr>
+<td>Agreed within-run thresholds (SC 1.00, WT 0.12)</td>
+<td><a href="../results/router_mechanism/replicated/within-run/within_run_F_starcoderdata.png">SC minima</a> · <a href="../results/router_mechanism/replicated/within-run/within_run_F_wikitext103.png">WT minima</a> · <a href="../results/router_mechanism/replicated/within-run/within_run_summary.csv">summary and support</a> · <a href="../results/router_mechanism/replicated/within-run/within_run_selections.csv">individual minima</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="q2-does-switching-optimizers-change-routes-or-balance-and-are-those-changes-associated-with-forgetting">Q2. Does switching optimizers change routes or balance, and are those changes associated with forgetting?</h2>
+<p><a href="replicated_router_mechanism_evidence.html#2-stability-balance-and-forgetting">Read Q2 in the consolidated report</a> · <a href="replicated_router_model_evidence.md">Model-level stability and balance</a> (<a href="replicated_router_model_evidence.html">HTML</a>) · <a href="replicated_router_token_expert.md">Per-layer, token and expert evidence</a> (<a href="replicated_router_token_expert.html">HTML</a>) · <a href="replicated_document_inference.md">Conditional document inference</a> (<a href="replicated_document_inference.html">HTML</a>).</p>
+<p>The model-level report defines base displacement, between-checkpoint instability and marginal-load TV. Read results conditional on the selected-LR protocol and distinguish association from causal evidence.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Data and figures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equal-step router diagnostics</td>
+<td><a href="../results/router_mechanism/replicated/horizon-diagnostics/run_horizon_metrics.csv">Endpoint-run metrics</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/horizon_summary.csv">means/SDs</a></td>
+</tr>
+<tr>
+<td>Router metric versus horizon: SC</td>
+<td><a href="../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_starcoderdata.png">Displacement</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_starcoderdata.png">Adjacent instability</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_starcoderdata.png">MaxVio</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_starcoderdata.png">Load TV</a></td>
+</tr>
+<tr>
+<td>Router metric versus horizon: WT</td>
+<td><a href="../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_wikitext103.png">Displacement</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_wikitext103.png">Adjacent instability</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_wikitext103.png">MaxVio</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_wikitext103.png">Load TV</a></td>
+</tr>
+<tr>
+<td>Router differences at common endpoint learning threshold</td>
+<td><a href="../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_router_contrasts.png">paired effects by E</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/paired_base_differences.csv">paired base differences</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/paired_contrasts.csv">summary contrasts</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/matched_forgetting_correlations.csv">Spearman correlations</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/contrast_overview.csv">paired-centered categorical correlations</a></td>
+</tr>
+<tr>
+<td>Temporal and cross-horizon checks</td>
+<td><a href="../results/router_mechanism/replicated/model/within_run_slopes.csv">controlled slopes</a> · <a href="../results/router_mechanism/replicated/model/heldout_ft_prediction.csv">held-out FT prediction</a> · <a href="../results/router_mechanism/replicated/model/horizon_slopes.csv">horizon slopes</a> · <a href="../results/router_mechanism/replicated/interval-export.csv.gz">exact adjacent checkpoint data</a></td>
+</tr>
+<tr>
+<td>Token, expert and layer evidence</td>
+<td><a href="../results/router_mechanism/replicated/token-expert/token_expert_horizons_starcoderdata.png">SC terminal profiles</a> · <a href="../results/router_mechanism/replicated/token-expert/token_expert_horizons_wikitext103.png">WT terminal profiles</a> · <a href="../results/router_mechanism/replicated/token-expert/terminal_token_expert_summary.csv">terminal summaries</a> · <a href="../results/router_mechanism/replicated/layers/matched_layer_correlations.csv">layer correlations</a></td>
+</tr>
+<tr>
+<td>Document-level inference</td>
+<td><a href="../results/router_mechanism/replicated/documents-model/document_displacement_weighting.png">weighting comparison</a> · <a href="../results/router_mechanism/replicated/documents-model/document_fixed_effects.csv">12,672 conditional fixed-effect fits</a> · <a href="../results/router_mechanism/replicated/documents-model/document_permutations.csv">stratified permutation tests</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="q3-does-restoring-pretrained-routes-causally-reverse-forgetting-and-by-how-much">Q3. Does restoring pretrained routes causally reverse forgetting, and by how much?</h2>
+<p><a href="replicated_router_mechanism_evidence.html#3-causal-intervention-replay">Read Q3 in the consolidated report</a> · <a href="replicated_router_mechanism_evidence.md">Replay results and interpretation</a> · <a href="replicated_router_model_evidence.md">Model-level replay</a> · <a href="replicated_document_inference.md">Conditional replay trajectories</a>.</p>
+<p>Replay intervenes on hard route assignments at fixed fine-tuned weights, retaining the current soft gates. The signed decomposition is F = R + W; χ₁ = R/F is not a unique causal mediation fraction.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Data and figures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base-specific χ₁ at headline matched learning</td>
+<td><a href="../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_starcoderdata.png">SC</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_wikitext103.png">WT</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_base_means.csv">base components and ratios</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_summary.csv">cell summaries</a></td>
+</tr>
+<tr>
+<td>Signed R and W, paired router effects</td>
+<td><a href="../results/router_mechanism/replicated/matched-router/verified_matched_router_minima.csv">verified minima</a> · <a href="../results/router_mechanism/replicated/matched-router/matched_router_cells.csv">matched cells</a> · <a href="../results/router_mechanism/replicated/matched-router/paired_router_seed_blocks.csv">paired seed blocks</a></td>
+</tr>
+<tr>
+<td>Conditional resampling and actual endpoint replay</td>
+<td><a href="../results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_arms.csv">threshold-bootstrap arm estimates</a> · <a href="../results/router_mechanism/replicated/threshold-bootstrap/threshold_bootstrap_switches.csv">paired switch estimates</a> · <a href="../results/router_mechanism/replicated/documents-model/document_replay_trajectory.csv">replay trajectory data</a> · <a href="../results/router_mechanism/replicated/documents-model/replay_by_horizon.png">replay signs by horizon</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="methods-pretraining-and-provenance">Methods, pretraining and provenance</h2>
+<ul>
+<li><a href="cross_sparsity_pretraining_replication.md">Complete 24-base pretraining comparison</a> · <a href="../results/cross_sparsity_pretraining_replication/base_manifest.json">base manifest</a> · <a href="../results/cross_sparsity_pretraining_replication/final_pretraining.csv">raw pretraining metrics</a>.</li>
+<li><a href="../docs/report.tex">Experiment specification</a> · <a href="../PRETRAINING_PROTOCOL.md">protocol and approved decisions</a> · <a href="../HANDOFF.md">handoff/current status</a> · <a href="../LOG_CHANGES.md">implementation and recovery log</a> · <a href="../AGENTS.md">project working norms</a>.</li>
+<li><a href="../CHECKPOINTS.md">Cross-author checkpoint registry</a> · <a href="../results/checkpoint_registry/runs.csv">run inventory</a> · <a href="../results/checkpoint_registry/checkpoints.csv">checkpoint inventory</a> · <a href="../results/replicated_endpoint_evidence/derived/provenance.json">endpoint source hashes</a> · <a href="../results/replicated_endpoint_evidence/derived/replica_wandb_provenance.csv">W&amp;B replica provenance</a>.</li>
+<li><a href="../results/router_mechanism/replicated/selected_runs.csv">Mechanism selected runs</a> · <a href="../results/router_mechanism/replicated/grid_runs.csv">seed-42 LR-grid runs</a> · <a href="../results/router_mechanism/replicated/horizon-diagnostics/provenance.json">horizon-diagnostic provenance</a> · <a href="../results/router_mechanism/replicated/documents-model/provenance.json">document provenance</a>.</li>
+</ul>
+<h2 id="history-and-scope">History and scope</h2>
+<p><a href="HISTORY.md">Complete report history</a> lists the original pilot, LR selection, bug correction, launch, replication and mechanism milestones in order. Partial pilot or replication snapshots are superseded for <em>full-cohort conclusions</em>, but remain useful for the decisions and run provenance they document. Older retention proposals and the tracker are historical; consult the adopted protocol and handoff for current practice. No original report or artifact path has been removed.</p>
+
+<footer><a href="README.md">Markdown source</a></footer>
+</main></body>
+</html>
