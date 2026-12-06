@@ -835,3 +835,7 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   uses the saved endpoint base means; its R and F match the independent
   per-document replay analysis for all 360 sparse cells (4 tests passed).
   Matched-learning figures unchanged; no new forward passes or cluster compute.
+
+- 2026-12-06: added a paper-sized replay summary (`scripts/plot_replay_compact.py`)
+  combining the fixed-run-length χ₁ results by optimizer pair with the
+  helps/harms counts. Same saved data as the full figures (3 tests passed).
