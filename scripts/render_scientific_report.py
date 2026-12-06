@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 
 CSS = """
@@ -27,12 +28,46 @@ td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vert
 th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
 img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
 p:has(img){max-width:none;margin:1.45em 0 .65em}code{background:#f0f4f6;padding:.1em .25em;border-radius:3px}
+figure.report-figure{margin:1.45em 0 1.8em}
+figure.report-figure figcaption{color:var(--muted);font-size:.92rem;line-height:1.45;margin-top:.6em}
+figure.report-figure figcaption strong{color:var(--ink)}
 footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;color:var(--muted)}
 @media print{body,main{background:#fff;margin:0;padding:0;border:0}nav{display:none}tr, img{break-inside:avoid}}
 """
 
 
-def render(text, markdown_name):
+def caption_figures(tokens, md):
+    """Turn standalone Markdown images into numbered figures.
+
+    Adjacent image lines may share an inline paragraph token; number each
+    separately. Preserve the renderer's escaped image URLs and alt attributes.
+    """
+    result = []
+    i = number = 0
+    while i < len(tokens):
+        if (i + 2 < len(tokens) and tokens[i].type == 'paragraph_open'
+                and tokens[i+1].type == 'inline' and tokens[i+2].type == 'paragraph_close'):
+            children = tokens[i+1].children or []
+            images = [child for child in children if child.type == 'image']
+            if images and all(c.type in ('image', 'softbreak', 'hardbreak') for c in children):
+                for image in images:
+                    number += 1
+                    caption = html.escape(image.content)
+                    markup = md.renderer.renderInline([image], md.options, {})
+                    block = Token('html_block', '', 0)
+                    block.content = (
+                        f'<figure class="report-figure" id="figure-{number}">\n{markup}\n'
+                        f'<figcaption><strong>Figure {number}.</strong> {caption}</figcaption>\n'
+                        '</figure>\n')
+                    result.append(block)
+                i += 3
+                continue
+        result.append(tokens[i])
+        i += 1
+    return result
+
+
+def render(text, markdown_name, *, number_figures=None):
     md = MarkdownIt('commonmark', options_update={'html': False}).enable('table')
     tokens = md.parse(text)
     title = 'Scientific report'
@@ -54,6 +89,12 @@ def render(text, markdown_name):
             title = label
         if token.tag == 'h2':
             contents.append(f'<li><a href="#{slug}">{html.escape(label)}</a></li>')
+    # The consolidated report uses numbered figures on every regeneration.
+    # Leave the other existing report formats unchanged unless opted in.
+    if number_figures is None:
+        number_figures = markdown_name == 'replicated_router_mechanism_evidence.md'
+    if number_figures:
+        tokens = caption_figures(tokens, md)
     body = md.renderer.render(tokens, md.options, {})
     body = body.replace('<table>', '<div class="table-wrap"><table>').replace('</table>', '</table></div>')
     toc = '<nav aria-label="Report contents"><strong>In this report</strong><ol>' + ''.join(contents) + '</ol></nav>'

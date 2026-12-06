@@ -288,17 +288,21 @@ def forgetting_correlations(bases, pairs):
 
 
 def horizon_plots(summary,out):
+    # Q2 concerns nontrivial routing only; E=1 remains in the data and Q1/Q3.
+    experts = tuple(e for e in EXPERTS if e > 1)
     for d in DATASETS:
         for metric in ('displacement','adjacent_mean','maxvio','load_tv'):
             # Put the two instability normalizations side by side in the same
             # requested figure, one row per sparsity.
             adjacent = metric=='adjacent_mean'
-            fig,axes = plt.subplots(4 if adjacent else 2,2,
-                                    figsize=(12,12 if adjacent else 8),sharex=True,
+            fig,axes = plt.subplots(len(experts) if adjacent else 1,
+                                    2 if adjacent else len(experts),
+                                    figsize=(12,9.5) if adjacent else (14,4.8),
+                                    squeeze=False,sharex=True,
                                     sharey='col' if adjacent else True,layout='constrained')
-            panels = [(e,m,axes[i,j]) for i,e in enumerate(EXPERTS)
+            panels = [(e,m,axes[i,j]) for i,e in enumerate(experts)
                       for j,m in enumerate(('adjacent_mean','adjacent_per_step'))] if adjacent else [
-                          (e,metric,ax) for e,ax in zip(EXPERTS,axes.flat)]
+                          (e,metric,ax) for e,ax in zip(experts,axes.flat)]
             for e,m,ax in panels:
                 factor=100 if m=='adjacent_per_step' else 1
                 for pair in PAIRS:

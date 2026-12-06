@@ -11,3 +11,18 @@ def test_report_has_table_image_toc_and_linked_source():
     assert '<div class="table-wrap"><table>' in out
     assert '<img src="fig.png" alt="Plot"' in out
     assert '<a href="data.csv">' in out and '<a href="a.md">Markdown source</a>' in out
+    assert '<figcaption>' not in out
+
+
+def test_main_report_figures_numbered_sequentially_even_on_consecutive_lines():
+    out = render(
+        '# Study\n\n![First & second](one.png)\n![Next <plot>](two.png)\n\n'
+        '## Later\n\n![Last](three.png)\n',
+        'replicated_router_mechanism_evidence.md')
+    assert out.count('<figure class="report-figure"') == 3
+    for n, caption in enumerate(('First &amp; second', 'Next &lt;plot&gt;', 'Last'), 1):
+        assert f'id="figure-{n}"' in out
+        assert f'<figcaption><strong>Figure {n}.</strong> {caption}</figcaption>' in out
+    for src in ('one.png', 'two.png', 'three.png'):
+        assert f'<img src="{src}"' in out
+    assert '<p><figure' not in out

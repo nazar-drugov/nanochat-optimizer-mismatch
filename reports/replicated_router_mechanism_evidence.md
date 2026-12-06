@@ -135,7 +135,7 @@ Base displacement = fraction of D₀ hard expert assignments differing from base
 
 ### Router diagnostics versus final training horizon
 
-Each marker is a separately decayed selected-LR run endpoint, averaged first over the three FT seeds within a pretrained base, then across the three base seeds (error bars are sample SD across base means). All metrics use identical scored D₀ prefixes and average over routing layers. E1 is exactly zero for these routing measures. Blue = AdamW pretraining, orange = Muon pretraining; solid = matched, dashed = mismatched.
+For Question 2 we display only sparse architectures (E = 4, 8, 16). Each marker is a separately decayed selected-LR run endpoint (or the corresponding run-level adjacent summary), averaged first over the three FT seeds within a pretrained base, then across the three base seeds (error bars are sample SD across base means). All metrics use identical scored D₀ prefixes and average over routing layers. Blue = AdamW pretraining, orange = Muon pretraining; solid = matched, dashed = mismatched.
 
 - **Displacement**: fraction of token-layer assignments that differ from the base at the final checkpoint. A large value can persist after routing has stabilized.
 - **Adjacent instability**: if Aᵢ is the fraction of token-layer assignments changing between two consecutive FT checkpoints, the raw mean is Σ Aᵢ / n. The time-normalized observed disagreement is Σ Aᵢ / Σ Δtᵢ, shown per 100 optimizer steps. Both exclude the base→first measurement interval. This is the elapsed-time-weighted mean of Aᵢ / Δtᵢ, **not** the actual number of routing switches per step: changes that occur and revert between measurements are unobserved.

@@ -147,8 +147,9 @@ def test_all_figures_include_correct_panel_series_and_signed_replay(monkeypatch)
         else:
             adj=name.startswith('adjacent_instability')
             metrics=('adjacent_mean','adjacent_per_step') if adj else (name.split('_vs_horizon')[0],)
-            assert len(fig.axes)==4*len(metrics)
-            for (e,m),ax in zip(((e,m) for e in p.EXPERTS for m in metrics),fig.axes):
+            assert len(fig.axes)==3*len(metrics)
+            for (e,m),ax in zip(((e,m) for e in p.EXPERTS if e>1 for m in metrics),fig.axes):
+                assert ax.get_title().split(' · ')[0]==f'E = {e}'
                 assert len(ax.containers)==4
                 for pair,c in zip(p.PAIRS,ax.containers):
                     line=c.lines[0]

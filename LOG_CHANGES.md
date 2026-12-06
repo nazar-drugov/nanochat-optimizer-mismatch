@@ -809,6 +809,11 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   paired contrasts, normalization counts and signed replay shares without
   discrepancy. No new cluster compute.
 
+- 2026-12-06: removed the dense-control panels from the eight Q2 horizon
+  figures (sparse E=4/8/16 only; Q1/Q3 and raw tables unchanged). The main
+  HTML report now auto-generates numbered captions below all 25 figures,
+  including the consecutive within-run images. Eight targeted tests passed.
+
 - 2026-12-06: the consolidated report (Section 2) now lists the exact
   checkpoint steps and adjacent-instability interval lengths for every run
   length, next to the two adjacent-instability figures. Read from the saved
