@@ -17,7 +17,7 @@
 
 ## 1. Learning–forgetting trade-off
 
-Use the agreed endpoint targets ℓ₀=1.50 SC and .25 WT within full common support [1.4136,1.7039] and [.1728,.3679]. Each curve joins five separately decayed endpoints; minimize F subject to L≥ℓ₀ per FT seed, then aggregate FT and base seeds. Interpolate only between observed points, no extrapolation. Curves below display mean coordinates and error bars; their threshold intersections need not equal the means of seed-specific minima.
+Use the agreed endpoint targets ℓ₀=1.50 SC and .25 WT within full common support [1.4136,1.7039] and [.1728,.3679]. Each curve joins five separately decayed endpoints; minimize F subject to L≥ℓ₀ per FT seed, then aggregate FT and base seeds. Interpolate only between observed points, no extrapolation. Curves below display mean coordinates and error bars; their threshold intersections need not equal the means of seed-specific minima. Blue denotes AdamW pretraining, orange denotes Muon pretraining; solid lines indicate matched fine-tuning and dashed lines indicate mismatch.
 
 ### StarCoderData — ℓ₀=1.5
 Common learning support [1.4136, 1.7039]. Rows: pretraining optimizer. Columns: FT optimizer.

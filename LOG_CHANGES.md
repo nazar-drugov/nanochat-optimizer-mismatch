@@ -762,3 +762,9 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   Long SC adverse replay in 23/36 sparse base-cells at 3,200, WT only2/36;
   document displacement–forgetting associations strongly weighting dependent.
   All training and analysis complete; no remaining scientific compute.
+
+- 2026-12-06: standardized all five Section 1 line figures in the final joint
+  report. Blue for AdamW pretraining, orange for Muon pretraining, solid for
+  matched and dashed for mismatched fine-tuning. Added a reproducible plot
+  entry point and two passing style/panel tests. All data, mean/SD estimates
+  and unsupported-horizon status retained.
