@@ -89,6 +89,35 @@ Common learning support [0.1728, 0.3679]. Rows: pretraining optimizer. Columns: 
 
 **Interpretation:** all 24 paired base means on SC have positive mismatch gaps; AdamW-pretrained gaps grow descriptively .1215→.1355→.1575→.2013 with E, whereas Muon-pretrained gaps .1034→.2871→.2591→.0996 are nonmonotonic. WT AdamW bases show positive gaps in all 12 paired base means. WT Muon base E1 +.0039 (mixed signs), E4 −.0112 (2/3 negative), E8 +.0518 and E16 +.0298 (3/3 positive). The dense result excludes the notion that routing is necessary; E effects are not causal isolation of routing. All 144 SC paired runs learn more at 3200 than 1920, while 132/144 WT pairs learn less (E1 27, E4 33, E8/E16 36 each). This is real endpoint deterioration, not a plotting error or proof each within-run curve deteriorates.
 
+### Matched-step endpoints: learning and forgetting separately
+
+The four figures below compare the final states of independently LR-selected and decayed runs at each of the five horizons, not intermediate states within a single run. Each point aggregates nine fine-tunes (three FT seeds for each of three pretrained bases); error bars are sample SD across the three base means. The horizontal axis is logarithmic in optimizer steps. Higher learning is better; lower forgetting is better.
+
+**Muon is generally the better learning optimizer at equal step counts, irrespective of pretraining optimizer.** With AdamW-pretrained models, switching to Muon improves final learning in all 20 SC cells and 16/20 WT cells; with Muon-pretrained models, matching Muon improves learning in all 20 cells on both datasets. This is also true for the dense control. On WT the advantage shrinks at long horizons, with AdamW-pretrained E4/E8 reversing at 3,200 steps and E16 reversing at both 1,920 and 3,200 steps. At E8's original longest horizon, Muon FT adds .0254/.0592 nats/token of learning on SC (AdamW/Muon bases) and .0173/.0550 on WT.
+
+Same-step forgetting is less consistent. The counts below compare cell means within each pretrained optimizer, across four architectures and five horizons per dataset. These are descriptive counts, not independent significance tests.
+
+| Dataset | PT optimizer | Muon FT learns more (of 20) | Mismatch forgets more (of 20) |
+|---|---|---:|---:|
+| SC | AdamW | 20 | 17 |
+| SC | Muon | 20 | 11 |
+| WT | AdamW | 16 | 16 |
+| WT | Muon | 20 | 8 |
+
+Thus an optimizer switch can improve learning while increasing forgetting (AdamW→Muon), or reduce both learning and forgetting (often Muon→AdamW). Equal-step forgetting alone does not isolate the mismatch penalty; the headline fixed-learning minima above control for the amount learned. These comparisons are conditional on the selected LR protocol, not a common LR across optimizers or horizons.
+
+![StarCoderData final learning versus run length](../results/replicated_endpoint_evidence/derived/endpoint_learning_vs_steps_starcoderdata.png)
+
+![StarCoderData final forgetting versus run length](../results/replicated_endpoint_evidence/derived/endpoint_forgetting_vs_steps_starcoderdata.png)
+
+![WikiText-103 final learning versus run length](../results/replicated_endpoint_evidence/derived/endpoint_learning_vs_steps_wikitext103.png)
+
+![WikiText-103 final forgetting versus run length](../results/replicated_endpoint_evidence/derived/endpoint_forgetting_vs_steps_wikitext103.png)
+
+[All 160 endpoint means and SDs, including absolute D₀/D₁ losses](../results/replicated_endpoint_evidence/derived/endpoint_summary.csv) · [All 1,440 individual fine-tuning endpoints](../results/replicated_endpoint_evidence/derived/selected_endpoints.csv).
+
+### Within-run matched-learning comparisons
+
 The within-run estimand is distinct: minimize F at the lower agreed threshold 1.00 SC/.12 WT across measured states of each scheduled run (including intermediate, not always LR-decayed points). 39/40 cross-architecture/dataset/horizon cohorts support it; E1 WT60 fails common support (.11474). SC Muon-base T60 reverses at E1/4/8, and SC AdamW-base E1 T≥240 reverses (~−.09). WT AdamW-base T240 and T720 reverse at all E, whereas WT Muon-base T≥240 is positive. No cherry-picking, no mixed estimands.
 
 ![SC within-run F](../results/router_mechanism/replicated/within-run/within_run_F_starcoderdata.png)

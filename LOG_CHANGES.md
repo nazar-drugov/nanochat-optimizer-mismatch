@@ -779,3 +779,13 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   to the replicated model report. All 70 selected tests passed and independent
   review verified the style semantics and scoring formulas. No scientific
   result tables changed.
+
+- 2026-12-06: added four matched-step endpoint figures to Section 1 of the
+  consolidated report (learning and forgetting separately for SC and WT,
+  E=1/4/8/16 panels, all five horizons and four optimizer pairs). Means and
+  SDs retain the three-pretrained-base estimand. Muon FT learns more in
+  40/40 SC and 36/40 WT cells; same-step forgetting is less consistent.
+  All 320 plotted means and error bars checked against the raw 1,440
+  endpoints; 14 targeted tests passed. Regenerated Markdown/HTML report
+  figures in PNG and PDF without changing scientific outputs or running
+  new experiments.

@@ -4,6 +4,7 @@ Uses the audited summary CSVs without changing the underlying estimands or SDs.
 """
 from pathlib import Path
 import argparse
+import math
 
 from scripts.plot_endpoint_evidence import (
     DATASETS, EXPERTS, LONG_LENGTHS, PAIRS, TARGETS,
@@ -98,13 +99,60 @@ def within_run_figures(summary, out):
         save(fig, out, 'within_run_F_' + d)
 
 
+def matched_step_figures(summary, out):
+    """Plot only the final checkpoint of each independently decayed run."""
+    for d in DATASETS:
+        # Validate the complete grid before making either metric figure.
+        series = {}
+        for e in EXPERTS:
+            for pair in PAIRS:
+                rows = sorted((r for r in summary if (r['dataset'], int(r['n_experts']),
+                               r['pretrain_optimizer'], r['ft_optimizer']) == (d, e, *pair)),
+                              key=lambda r: int(r['steps']))
+                if tuple(int(r['steps']) for r in rows) != LONG_LENGTHS[d]:
+                    raise ValueError(f"Incomplete or duplicate endpoint series: {d}, E={e}, {pair}")
+                for r in rows:
+                    if (int(r['n_base_seeds']) != 3 or int(r['n_ft_seeds']) != 3 or
+                            r['sd_unit'] != 'pretraining-seed means'):
+                        raise ValueError(f"Unexpected replication or SD unit: {d}, E={e}, {pair}")
+                    for metric in ('learning', 'forgetting'):
+                        mean, sd = (float(r[f'{stat}_{metric}']) for stat in ('mean', 'sd'))
+                        if not (math.isfinite(mean) and math.isfinite(sd) and sd >= 0):
+                            raise ValueError(f"Invalid endpoint statistics: {d}, E={e}, {pair}")
+                series[e, pair] = rows
+        for metric in ('learning', 'forgetting'):
+            fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, sharey=True,
+                                     layout='constrained')
+            for e, ax in zip(EXPERTS, axes.flat):
+                for pair in PAIRS:
+                    rows = series[e, pair]
+                    ax.errorbar([int(r['steps']) for r in rows],
+                                [float(r[f'mean_{metric}']) for r in rows],
+                                yerr=[float(r[f'sd_{metric}']) for r in rows],
+                                marker='o', capsize=3, **pair_style(pair))
+                ax.set_xscale('log')
+                ax.set_xlim(LONG_LENGTHS[d][0] / 1.25, LONG_LENGTHS[d][-1] * 1.25)
+                ax.set_xticks(LONG_LENGTHS[d], labels=[f'{h:,}' for h in LONG_LENGTHS[d]])
+                ax.xaxis.set_minor_locator(NullLocator())
+                ax.set(title=f'E = {e}', xlabel='Final run length (optimizer steps)',
+                       ylabel=f'Final {metric} (nats/token)')
+                style(ax)
+            fig.suptitle(f'{DATASETS[d]}: final {metric} versus run length\n'
+                         'Independently decayed endpoints · mean ± SD across 3 base-seed means',
+                         fontweight='semibold')
+            legend(fig)
+            save(fig, out, f'endpoint_{metric}_vs_steps_{d}')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--endpoint-dir', type=Path, default=Path('results/replicated_endpoint_evidence/derived'))
     p.add_argument('--within-dir', type=Path, default=Path('results/router_mechanism/replicated/within-run'))
     a = p.parse_args()
-    endpoint_figures(read_csv(a.endpoint_dir / 'endpoint_summary.csv'),
+    summary = read_csv(a.endpoint_dir / 'endpoint_summary.csv')
+    endpoint_figures(summary,
                      read_csv(a.endpoint_dir / 'matched_cells.csv'), a.endpoint_dir)
+    matched_step_figures(summary, a.endpoint_dir)
     within_run_figures(read_csv(a.within_dir / 'within_run_summary.csv'), a.within_dir)
 
 
