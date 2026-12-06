@@ -37,7 +37,6 @@ TOKENS_PER_STEP, TOKENS_PER_EPOCH = 65536, {"starcoderdata": 216.2e6, "wikitext1
 EXPERTS, BASES = (1, 4, 8, 16), (42, 43, 44)
 OPTIMIZERS = {"adamw": "AdamW", "muon": "Muon"}
 PAIRS = (("adamw", "adamw"), ("adamw", "muon"), ("muon", "adamw"), ("muon", "muon"))
-MARKER_SIZES = (1.6, 2.3, 3.0, 3.7, 4.4)  # one per run length, shortest first
 ROUTER_METRICS = {"displacement": ("Displacement", 100, "pp"), "maxvio": ("MaxVio", 1, ""),
                   "load_tv": ("Load TV", 100, "pp")}
 STYLE = {"font.family": "STIXGeneral", "mathtext.fontset": "stix", "font.size": 8, "axes.titlesize": 8.5,
@@ -101,7 +100,7 @@ def plot_tradeoff(series, out, name="q1_tradeoff", max_epochs=1):
     Segments are drawn as the linear interpolation the matched-learning estimate uses, so they bend
     slightly on the log axis and cross the learning target at the interpolated forgetting.
     """
-    fig, axes = plt.subplots(2, 4, figsize=(TEXT_WIDTH, 3.5), sharex="row", sharey="row", layout="constrained")
+    fig, axes = plt.subplots(2, 4, figsize=(TEXT_WIDTH, 3.3), sharex="row", sharey="row", layout="constrained")
     shown = {d: sum(max_epochs is None or t * TOKENS_PER_STEP <= max_epochs * TOKENS_PER_EPOCH[d] for t in STEPS[d])
              for d in DATASETS}
     for (d, title), row in zip(DATASETS.items(), axes):
@@ -115,9 +114,8 @@ def plot_tradeoff(series, out, name="q1_tradeoff", max_epochs=1):
                 x, xsd, y, ysd = zip(*series[d, e, pair][:shown[d]])
                 ax.errorbar(x, y, xerr=xsd, yerr=ysd, fmt="none", ecolor=style["color"], elinewidth=.5, alpha=.55)
                 ax.plot(dense(x), dense(y), lw=1, **style)
-                for xi, yi, size in zip(x, y, MARKER_SIZES):
-                    ax.plot(xi, yi, "o", ms=size, mec=style["color"], mew=.8,
-                            mfc=style["color"] if pair[0] == pair[1] else "white")
+                ax.plot(x, y, "o", ms=3.2, mec=style["color"], mew=.8,
+                        mfc=style["color"] if pair[0] == pair[1] else "white")
             ax.axvline(TARGETS[d], color=".35", ls=":", lw=.8, zorder=0)
             ax.set_yscale("log")
             log_axis(ax.yaxis, (.3, .5, 1, 1.5) if d == "starcoderdata" else (.1, .2, .3, .4))
@@ -129,11 +127,7 @@ def plot_tradeoff(series, out, name="q1_tradeoff", max_epochs=1):
         ax.set_xlabel("Learning (nats/token)")
     pairs = [Line2D([], [], marker="o", ms=3.2, lw=1, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
                     label=rf"{OPTIMIZERS[p[0]]} $\rightarrow$ {OPTIMIZERS[p[1]]}", **pair_style(p)) for p in PAIRS]
-    only = "" if shown["wikitext103"] == 5 else " (SC only)"
-    labels = ("60 steps", "240", "960 (SC) / 720 (WT)", f"1,920{only}", f"3,200{only}")
-    sizes = [Line2D([], [], marker="o", ls="none", color=".45", ms=s, label=t) for s, t in zip(MARKER_SIZES, labels)]
     fig.legend(handles=pairs, loc="outside upper center", ncols=4, frameon=False)
-    fig.legend(handles=sizes, loc="outside lower center", ncols=5, frameon=False, handletextpad=.1)
     save(fig, out, name)
 
 

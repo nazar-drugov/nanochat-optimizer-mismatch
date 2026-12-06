@@ -60,6 +60,11 @@ def test_tradeoff_keeps_only_runs_within_one_epoch():
     kept = {d: [t for t in pf.STEPS[d] if t * pf.TOKENS_PER_STEP <= pf.TOKENS_PER_EPOCH[d]] for d in pf.DATASETS}
     assert kept == {"starcoderdata": [60, 240, 960, 1920, 3200], "wikitext103": [60, 240, 720]}
     assert pf.dense([0, 1, 3], n=2) == [0, .5, 1, 2, 3]
+    # Run lengths are not labeled in the figure: the caption can say they increase from left to right.
+    series = pf.tradeoff_series(pf.read(pf.ENDPOINTS / "endpoint_summary.csv"))
+    for (d, _, _), points in series.items():
+        learning = [p[0] for p in points[:len(kept[d])]]
+        assert learning == sorted(learning)
 
 
 def test_matched_wikitext_values_do_not_use_the_omitted_runs():
