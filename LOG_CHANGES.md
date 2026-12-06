@@ -804,4 +804,7 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   tables under `results/router_mechanism/replicated/horizon-diagnostics/`
   with checksums and reproducible figures. All 1,440 endpoint scalar values
   agree with independent raw-route reductions (maximum absolute difference
-  4.45e−16); 29 targeted tests passed. No new cluster compute.
+  4.45e−16); 29 targeted tests passed. Independent subagent audit recomputed
+  the entire endpoint/interval join, 288 matched minima, 576 base means,
+  paired contrasts, normalization counts and signed replay shares without
+  discrepancy. No new cluster compute.

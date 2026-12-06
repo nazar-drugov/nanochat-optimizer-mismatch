@@ -340,7 +340,7 @@ def replay_plots(base_rows,summary,out):
                           ls=pair_style(pair)['ls'],lw=2,zorder=2)
             ax.axhline(0,color='.45',lw=1)
             ax.set_xticks(range(4),labels=[pair_label(p).replace(' → ','\n→ ') for p in PAIRS])
-            ax.set(xlim=(-.45,3.45),title=f'E = {e}',ylabel='χ₁ = 100 × R/F (%)')
+            ax.set(xlim=(-.45,3.45),title=f'E = {e}',ylabel='Routing-accounted share χ₁ (%)')
             style(ax)
         fig.suptitle(f'{DATASETS[d]} · share of forgetting accounted for by route replay\n'
                      f'Matched endpoint learning ℓ₀={TARGETS[d]} · each point is one pretrained base',fontweight='semibold')
