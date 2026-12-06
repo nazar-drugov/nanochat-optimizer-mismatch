@@ -6,8 +6,8 @@ import pytest
 from scripts import paper_figures as pf
 
 
-def test_forgetting_table_layout_values_and_bold_diagonal():
-    """Every entry must equal the per-run matched minima, with bold exactly on matched optimizers."""
+def test_forgetting_table_layout_values_and_bold_row_minimum():
+    """Entries equal the per-run matched minima; bold marks the lower of the two in each block row."""
     runs = {}
     for r in pf.read(pf.ENDPOINTS / "matched_selections.csv"):
         key = (r["dataset"], int(r["n_experts"]), r["pretrain_optimizer"], r["ft_optimizer"])
@@ -15,6 +15,7 @@ def test_forgetting_table_layout_values_and_bold_diagonal():
     tex = pf.forgetting_table(pf.read(pf.ENDPOINTS / "matched_cells.csv"))
     rows = [line for line in tex.splitlines() if "scriptsize" in line]
     assert len(rows) == 8
+    mismatched_wins = []
     for i, line in enumerate(rows):
         e, pre = pf.EXPERTS[i // 2], list(pf.OPTIMIZERS)[i % 2]
         columns = line.split("&")
@@ -25,7 +26,12 @@ def test_forgetting_table_layout_values_and_bold_diagonal():
             value, sd = re.findall(r"\d?\.\d{3}", cell)
             assert float(value) == pytest.approx(mean(bases), abs=5.01e-4)
             assert float(sd) == pytest.approx(stdev(bases), abs=5.01e-4)
-            assert ("textbf" in cell) == (pre == ft)
+            other = "muon" if ft == "adamw" else "adamw"
+            best = mean(bases) < mean(mean(v) for v in runs[d, e, pre, other].values())
+            assert ("textbf" in cell) == best
+            if best and ft != pre:
+                mismatched_wins.append((d, e, pre))
+    assert mismatched_wins == [("wikitext103", 4, "muon")]  # the one reversal in the report
 
 
 def test_gaps_agree_with_the_table_and_need_all_seeds():
@@ -45,7 +51,21 @@ def test_correlation_table_has_the_three_agreed_metrics():
     tex = pf.correlation_table(pf.read(pf.ROUTER / "horizon-diagnostics/matched_forgetting_correlations.csv"))
     rows = [line.split("&")[0].strip() for line in tex.splitlines() if "scriptsize" in line]
     assert rows == ["Displacement", "MaxVio", "Load TV"]
-    assert "0.83" in tex and "0.66" in tex  # displacement versus the mismatch gap
+    displacement = next(line for line in tex.splitlines() if line.startswith("Displacement"))
+    # rho(m, F) for both datasets, then rho(delta m, delta F)
+    assert re.findall(r"\b0\.\d\d", displacement) == ["0.54", "0.38", "0.83", "0.66"]
+
+
+def test_tradeoff_keeps_only_runs_within_one_epoch():
+    kept = {d: [t for t in pf.STEPS[d] if t * pf.TOKENS_PER_STEP <= pf.TOKENS_PER_EPOCH[d]] for d in pf.DATASETS}
+    assert kept == {"starcoderdata": [60, 240, 960, 1920, 3200], "wikitext103": [60, 240, 720]}
+    assert pf.dense([0, 1, 3], n=2) == [0, .5, 1, 2, 3]
+
+
+def test_matched_wikitext_values_do_not_use_the_omitted_runs():
+    for r in pf.read(pf.ENDPOINTS / "matched_selections.csv"):
+        if r["dataset"] == "wikitext103":
+            assert max(int(r["left_horizon"]), int(r["right_horizon"])) <= 720
 
 
 def test_negative_estimates_keep_their_sign():
@@ -55,7 +75,7 @@ def test_negative_estimates_keep_their_sign():
 def test_all_outputs_are_written(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["paper_figures", "--out", str(tmp_path)])
     pf.main()
-    figures = ("q1_tradeoff", "q1_mismatch_gap", "q2_router_effects", "q3_replay")
+    figures = ("q1_tradeoff", "appendix_tradeoff_all_lengths", "q1_mismatch_gap", "q2_router_effects", "q3_replay")
     expected = {f"{n}.{s}" for n in figures for s in ("pdf", "png")}
     expected |= {"q1_forgetting_table.tex", "q2_router_correlation_table.tex"}
     assert {f.name for f in tmp_path.iterdir()} == expected

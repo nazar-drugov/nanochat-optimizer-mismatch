@@ -847,3 +847,10 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   report only displacement, MaxVio and load TV for Q2. All table entries were
   checked against the per-run matched minima (5 tests). Captions are left to
   the authors. No new analysis or cluster compute.
+
+- 2026-12-06: revised the paper figures at Harry's request. The trade-off
+  figure uses a log forgetting axis and omits WikiText runs beyond one epoch
+  (1,920 and 3,200 steps); an appendix version keeps them. The forgetting table
+  now bolds the better fine-tuning optimizer per block row, and the correlation
+  table separates rho(m, F) from rho(delta m, delta F). No matched WikiText
+  value depends on the omitted runs (tested). 10 tests passed.

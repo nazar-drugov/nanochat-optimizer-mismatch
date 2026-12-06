@@ -19,7 +19,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
-from matplotlib.ticker import MaxNLocator, NullLocator
+from matplotlib.ticker import FixedLocator, FuncFormatter, MaxNLocator, NullLocator
 
 from scripts import plot_replay_compact
 from scripts.plot_replay_by_steps import load as load_replay
@@ -32,6 +32,8 @@ TEXT_WIDTH, COLUMN_WIDTH = 6.3, 3.03
 DATASETS = {"starcoderdata": "StarCoderData", "wikitext103": "WikiText-103"}
 TARGETS = {"starcoderdata": 1.5, "wikitext103": .25}
 STEPS = {"starcoderdata": (60, 240, 960, 1920, 3200), "wikitext103": (60, 240, 720, 1920, 3200)}
+# Tokens in one pass over each fine-tuning set after best-fit packing (PRETRAINING_PROTOCOL.md).
+TOKENS_PER_STEP, TOKENS_PER_EPOCH = 65536, {"starcoderdata": 216.2e6, "wikitext103": 49.0e6}
 EXPERTS, BASES = (1, 4, 8, 16), (42, 43, 44)
 OPTIMIZERS = {"adamw": "AdamW", "muon": "Muon"}
 PAIRS = (("adamw", "adamw"), ("adamw", "muon"), ("muon", "adamw"), ("muon", "muon"))
@@ -81,32 +83,58 @@ def tradeoff_series(rows):
     return out
 
 
-def plot_tradeoff(series, out):
+def dense(values, n=25):
+    """Evenly spaced points on each linear segment between consecutive values."""
+    out = [a + (b - a) * i / n for a, b in zip(values, values[1:]) for i in range(n)]
+    return [*out, values[-1]]
+
+
+def log_axis(axis, ticks):
+    axis.set_major_locator(FixedLocator(ticks))
+    axis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+    axis.set_minor_locator(NullLocator())
+
+
+def plot_tradeoff(series, out, name="q1_tradeoff", max_epochs=1):
+    """Forgetting (log scale) against learning; max_epochs=None keeps the multi-epoch WikiText runs.
+
+    Segments are drawn as the linear interpolation the matched-learning estimate uses, so they bend
+    slightly on the log axis and cross the learning target at the interpolated forgetting.
+    """
     fig, axes = plt.subplots(2, 4, figsize=(TEXT_WIDTH, 3.5), sharex="row", sharey="row", layout="constrained")
-    for (d, name), row in zip(DATASETS.items(), axes):
+    shown = {d: sum(max_epochs is None or t * TOKENS_PER_STEP <= max_epochs * TOKENS_PER_EPOCH[d] for t in STEPS[d])
+             for d in DATASETS}
+    for (d, title), row in zip(DATASETS.items(), axes):
+        points = [q for e in EXPERTS for pair in PAIRS for q in series[d, e, pair][:shown[d]]]
+        row[0].set_ylim(min(y - s for _, _, y, s in points) / 1.12, max(y + s for _, _, y, s in points) * 1.12)
+        lo, hi = min(x - s for x, s, _, _ in points), max(x + s for x, s, _, _ in points)
+        row[0].set_xlim(lo - .05 * (hi - lo), hi + .05 * (hi - lo))
         for e, ax in zip(EXPERTS, row):
             for pair in PAIRS:
                 style = pair_style(pair)
-                x, xsd, y, ysd = zip(*series[d, e, pair])
+                x, xsd, y, ysd = zip(*series[d, e, pair][:shown[d]])
                 ax.errorbar(x, y, xerr=xsd, yerr=ysd, fmt="none", ecolor=style["color"], elinewidth=.5, alpha=.55)
-                ax.plot(x, y, lw=1, **style)
+                ax.plot(dense(x), dense(y), lw=1, **style)
                 for xi, yi, size in zip(x, y, MARKER_SIZES):
                     ax.plot(xi, yi, "o", ms=size, mec=style["color"], mew=.8,
                             mfc=style["color"] if pair[0] == pair[1] else "white")
             ax.axvline(TARGETS[d], color=".35", ls=":", lw=.8, zorder=0)
+            ax.set_yscale("log")
+            log_axis(ax.yaxis, (.3, .5, 1, 1.5) if d == "starcoderdata" else (.1, .2, .3, .4))
             ax.grid(alpha=.2, lw=.4)
             if d == "starcoderdata":
                 ax.set_title(f"$E = {e}$")
-        row[0].set_ylabel(f"{name}\nForgetting (nats/token)")
+        row[0].set_ylabel(f"{title}\nForgetting (nats/token)")
     for ax in axes[1]:
         ax.set_xlabel("Learning (nats/token)")
     pairs = [Line2D([], [], marker="o", ms=3.2, lw=1, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
                     label=rf"{OPTIMIZERS[p[0]]} $\rightarrow$ {OPTIMIZERS[p[1]]}", **pair_style(p)) for p in PAIRS]
-    sizes = [Line2D([], [], marker="o", ls="none", color=".45", ms=s, label=t)
-             for s, t in zip(MARKER_SIZES, ("60 steps", "240", "960 (SC) / 720 (WT)", "1,920", "3,200"))]
+    only = "" if shown["wikitext103"] == 5 else " (SC only)"
+    labels = ("60 steps", "240", "960 (SC) / 720 (WT)", f"1,920{only}", f"3,200{only}")
+    sizes = [Line2D([], [], marker="o", ls="none", color=".45", ms=s, label=t) for s, t in zip(MARKER_SIZES, labels)]
     fig.legend(handles=pairs, loc="outside upper center", ncols=4, frameon=False)
     fig.legend(handles=sizes, loc="outside lower center", ncols=5, frameon=False, handletextpad=.1)
-    save(fig, out, "q1_tradeoff")
+    save(fig, out, name)
 
 
 def mismatch_gaps(rows):
@@ -169,11 +197,12 @@ def forgetting_table(rows):
         raise ValueError("matched-learning cells are incomplete")
 
     def entry(key):
-        return estimate(*cells[key], 3, bold=key[2] == key[3])
+        best = min(cells[(*key[:3], ft)][0] for ft in OPTIMIZERS)
+        return estimate(*cells[key], 3, bold=cells[key][0] == best)
     lines = [
         "% Minimum forgetting F (nats/token) at learning >= l0 (StarCoderData 1.50, WikiText-103 0.25).",
         "% Mean +- sample SD over three pretrained bases (each the mean of three fine-tuning seeds).",
-        "% Bold = matched optimizers (the diagonal of each 2x2 block), NOT the best value.",
+        "% Bold = the fine-tuning optimizer with lower mean forgetting, per dataset, E and pretraining optimizer.",
         "% Needs booktabs and multirow. Generated by scripts/paper_figures.py; do not edit by hand.",
         r"\begin{tabular}{@{}llcccc@{}}", r"\toprule",
         r" & & \multicolumn{2}{c}{StarCoderData, $\Omega_1$} & \multicolumn{2}{c}{WikiText-103, $\Omega_1$} \\",
@@ -227,20 +256,20 @@ def plot_router_effects(effects, out):
 def correlation_table(rows):
     cells = {(r["dataset"], r["comparison"], r["metric"]): (float(r["mean_rho"]), float(r["sd_rho"])) for r in rows}
     lines = [
-        "% Spearman rank correlation between a router metric and forgetting at matched learning, sparse models only.",
-        "% Computed within each pretraining seed, then mean +- sample SD over the three seeds.",
-        "% F: 12 conditions per seed (E x pretraining x fine-tuning optimizer). Delta F: 6 switches per seed",
-        "% (mismatched minus matched, for both the metric and forgetting). Metrics measured on held-out D0.",
+        "% Spearman rank correlation rho between a router metric m and forgetting F at matched learning.",
+        "% Left:  rho(m, F) across the 12 sparse settings (E x pretraining x fine-tuning optimizer).",
+        "% Right: rho(Delta m, Delta F) across the 6 optimizer switches (E x pretraining optimizer), where Delta is",
+        "%        mismatched minus matched from the same base model, for the metric AND for forgetting.",
+        "% Each rho is computed within one pretraining seed; entries are mean +- sample SD over the three seeds.",
         "% Needs booktabs. Generated by scripts/paper_figures.py; do not edit by hand.",
         r"\begin{tabular}{@{}lcccc@{}}", r"\toprule",
-        r" & \multicolumn{2}{c}{StarCoderData} & \multicolumn{2}{c}{WikiText-103} \\",
+        r" & \multicolumn{2}{c}{Across settings} & \multicolumn{2}{c}{Effect of mismatch} \\",
+        r" & \multicolumn{2}{c}{$\rho(m, F)$, $n = 12$} & \multicolumn{2}{c}{$\rho(\Delta m, \Delta F)$, $n = 6$} \\",
         r"\cmidrule(lr){2-3}\cmidrule(l){4-5}",
-        r"Router metric & $F$ & $\Delta F$ & $F$ & $\Delta F$ \\", r"\midrule"]
+        r"Router metric $m$ & StarCoder & WikiText & StarCoder & WikiText \\", r"\midrule"]
     for metric, (label, _, _) in ROUTER_METRICS.items():
-        values = []
-        for d in DATASETS:
-            for comparison in ("absolute_F", "paired_delta_F"):
-                values.append(estimate(*cells[d, comparison, metric], 2))
+        values = [estimate(*cells[d, comparison, metric], 2)
+                  for comparison in ("absolute_F", "paired_delta_F") for d in DATASETS]
         lines.append(rf"{label} & {' & '.join(values)} \\")
     return "\n".join([*lines, r"\bottomrule", r"\end{tabular}", ""])
 
@@ -267,7 +296,9 @@ def main():
     a = p.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     with plt.rc_context(STYLE):
-        plot_tradeoff(tradeoff_series(read(ENDPOINTS / "endpoint_summary.csv")), a.out)
+        series = tradeoff_series(read(ENDPOINTS / "endpoint_summary.csv"))
+        plot_tradeoff(series, a.out)
+        plot_tradeoff(series, a.out, name="appendix_tradeoff_all_lengths", max_epochs=None)
         plot_gaps(mismatch_gaps(read(ENDPOINTS / "matched_per_seed.csv")), a.out)
         plot_router_effects(router_effects(read(ROUTER / "horizon-diagnostics/paired_contrasts.csv")), a.out)
         plot_replay_compact.plot(

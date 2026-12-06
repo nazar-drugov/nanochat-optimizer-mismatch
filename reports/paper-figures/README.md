@@ -7,6 +7,7 @@ Captions and text are left to the authors. The notes below list what each captio
 | File | Question | Width | Replaces in the report |
 |---|---|---|---|
 | `q1_tradeoff` | 1 | text (6.3 in) | Figures 1–2 |
+| `appendix_tradeoff_all_lengths` | 1 | text | Figures 1–2, all run lengths |
 | `q1_forgetting_table` | 1 | column (3.03 in) | Figure 3 |
 | `q1_mismatch_gap` | 1 | column | Figure 3 |
 | `q2_router_effects` | 2 | text | Figure 18 |
@@ -14,28 +15,40 @@ Captions and text are left to the authors. The notes below list what each captio
 | `q3_replay` | 3 | text | Figures 26–29 |
 
 Widths assume the standard ACL two-column layout (`acl-ieee.sty` is not in this repository).
-Colors: blue = AdamW-pretrained, orange = Muon-pretrained. In `q1_tradeoff` and `q3_replay`, solid lines with
+Colors: blue = AdamW-pretrained, orange = Muon-pretrained. In the trade-off figures and `q3_replay`, solid lines with
 filled markers are matched optimizers and dashed lines with open markers are mismatched.
 
 ## What each caption needs to state
 
 - **`q1_tradeoff`**: each point is the end of a separately decayed run at its own selected learning rate, not a
   moment in one run. Marker size increases with run length. Mean ± SD over three pretrained bases (each averaged
-  over three fine-tuning seeds). Dotted line: the learning target ℓ₀ (1.50 StarCoderData, 0.25 WikiText-103). SC and
-  WT in the legend are the two datasets. The curves are not monotone, so they are not strict Pareto frontiers.
+  over three fine-tuning seeds). Forgetting is on a log scale, learning is linear. Dotted line: the learning target
+  ℓ₀ (1.50 StarCoderData, 0.25 WikiText-103). SC and WT in the legend are the two datasets. **Only runs within one pass
+  over the fine-tuning data are shown:** WikiText stops at 720 steps (0.96 passes), because 1,920 and 3,200 steps are
+  2.6 and 4.3 passes; StarCoderData at 3,200 steps is 0.97 passes. State this and point to the appendix version.
+  Lines are the linear interpolation used for the forgetting table, so they curve on the log axis. The curves are not
+  monotone, so they are not strict Pareto frontiers.
+- **`appendix_tradeoff_all_lengths`**: the same figure with the multi-epoch WikiText runs.
 - **`q1_forgetting_table`**: minimum forgetting F at learning of *at least* ℓ₀, in nats/token. Ω₀ is the pretraining
-  and Ω₁ the fine-tuning optimizer, as in `docs/report.tex`. **Bold marks matched optimizers, not the best value.**
-  Mean ± SD over three bases.
+  and Ω₁ the fine-tuning optimizer, as in `docs/report.tex`. **Bold is the fine-tuning optimizer with lower mean
+  forgetting** in each row of a 2×2 block; it is the matched one in 15 of 16 cases (exception: WikiText, E = 4,
+  Muon-pretrained). Bold compares means, not significance. Mean ± SD over three bases. Leaving out the multi-epoch
+  WikiText runs changes none of these values.
 - **`q1_mismatch_gap`**: ΔF is mismatched minus matched F from the same base. Large markers: mean ± SD over three
   bases; small markers: the bases. The two panels have different y-axes.
 - **`q2_router_effects`**: mismatched minus matched router metric at matched learning ("switch − match"), measured on
   held-out D₀ and averaged over layers. pp = percentage points. Mean ± SD over three bases. E = 1 has no routing.
-- **`q2_router_correlation_table`**: Spearman correlation with F (12 conditions) and ΔF (6 switches), computed within
-  each pretraining seed, then mean ± SD over the three seeds. Sparse models only. The F columns pool E = 4, 8, 16.
+- **`q2_router_correlation_table`**: m is the router metric and F is forgetting, both at matched learning.
+  *Across settings*, ρ(m, F): do settings with a higher metric forget more? (12 settings: E = 4, 8, 16 × pretraining ×
+  fine-tuning optimizer.) *Effect of mismatch*, ρ(Δm, ΔF): where switching optimizer raises the metric more, does it
+  also raise forgetting more? (6 switches: E × pretraining optimizer; Δ = mismatched minus matched from the same base,
+  for the metric and for forgetting.) Spearman, computed within each pretraining seed, then mean ± SD over the three
+  seeds. Sparse models only. "Across settings" pools sparsities, and the metrics themselves rise with E.
 - **`q3_replay`**, top: median and interquartile range of χ₁ over nine settings per optimizer pair (E = 4, 8, 16 ×
   three bases, each averaged over three fine-tuning seeds). Bottom: of the 36 settings per run length, how many have a
   95% document-bootstrap interval for the recovered loss above zero (helps), below zero (harms) or including zero
-  (unclear). Real run endpoints on D₀, no interpolation. Pooling E hides one exception: on StarCoderData, Muon → AdamW
+  (unclear). Real run endpoints on D₀, no interpolation. WikiText at 1,920 and 3,200 steps is
+  beyond one epoch. Pooling E hides one exception: on StarCoderData, Muon → AdamW
   at E = 8 is harmed from 1,920 steps on (median χ₁ −12% and −52%) while E = 4 and E = 16 still benefit.
 
 ## Use
