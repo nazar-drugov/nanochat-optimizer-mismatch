@@ -307,6 +307,36 @@ def correlation_table(rows):
 # ---------------------------------------------------------------------------
 # Question 3
 
+def plot_replay_by_sparsity(cells, out):
+    """Share of forgetting recovered by replay for each E: median and range of the three bases."""
+    fig, axes = plt.subplots(2, 3, figsize=(TEXT_WIDTH, 3.5), sharex="row", sharey=True, layout="constrained")
+    for (d, name), row in zip(DATASETS.items(), axes):
+        for e, ax in zip(EXPERTS[1:], row):
+            for i, pair in enumerate(PAIRS):
+                v = [sorted(100 * cells[(d, e, *pair, b, t)]["chi1"] for b in BASES) for t in STEPS[d]]
+                low, mid, high = zip(*v)
+                style = pair_style(pair)
+                ax.errorbar([x + (i - 1.5) * .11 for x in range(len(v))], mid,
+                            yerr=([m - a for a, m in zip(low, mid)], [b - m for m, b in zip(mid, high)]), marker="o", ms=3,
+                            lw=1, elinewidth=.7, mfc=style["color"] if pair[0] == pair[1] else "white", **style)
+            ax.axhline(0, color=".35", lw=.7)
+            ax.set_yscale("symlog", linthresh=20, linscale=1.5)
+            ax.set_ylim(-150, 22)
+            ax.set_yticks((-100, -40, -20, -10, 0, 10, 20), ("$-$100", "$-$40", "$-$20", "$-$10", "0", "10", "20"))
+            ax.yaxis.set_minor_locator(NullLocator())
+            ax.set_xticks(range(len(STEPS[d])), [f"{t:,}" for t in STEPS[d]])
+            ax.grid(axis="y", alpha=.25, lw=.4)
+            if d == "starcoderdata":
+                ax.set_title(f"$E = {e}$")
+        row[0].set_ylabel(f"{name}\n$\\chi_1$ (%)")
+    for ax in axes[1]:
+        ax.set_xlabel("Fine-tuning steps")
+    fig.legend(handles=[Line2D([], [], marker="o", ms=3, lw=1, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
+                               label=rf"{OPTIMIZERS[p[0]]} $\rightarrow$ {OPTIMIZERS[p[1]]}", **pair_style(p)) for p in PAIRS],
+               loc="outside upper center", ncols=4, frameon=False)
+    save(fig, out, "appendix_replay_by_sparsity")
+
+
 def expert_change_table(rows):
     """Relative weight change at the end of fine-tuning, within one epoch."""
     cells = {(r["dataset"], int(r["steps"]), int(r["n_experts"])): r for r in rows}
@@ -360,8 +390,10 @@ def main():
         plot_gaps(mismatch_gaps(read(ENDPOINTS / "matched_per_seed.csv")), a.out)
         plot_gap_by_target(read(CLAIMS / "target_sensitivity_by_setting.csv"), a.out)
         plot_router_effects(router_effects(read(ROUTER / "horizon-diagnostics/paired_contrasts.csv")), a.out)
+        replay = load_replay(read(ROUTER / "horizon-diagnostics/horizon_base_means.csv"))
+        plot_replay_by_sparsity(replay, a.out)
         plot_replay_compact.plot(
-            plot_replay_compact.pair_shares(load_replay(read(ROUTER / "horizon-diagnostics/horizon_base_means.csv"))),
+            plot_replay_compact.pair_shares(replay),
             plot_replay_compact.outcome_counts(read(ROUTER / "documents-model/document_replay_trajectory.csv")),
             a.out, name="q3_replay", figsize=(TEXT_WIDTH, 3.6))
     tables = {"q1_forgetting_table": forgetting_table(read(ENDPOINTS / "matched_cells.csv")),

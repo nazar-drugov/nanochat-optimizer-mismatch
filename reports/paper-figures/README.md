@@ -15,6 +15,7 @@ Captions and text are left to the authors. The notes below list what each captio
 | `q2_router_effects` | 2 | text | Figure 18 |
 | `q2_router_correlation_table` | 2 | column | Table 15 |
 | `q3_replay` | 3 | text | Figures 26–29 |
+| `appendix_replay_by_sparsity` | 3 | text | Figures 26–27 |
 | `appendix_expert_change_table` | 3 | column | new |
 
 Widths assume the standard ACL two-column layout (`acl-ieee.sty` is not in this repository).
@@ -59,6 +60,8 @@ filled markers are matched optimizers and dashed lines with open markers are mis
   beyond one epoch. Pooling E hides one exception: on StarCoderData, Muon → AdamW
   at E = 8 is harmed from 1,920 steps on (median χ₁ −12% and −52%) while E = 4 and E = 16 still benefit.
 
+- **`appendix_replay_by_sparsity`**: χ₁ for each E: median and range over the three bases. The y-axis is linear within
+  ±20% and logarithmic beyond. Real run endpoints on D₀.
 - **`appendix_expert_change_table`**: relative Frobenius-norm change of the feed-forward weights at the end of
   fine-tuning. "Least" and "Most" are the least- and most-changed expert of a layer relative to the layer's mean. MoE
   averages E = 4, 8, 16. Averages over layers, optimizer pairs, bases and fine-tuning seeds; runs within one epoch. See

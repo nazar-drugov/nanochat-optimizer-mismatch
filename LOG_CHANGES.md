@@ -874,3 +874,8 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   p-values, to `scripts/claim_statistics.py` and `reports/claim_statistics.md`, plus a paper
   figure and table. SC falls from 24/24 bases at 1.50 to 15/24 at 1.70 (p = 0.31); WT rises
   from 18/24 at 0.175 to 24/24 at 0.32.
+
+- 2026-12-06: added a print-size replay-by-sparsity figure
+  (`reports/paper-figures/appendix_replay_by_sparsity`) for the paper's appendix. At Harry's
+  request, the Methodology and Results of `report.tex` in the separate paper repository
+  (`nlp-optimizers-gh`) were edited to match the experiments as run, using these figures.
