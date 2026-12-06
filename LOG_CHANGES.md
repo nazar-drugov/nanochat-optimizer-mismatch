@@ -789,3 +789,19 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   endpoints; 14 targeted tests passed. Regenerated Markdown/HTML report
   figures in PNG and PDF without changing scientific outputs or running
   new experiments.
+
+- 2026-12-06: Harry approved the Q2/Q3 diagnostic presentation and added
+  the standing instruction to recommend scientifically better plots/analyses
+  with their rationale. The full joint evidence report now contains eight
+  horizon-diagnostic figures (both adjacency normalizations in one figure per
+  corpus), a direct paired matched-learning contrast figure, and two signed
+  χ₁ scatter plots. Joined 1,440 audited final states and all 16,416 D₀
+  interval references from saved inputs; verified 288 existing minimum-F
+  brackets. Unnormalized adjacency rises in 36/36 sparse matched-learning
+  base-pairs, but time-normalized adjacency rises in only 22/36. The SC
+  Muon-base mean switch effect on χ₁ is −5.55 pp (8/9 pairs positive, one
+  severe outlier); WT Muon-base +3.67 pp (9/9 positive). Added exact source
+  tables under `results/router_mechanism/replicated/horizon-diagnostics/`
+  with checksums and reproducible figures. All 1,440 endpoint scalar values
+  agree with independent raw-route reductions (maximum absolute difference
+  4.45e−16); 29 targeted tests passed. No new cluster compute.

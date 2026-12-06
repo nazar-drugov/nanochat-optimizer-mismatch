@@ -562,3 +562,12 @@ data and eval-set SHA-256s) and `result.json` (status and summary). Fine-tuning 
   records verified. Stop hourly compute timer after final report publication;
   persistent collaboration watcher stays active. Further experiments require
   new explicit scientific intent/plan, not implied continuation.
+
+- **2026-12-06, report refinement.** The [joint report](reports/replicated_router_mechanism_evidence.html)
+  now explicitly numbers Q1–Q3 and displays matched-step learning/forgetting,
+  eight router horizon figures with both observed adjacency normalizations,
+  paired optimizer contrasts at equal steps and a common learning threshold, and signed
+  matched-learning χ₁ by optimizer setting and seed. New evidence is under
+  `results/router_mechanism/replicated/horizon-diagnostics/`; no new experimental
+  jobs were required. See the new standing scientific-intent instruction in
+  AGENTS.md and the agreed diagnostic definitions in PRETRAINING_PROTOCOL.md.

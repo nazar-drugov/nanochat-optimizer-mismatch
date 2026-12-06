@@ -1,0 +1,19 @@
+{
+  "states_sha256": "991e3c6035f8ed6b35383507ef04b4a2f3f698a3b7c8a3df99dcea0dcbbf2406",
+  "route_states_sha256": "e89c70e08548ac23cbee47146371d4953698e8cd000734153641994f592e8b15",
+  "maximum_absolute_endpoint_scalar_vs_raw_route_error": {
+    "displacement": 1.6653345369377348e-16,
+    "maxvio": 4.440892098500626e-16,
+    "load_tv": 5.551115123125783e-17
+  },
+  "inputs_sha256": {
+    "results/router_mechanism/replicated/interval-export.csv.gz": "177e4829394490a685b99278af30a3bf014955a4e729651ed9bfcf042cf1cffa",
+    "results/router_mechanism/replicated/selected_runs.csv": "452ed6df46af812b4bd11ee85abe779db7c09287940108a219670ae078281a62",
+    "results/router_mechanism/replicated/model/matched_learning_minima.csv": "f2845652eaec61a6c04f506f0b0c541d66c8670f1ee221b2902ef5e45493bb9b",
+    "results/router_mechanism/replicated/matched_selections.csv": "15014e6c97a28ba5ac1ba4f98a4fb10953d0732295a9d8e67541754e80ed43b9"
+  },
+  "n_endpoints": 1440,
+  "n_matched_minima": 288,
+  "adjacent_definition": "Exclude base-to-first; sum(A)/number of remaining intervals; time rate=sum(A)/sum(interval_steps)",
+  "chi1_definition": "Ratio of FT-seed-averaged R and F per pretrained base; line is ratio of cell means"
+}

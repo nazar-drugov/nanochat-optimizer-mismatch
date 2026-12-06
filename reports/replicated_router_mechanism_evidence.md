@@ -5,7 +5,7 @@
 | Scientific question | Answer from the complete trained cohort |
 |---|---|
 | 1. Does mismatch worsen the learning–forgetting trade-off; does sparsity amplify it? | Yes on StarCoderData, for both pretraining optimizers and all four architectures. WikiText shows a Muon-base E4 reversal and near-zero E1 effect; mismatch is not universal. The effect need not involve routing (dense control) and is not monotonic in sparsity. |
-| 2. Does mismatch destabilize or unbalance routers, and do those statistics correlate with forgetting? | At the endpoint targets, mismatch increases base-route displacement in all 12 sparse optimizer/dataset cells. Multi-layer token displacement and expert retention are strong descriptive correlates of the mismatch gap; balance indicators are weaker and vary by dataset. Direct adjacent flips and prospective interval prediction are much less convincing. |
+| 2. Does mismatch destabilize or unbalance routers, and do those statistics correlate with forgetting? | At the endpoint targets, mismatch increases base-route displacement in all 12 sparse optimizer/dataset cells. Mean adjacent-checkpoint disagreement increases in all 36 sparse base-level pairs at matched learning, but time-normalized disagreement increases in only 22/36. Displacement and retention are strong descriptive forgetting correlates; balance and temporal prediction are less consistent. |
 | 3. Can restoring base routes causally reduce forgetting? | Yes in many evaluated states, but not universally. 22/24 sparse matched-endpoint cell means are positive; the adverse E8 SC Muon→AdamW mean is driven by base43. Same-weight replay is causal for inference at a fixed state, not a causal mediation estimate of mismatch or an intervention during training. |
 
 ## Design and evidence coverage
@@ -16,6 +16,8 @@
 - 16,416 measured checkpoint references, 12,203 unique physical states; 2,559 clean seed42 LR-grid endpoints. All D₀ hard routes, 9,452 D₁ hard-route and rich-soft states (2,751 historical E8 state omissions). Study-wide uncertainty unit is a pretrained base, not a FT replicate, document, token, or layer; there are only three independent base blocks per architecture × PT optimizer. Report means and sample SD over three FT-seed-averaged bases; paired sign tests are exact and have minimum attainable two-sided p=.25. Document bootstrap/permutation intervals condition on trained models and do not increase the independent model sample size.
 
 ## 1. Learning–forgetting trade-off
+
+**Question 1. To what extent does optimizer mismatch worsen the learning–forgetting trade-off, and how does it scale with sparsity?**
 
 Use the agreed endpoint targets ℓ₀=1.50 SC and .25 WT within full common support [1.4136,1.7039] and [.1728,.3679]. Each curve joins five separately decayed endpoints; minimize F subject to L≥ℓ₀ per FT seed, then aggregate FT and base seeds. Interpolate only between observed points, no extrapolation. Curves below display mean coordinates and error bars; their threshold intersections need not equal the means of seed-specific minima. Blue denotes AdamW pretraining, orange denotes Muon pretraining; solid lines indicate matched fine-tuning and dashed lines indicate mismatch.
 
@@ -127,7 +129,83 @@ The within-run estimand is distinct: minimize F at the lower agreed threshold 1.
 
 ## 2. Stability, balance, and forgetting
 
+**Question 2. Does fine-tuning with a mismatched optimizer increase router instability or imbalance, and are these changes associated with forgetting?**
+
 Base displacement = fraction of D₀ hard expert assignments differing from base, per layer; adjacent flip = assignments differing between consecutive actual measured states. MaxVio = E × maximum load − 1; load TV = marginal redistribution, not reassignment. Macro retention = average expert's fraction of original tokens retained. Cumulative training load CV is not validation imbalance. Soft gate drift is unavailable for historical E8, so no misleading all-E soft correlation is reported from varying cohorts.
+
+### Router diagnostics versus final training horizon
+
+Each marker is a separately decayed selected-LR run endpoint, averaged first over the three FT seeds within a pretrained base, then across the three base seeds (error bars are sample SD across base means). All metrics use identical scored D₀ prefixes and average over routing layers. E1 is exactly zero for these routing measures. Blue = AdamW pretraining, orange = Muon pretraining; solid = matched, dashed = mismatched.
+
+- **Displacement**: fraction of token-layer assignments that differ from the base at the final checkpoint. A large value can persist after routing has stabilized.
+- **Adjacent instability**: if Aᵢ is the fraction of token-layer assignments changing between two consecutive FT checkpoints, the raw mean is Σ Aᵢ / n. The time-normalized observed disagreement is Σ Aᵢ / Σ Δtᵢ, shown per 100 optimizer steps. Both exclude the base→first measurement interval. This is the elapsed-time-weighted mean of Aᵢ / Δtᵢ, **not** the actual number of routing switches per step: changes that occur and revert between measurements are unobserved.
+- **MaxVio**: at the final checkpoint, average the layer-wise quantity E × max expert load − 1. Higher means a more overloaded most-used expert.
+- **Load TV**: average the layer-wise total variation distance between final and base expert-load distributions, ½ Σₑ |pₜ(e) − p₀(e)|. This measures marginal redistribution, not departure from uniform load.
+
+![SC endpoint displacement versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_starcoderdata.png)
+
+![WT endpoint displacement versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/displacement_vs_horizon_wikitext103.png)
+
+![SC average adjacent instability versus horizon, both normalizations](../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_starcoderdata.png)
+
+![WT average adjacent instability versus horizon, both normalizations](../results/router_mechanism/replicated/horizon-diagnostics/adjacent_instability_vs_horizon_wikitext103.png)
+
+![SC endpoint MaxVio versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_starcoderdata.png)
+
+![WT endpoint MaxVio versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/maxvio_vs_horizon_wikitext103.png)
+
+![SC endpoint load TV versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_starcoderdata.png)
+
+![WT endpoint load TV versus horizon](../results/router_mechanism/replicated/horizon-diagnostics/load_tv_vs_horizon_wikitext103.png)
+
+**Why both adjacent-instability normalizations matter.** Interval lengths vary substantially with the chosen training horizon. The following averages pool the sparse E, all optimizer settings and all seed pairs equally:
+
+| Dataset | Horizon | Mean gap (steps) | Mean fraction changed per interval | Observed disagreements per 100 steps |
+|---|---:|---:|---:|---:|
+| SC | 60 | 8.29 | .1531 | 1.8479 |
+| SC | 240 | 26.44 | .1827 | .6910 |
+| SC | 960 | 87.09 | .1960 | .2251 |
+| SC | 1,920 | 159.83 | .2019 | .1263 |
+| SC | 3,200 | 246.00 | .2175 | .0884 |
+| WT | 60 | 8.29 | .0764 | .9215 |
+| WT | 240 | 26.44 | .1139 | .4306 |
+| WT | 720 | 65.27 | .1372 | .2101 |
+| WT | 1,920 | 159.83 | .0731 | .0457 |
+| WT | 3,200 | 246.00 | .0456 | .0185 |
+
+On SC the mean disagreement rises with horizon while the normalized rate falls by about 21×; on WT the normalized rate falls by about 50×. Neither metric by itself identifies the instantaneous switching rate. At the same horizon all optimizer arms have the same checkpoint spacing, so normalizing changes the scale but not the sign of any paired mean contrast. For cross-horizon inference, a common observation cadence (or comparisons on matched elapsed gaps and schedule phases) would be preferable; the saved samples cannot reveal intervening reversals.
+
+### Does mismatch itself increase the router metrics?
+
+An arbitrary numeric encoding of the four optimizer settings has no scientific meaning. Instead, within each pretrained optimizer, E, horizon, and base, let Δm be the FT-seed-averaged switch-minus-match difference in router metric m. This compares the two FT optimizers under their separately selected LRs, not a pure optimizer intervention holding LR fixed. Compare both at **equal steps** and at **a common learning threshold**: in the latter, apply each seed's already-verified minimum-F endpoint interpolation weights to the diagnostic, including the whole-run adjacent summaries of the bracket endpoints. A minimum can lie above ℓ₀, so the latter is not necessarily an exactly equal realized L comparison. These are interpolated diagnostic values, not measurements of a hypothetical intermediate model or a full trajectory truncated at ℓ₀.
+
+The tables show **mean Δ / paired-centered correlation r**. Here r is the Pearson correlation with the binary mismatch indicator after centering each matched/switch pair separately; equivalently r = mean(Δm) / √mean(Δm²). Positive means association with increased instability/imbalance, not correlation with a numerical optimizer label. Each direction has 45 sparse base × E × horizon pairs at equal steps and nine sparse base × E pairs at matched learning; the pooled summaries weight these design cells equally and exclude E1. These are descriptive associations, not pooled significance tests. The underlying pretraining models are reused across horizons, and only three independent base replicates support each E-specific contrast. A factorial PT × FT interaction can summarize symmetric mismatch effects, but the directional contrasts below preserve optimizer asymmetry and reversals.
+
+**Equal steps (five independently decayed horizons):**
+
+| Dataset | PT | Displacement (pp) | Mean adjacent (pp) | Adjacent / 100 steps | MaxVio | Load TV (pp) |
+|---|---|---:|---:|---:|---:|---:|
+| SC | AdamW | +5.43 / +.70 | +6.93 / +.90 | +.33 / +.55 | +.14 / +.60 | +3.64 / +.75 |
+| SC | Muon | +2.78 / +.35 | +5.45 / +.87 | +.09 / +.42 | +.04 / +.23 | +.10 / +.04 |
+| WT | AdamW | +3.19 / +.69 | +2.57 / +.74 | +.17 / +.55 | +.05 / +.77 | +1.05 / +.88 |
+| WT | Muon | +.59 / +.16 | +3.05 / +.87 | +.07 / +.75 | −.01 / −.29 | −.16 / −.40 |
+
+**Matched learning (ℓ₀ = 1.50 SC / .25 WT):**
+
+| Dataset | PT | Displacement (pp) | Mean adjacent (pp) | Adjacent / 100 steps | MaxVio | Load TV (pp) |
+|---|---|---:|---:|---:|---:|---:|
+| SC | AdamW | +5.37 / +.86 | +5.51 / +.93 | −.12 / −.29 | +.17 / +.83 | +3.95 / +.91 |
+| SC | Muon | +5.90 / +.83 | +7.80 / +.99 | +.03 / +.69 | +.04 / +.40 | +.49 / +.28 |
+| WT | AdamW | +4.05 / +.85 | +3.52 / +.97 | +.28 / +.98 | +.07 / +.85 | +1.29 / +.97 |
+| WT | Muon | +1.96 / +.74 | +3.99 / +.97 | −.03 / −.50 | −.01 / −.52 | −.07 / −.26 |
+
+pp = percentage points (applied only to bounded fractions). At equal steps, mean adjacent disagreement increases in 159/180 paired sparse base means, with the same count after time normalization. At matched learning, it increases in all 36/36 paired base means, but only 22/36 for the time-normalized statistic; eight SC and six WT pairs reverse sign. This is possible because optimizer arms reach the minimum F at different endpoint horizon brackets. In contrast, displacement rises in 34/36 matched-learning pairs. MaxVio and load TV show much clearer increases for the switch from AdamW than the reverse switch, especially on WT. This is evidence of an asymmetric optimizer-dependent effect, not a universal worsening of balance.
+
+The direct paired contrast figure below complements the absolute horizon curves: zero means no mismatch effect, and each point compares switch versus match at the common learning threshold within a sparsity. It reveals where the pooled summaries conceal a reversal or a small effect. Error bars are SDs of the three paired base-level differences; E1 is identically zero and omitted.
+
+![Matched endpoint-learning router effects, switch minus match by sparsity](../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_router_contrasts.png)
+
+[Endpoint-run diagnostic values](../results/router_mechanism/replicated/horizon-diagnostics/run_horizon_metrics.csv) · [all 160 horizon means and SDs](../results/router_mechanism/replicated/horizon-diagnostics/horizon_summary.csv) · [paired base differences](../results/router_mechanism/replicated/horizon-diagnostics/paired_base_differences.csv) · [E-specific contrasts and exact three-base sign tests](../results/router_mechanism/replicated/horizon-diagnostics/paired_contrasts.csv) · [pooled descriptive correlations](../results/router_mechanism/replicated/horizon-diagnostics/contrast_overview.csv) · [matched-minimum diagnostic values](../results/router_mechanism/replicated/horizon-diagnostics/run_matched_learning_metrics.csv).
 
 At the matched endpoint minima, all six sparse optimizer-switch cells in each dataset have increased D₀ displacement, and 17/18 paired base means per dataset are positive; MaxVio increases in 15/18 SC and 11/18 WT base means. Even when WT E4 Muon-base forgets less, displacement rises. In the E16 Muon-base arms the mean increase is tiny (+.8/+.4 percentage points on SC/WT).
 
@@ -138,6 +216,8 @@ Mean ± SD of three base-block Spearman correlations, calculated within base ove
 | D₀ metric | SC F | SC ΔF | WT F | WT ΔF |
 |---|---:|---:|---:|---:|
 | Base displacement | .543±.169 | .829±.099 | .380±.269 | .657±.099 |
+| Mean adjacent disagreement | .776±.049 | .429±.375 | .653±.168 | .619±.066 |
+| Time-normalized adjacent disagreement | −.219±.172 | .048±.436 | .506±.096 | .600±.000 |
 | MaxVio | .212±.150 | .143±.057 | .219±.192 | .371±.198 |
 | Marginal load TV | .273±.225 | .181±.231 | .319±.196 | .333±.132 |
 | Churn | .655±.157 | .695±.132 | .382±.250 | .562±.144 |
@@ -146,7 +226,7 @@ Mean ± SD of three base-block Spearman correlations, calculated within base ove
 | Cumulative training-load CV | −.317±.087 | .086±.206 | −.040±.099 | −.238±.165 |
 | Expert movement, base-weighted | .091±.183 | .067±.087 | .350±.128 | .714±.000 |
 
-The data favor assignment disruption as a **correlate**, not causal identification. Per-layer instability and MaxVio are heterogeneous: median of layer-specific mean ρ for SC paired ΔF is .429 vs .010, WT .543 vs .352. The per-layer scatter plots requested in the spec are in the [layer, token and expert supplement](replicated_router_token_expert.md), with all 1,680 per-layer correlations for endpoint and within-run minima and exact seed SDs.
+The data favor assignment disruption as a **correlate**, not causal identification. The new whole-run adjacent statistic has strong unadjusted absolute-F rank associations, but on SC these disappear or reverse after time normalization; the SC paired ΔF correlation is also near zero for the normalized statistic. The whole-run averages in this table are interpolated at the same matched-minimum brackets; they are not equivalent to the controlled checkpoint-increment regressions below. [All five updated fixed-learning correlations and base-level values](../results/router_mechanism/replicated/horizon-diagnostics/matched_forgetting_correlations.csv). Per-layer instability and MaxVio are heterogeneous: median of layer-specific mean ρ for SC paired ΔF is .429 vs .010, WT .543 vs .352. The per-layer scatter plots requested in the spec are in the [layer, token and expert supplement](replicated_router_token_expert.md), with all 1,680 per-layer correlations for endpoint and within-run minima and exact seed SDs.
 
 ![Per-layer Spearman associations](../results/router_mechanism/replicated/layers/layer_spearman.png)
 
@@ -178,16 +258,30 @@ Token-weighted displacement is strongly associated with forgetting of the same d
 
 ## 3. Causal intervention: replay
 
+**Question 3. Can restoring the pretrained routes causally reverse forgetting, and how much of the observed forgetting is accounted for by routing?**
+
 For each actual fitted state, force the base model's hard expert choices on identical D₀ prefixes, hold current weights fixed and retain current soft gates. R = natural loss − replay loss and W = replay loss − base loss, so F=R+W. R is a signed causal effect of the implemented intervention at that state, not an estimate of a training-time router freeze, balance intervention, or causal mediation of optimizer mismatch. Reverse-order replay at pretrained weights can allocate route/weight interaction differently.
 
-| Dataset | E | A→A R | A→M R | M→A R | M→M R |
-|---|---:|---:|---:|---:|---:|
-| SC | 4 | .0397 ± .0024 | .0450 ± .0020 | .1241 ± .0042 | .0500 ± .0076 |
-| SC | 8 | .0394 ± .0019 | .0459 ± .0023 | **−.1681 ± .4629** | .0518 ± .0106 |
-| SC | 16 | .0211 ± .0216 | .0106 ± .0542 | .0758 ± .0031 | .0604 ± .0036 |
-| WT | 4 | .0078 ± .0011 | .0084 ± .0007 | .0138 ± .0013 | .0061 ± .0003 |
-| WT | 8 | .0099 ± .0027 | .0104 ± .0017 | .0190 ± .0068 | .0067 ± .0025 |
-| WT | 16 | **−.0099 ± .0350** | .0032 ± .0219 | .0153 ± .0006 | .0084 ± .0002 |
+### Routing-accounted share χ₁ at matched learning
+
+Define χ₁ = R/F. Use the same seed-specific minimum-F endpoint brackets as Q1, then average R and F over three FT seeds within each pretrained base and take their ratio. Each point below is one of the three independent pretrained bases; the colored horizontal bar is the ratio of cell-mean R to cell-mean F, not the unweighted mean of ratios. A scatter plot preserves the actual three independent observations better than quartiles from a boxplot. Filled marks/solid bars denote matching, open marks/dashed bars mismatch; shapes identify base seed. Negative χ₁ means restoring the base hard routes worsens loss. There is no clipping to [0, 100%]: this is a signed decomposition, not a nonnegative mediation fraction.
+
+![SC routing-accounted share χ₁ at matched learning](../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_starcoderdata.png)
+
+![WT routing-accounted share χ₁ at matched learning](../results/router_mechanism/replicated/horizon-diagnostics/chi1_matched_learning_wikitext103.png)
+
+At the base level χ₁ ranges from −68.4% to +14.0% on SC and −22.8% to +9.8% on WT. Almost all positive individual shares are small; all E1 shares are exactly zero. A single base can produce a large negative share, so averaging across bases can hide important heterogeneity.
+
+| Dataset | PT | Mean switch-minus-match χ₁ (pp, sparse E) | Positive paired bases (of 9) |
+|---|---|---:|---:|
+| SC | AdamW | −.96 | 2 |
+| SC | Muon | −5.55 | 8 |
+| WT | AdamW | +1.64 | 5 |
+| WT | Muon | +3.67 | 9 |
+
+Equal-weight mean over three sparse architectures × three pretrained bases, after forming the base-specific ratios. The SC Muon-base mean is negative despite eight positive pairs because of the severe E8 seed43 outlier. WT Muon-base switching consistently increases the routing-accounted share; the AdamW-base pattern is less consistent. Thus mismatch does not universally increase χ₁, even though it mostly increases route displacement.
+
+[Exact base shares and components](../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_base_means.csv) · [cell ratios and summary statistics](../results/router_mechanism/replicated/horizon-diagnostics/matched_learning_summary.csv) · [switch-minus-match share contrasts](../results/router_mechanism/replicated/horizon-diagnostics/paired_contrasts.csv). The original absolute R (nats/token) table remains available in the [model-level report](replicated_router_model_evidence.md#causal-replay-signed-decomposition).
 
 Dense E1: all R exactly zero. In 22/24 sparse cells the mean is positive, but variation across bases matters; conditional interval significance is not independent-model significance. For SC E8 M→A, base-specific R = +.1026, −.7026, +.0957; it is seed 43's 960-step mean R = −1.1779 over its three FT seeds that makes the 240–960 interpolated minimum adverse. Reverse-order R₀ (changing hard routes at pretrained rather than fine-tuned weights) is +.8915 at that matched seed43 minimum, illustrating order dependence. At actual 1920/3200 endpoints the E8 M→A switch reduces R relative to M→M across all three bases, as the earlier [saved-state replay analysis](router_mechanism_evidence.md#what-route-replay-establishes-causally) showed. WT E16 A→A is driven negative by seed44 (base R +.0123,+.0082,−.0502). The ratio of cell-mean R to cell-mean F ranges from approximately −17.7% to +13.1% on SC and −4.8% to +7.8% on WT; a small positive share does not make routing necessary for mismatch. [Full F/R/W cells and seed statistics](../results/router_mechanism/replicated/matched-router/matched_router_cells.csv), [all exact minimum brackets including reverse-order](../results/router_mechanism/replicated/model/matched_learning_minima.csv), [joint resampled conditional intervals](replicated_within_run_and_replay.md).
 

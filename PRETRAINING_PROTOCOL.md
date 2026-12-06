@@ -463,3 +463,17 @@ long-horizon and pretrained-seed cohorts as they complete. No new interventions
 or training runs beyond the previously approved continuation are authorized.
 
 **2026-12-03, selected-LR replication allocation only.** Harry approved transferring the untouched E16 WikiText seed44 wave to Nazar (60 endpoint branches, 13 grouped jobs, two base checkpoints, four optimizer pairs, five horizons, FT seeds 1–3). Scientific protocol and training pin 19e70f1 unchanged; use actual HGO checkpoint pins and exact seed42 selections. E16 HGO seed43 retains its 13 existing jobs; coordinator b5f2654 waits for the disjoint external results rather than resubmitting. See HANDOFF and LOG_CHANGES for scheduler IDs and provenance.
+
+### Router horizon and replay-share presentation (2026-12-06)
+
+Harry approved both the unweighted mean D₀ adjacent disagreement over measured
+FT intervals (excluding base→first) and the observation-limited per-step rate
+Σ Aᵢ / Σ Δtᵢ, reported per 100 steps. The latter cannot observe reversals between
+measurements. Use independently decayed, selected-LR horizon endpoints for
+displacement, MaxVio and load TV to the base. Contrast switch minus match within
+pretrained optimizer, E and paired seeds at matched steps and at the previously
+agreed endpoint minimum-F thresholds (SC 1.50, WT .25), interpolating the
+whole-run adjacent summaries of the endpoint brackets in the latter.
+Report χ₁ as the signed ratio of FT-seed-averaged replay R to F within each
+pretraining base at those same endpoint minima, with all three base points
+shown. No new training or forward-pass interventions are authorized or needed.

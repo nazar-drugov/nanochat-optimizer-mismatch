@@ -40,6 +40,13 @@ authors, not a single-agent project.
   which reflects his intent. Continue asking focused, substantive questions
   until confident the scientific intent and implementation details are settled;
   do not mistake a convenient interpretation for the intended one.
+- Optimize for Harry's underlying scientific intent, rather than mechanically
+  fulfilling a suggested plot or analysis recipe. Proactively suggest additional
+  or alternative visualizations and analysis methods when they could answer the
+  scientific question better; explain **why** each would help, what it estimates,
+  and its limitations, in enough context for Harry to decide. If the requested
+  approach best answers the question, implement it as described. Seek agreement
+  before materially changing the scientific design or estimand.
 
 ## Execute agreed plans to completion
 
