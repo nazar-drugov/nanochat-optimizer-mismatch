@@ -68,6 +68,26 @@ def caption_figures(tokens, md):
     return result
 
 
+def extract_table_captions(tokens):
+    """Read standalone 'Table: …' paragraphs immediately before tables.
+
+    Their text becomes the HTML caption rather than a duplicate paragraph.
+    Uncaptioned tables retain their number; other Markdown prose is unchanged.
+    """
+    result, captions = [], []
+    for token in tokens:
+        if token.type == 'table_open':
+            caption = ''
+            if (len(result) >= 3 and result[-3].type == 'paragraph_open'
+                    and result[-2].type == 'inline' and result[-1].type == 'paragraph_close'
+                    and result[-2].content.startswith('Table: ')):
+                caption = result[-2].content[len('Table: '):].strip()
+                del result[-3:]
+            captions.append(caption)
+        result.append(token)
+    return result, captions
+
+
 def render(text, markdown_name, *, number_figures=None, number_tables=None):
     md = MarkdownIt('commonmark', options_update={'html': False}).enable('table')
     tokens = md.parse(text)
@@ -96,17 +116,22 @@ def render(text, markdown_name, *, number_figures=None, number_tables=None):
         number_figures = markdown_name == 'replicated_router_mechanism_evidence.md'
     if number_figures:
         tokens = caption_figures(tokens, md)
-    body = md.renderer.render(tokens, md.options, {})
     if number_tables is None:
         number_tables = markdown_name == 'replicated_router_mechanism_evidence.md'
+    captions = []
+    if number_tables:
+        tokens, captions = extract_table_captions(tokens)
+    body = md.renderer.render(tokens, md.options, {})
     table_number = 0
 
     def open_table(_match):
         nonlocal table_number
         table_number += 1
         if number_tables:
+            caption = captions[table_number-1]
+            detail = f' {html.escape(caption)}' if caption else ''
             return (f'<div class="table-wrap"><table id="table-{table_number}">'
-                    f'<caption><strong>Table {table_number}.</strong></caption>')
+                    f'<caption><strong>Table {table_number}.</strong>{detail}</caption>')
         return '<div class="table-wrap"><table>'
 
     body = re.sub(r'<table>', open_table, body).replace('</table>', '</table></div>')

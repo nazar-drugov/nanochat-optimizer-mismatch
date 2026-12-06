@@ -33,7 +33,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <div class="eyebrow">Optimizer mismatch study · evidence report</div>
 <h1 id="optimizer-mismatch-router-instability-and-forgetting-full-replicated-study">Optimizer mismatch, router instability, and forgetting — full replicated study</h1><nav aria-label="Report contents"><strong>In this report</strong><ol><li><a href="#design-and-evidence-coverage">Design and evidence coverage</a></li><li><a href="#1-learning-forgetting-trade-off">1. Learning–forgetting trade-off</a></li><li><a href="#2-stability-balance-and-forgetting">2. Stability, balance, and forgetting</a></li><li><a href="#3-causal-intervention-replay">3. Causal intervention: replay</a></li><li><a href="#evidence-index">Evidence index</a></li></ol></nav>
 <p><strong>Final verified evidence, December 5, 2026.</strong> This report answers the three questions in <a href="../docs/report.tex">the experiment specification</a> using all trained cohorts and verified saved-data analyses, including the complete conditional document statistics. All training and all sixteen planned analysis tasks have completed successfully after recovery of one document-statistics preflight failure.</p>
-<div class="table-wrap"><table id="table-1"><caption><strong>Table 1.</strong></caption>
+<div class="table-wrap"><table id="table-1"><caption><strong>Table 1.</strong> Study conclusions: rows are the three scientific questions; the second column summarizes the full-cohort evidence.</caption>
 <thead>
 <tr>
 <th>Scientific question</th>
@@ -68,7 +68,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <h3 id="starcoderdata-1-5">StarCoderData — ℓ₀=1.5</h3>
 <p>Common learning support [1.4136, 1.7039]. Rows: pretraining optimizer. Columns: FT optimizer.</p>
 <p><strong>E=1</strong></p>
-<div class="table-wrap"><table id="table-2"><caption><strong>Table 2.</strong></caption>
+<div class="table-wrap"><table id="table-2"><caption><strong>Table 2.</strong> StarCoderData, E=1: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=1.50 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -90,7 +90,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tbody>
 </table></div>
 <p><strong>E=4</strong></p>
-<div class="table-wrap"><table id="table-3"><caption><strong>Table 3.</strong></caption>
+<div class="table-wrap"><table id="table-3"><caption><strong>Table 3.</strong> StarCoderData, E=4: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=1.50 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -112,7 +112,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tbody>
 </table></div>
 <p><strong>E=8</strong></p>
-<div class="table-wrap"><table id="table-4"><caption><strong>Table 4.</strong></caption>
+<div class="table-wrap"><table id="table-4"><caption><strong>Table 4.</strong> StarCoderData, E=8: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=1.50 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tbody>
 </table></div>
 <p><strong>E=16</strong></p>
-<div class="table-wrap"><table id="table-5"><caption><strong>Table 5.</strong></caption>
+<div class="table-wrap"><table id="table-5"><caption><strong>Table 5.</strong> StarCoderData, E=16: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=1.50 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -162,7 +162,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <h3 id="wikitext-103-0-25">WikiText-103 — ℓ₀=0.25</h3>
 <p>Common learning support [0.1728, 0.3679]. Rows: pretraining optimizer. Columns: FT optimizer.</p>
 <p><strong>E=1</strong></p>
-<div class="table-wrap"><table id="table-6"><caption><strong>Table 6.</strong></caption>
+<div class="table-wrap"><table id="table-6"><caption><strong>Table 6.</strong> WikiText-103, E=1: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=0.25 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -184,7 +184,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tbody>
 </table></div>
 <p><strong>E=4</strong></p>
-<div class="table-wrap"><table id="table-7"><caption><strong>Table 7.</strong></caption>
+<div class="table-wrap"><table id="table-7"><caption><strong>Table 7.</strong> WikiText-103, E=4: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=0.25 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -206,7 +206,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tbody>
 </table></div>
 <p><strong>E=8</strong></p>
-<div class="table-wrap"><table id="table-8"><caption><strong>Table 8.</strong></caption>
+<div class="table-wrap"><table id="table-8"><caption><strong>Table 8.</strong> WikiText-103, E=8: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=0.25 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -228,7 +228,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tbody>
 </table></div>
 <p><strong>E=16</strong></p>
-<div class="table-wrap"><table id="table-9"><caption><strong>Table 9.</strong></caption>
+<div class="table-wrap"><table id="table-9"><caption><strong>Table 9.</strong> WikiText-103, E=16: minimum endpoint forgetting F(ℓ₀) subject to L ≥ ℓ₀=0.25 (nats/token). Rows are pretraining optimizers and columns fine-tuning optimizers; cells are mean ± SD across three pretrained-seed means (three FT seeds each).</caption>
 <thead>
 <tr>
 <th>PT ↓ / FT →</th>
@@ -262,7 +262,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <p>The four figures below compare the final states of independently LR-selected and decayed runs at each of the five horizons, not intermediate states within a single run. Each point aggregates nine fine-tunes (three FT seeds for each of three pretrained bases); error bars are sample SD across the three base means. The horizontal axis is logarithmic in optimizer steps. Higher learning is better; lower forgetting is better.</p>
 <p><strong>Muon is generally the better learning optimizer at equal step counts, irrespective of pretraining optimizer.</strong> With AdamW-pretrained models, switching to Muon improves final learning in all 20 SC cells and 16/20 WT cells; with Muon-pretrained models, matching Muon improves learning in all 20 cells on both datasets. This is also true for the dense control. On WT the advantage shrinks at long horizons, with AdamW-pretrained E4/E8 reversing at 3,200 steps and E16 reversing at both 1,920 and 3,200 steps. At E8's original longest horizon, Muon FT adds .0254/.0592 nats/token of learning on SC (AdamW/Muon bases) and .0173/.0550 on WT.</p>
 <p>Same-step forgetting is less consistent. The counts below compare cell means within each pretrained optimizer, across four architectures and five horizons per dataset. These are descriptive counts, not independent significance tests.</p>
-<div class="table-wrap"><table id="table-10"><caption><strong>Table 10.</strong></caption>
+<div class="table-wrap"><table id="table-10"><caption><strong>Table 10.</strong> Matched-step optimizer comparisons. Rows identify dataset and pretraining optimizer; columns count how many of 20 sparsity–horizon configurations favor Muon learning or show increased forgetting under mismatch, respectively.</caption>
 <thead>
 <tr>
 <th>Dataset</th>
@@ -348,7 +348,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </figure>
 <h4 id="how-long-is-each-adjacent-instability-interval">How long is each adjacent-instability interval?</h4>
 <p>An interval is the gap between two consecutive saved checkpoints, <strong>not a fixed number of steps</strong>. Checkpoints are roughly log-spaced, so gaps widen through training and then shorten near the end. The schedule depends only on run length: every E, optimizer pair, LR and seed uses the same one, and StarCoderData and WikiText share it at equal lengths. One step is 65,536 training tokens.</p>
-<div class="table-wrap"><table id="table-11"><caption><strong>Table 11.</strong></caption>
+<div class="table-wrap"><table id="table-11"><caption><strong>Table 11.</strong> Checkpoint schedules by run length. Columns give dataset coverage, training token budget, checkpoint steps, adjacent gaps used, number of gaps and mean gap in optimizer steps; the base-to-first gap is excluded.</caption>
 <thead>
 <tr>
 <th style="text-align:right">Run length (steps)</th>
@@ -444,7 +444,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <figcaption><strong>Figure 17.</strong> WT endpoint load TV versus horizon</figcaption>
 </figure>
 <p><strong>Why both adjacent-instability normalizations matter.</strong> Interval lengths vary substantially with the chosen training horizon. The exact intervals are in <a href="#how-long-is-each-adjacent-instability-interval">the table above the adjacent-instability figures</a>. The following averages pool the sparse E, all optimizer settings and all seed pairs equally:</p>
-<div class="table-wrap"><table id="table-12"><caption><strong>Table 12.</strong></caption>
+<div class="table-wrap"><table id="table-12"><caption><strong>Table 12.</strong> Adjacent routing disagreement by dataset and horizon, averaged equally over sparse architectures, optimizer settings and seeds. Columns report mean checkpoint spacing, the mean changed fraction per interval and observed disagreements per 100 optimizer steps.</caption>
 <thead>
 <tr>
 <th>Dataset</th>
@@ -532,7 +532,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <p>An arbitrary numeric encoding of the four optimizer settings has no scientific meaning. Instead, within each pretrained optimizer, E, horizon, and base, let Δm be the FT-seed-averaged switch-minus-match difference in router metric m. This compares the two FT optimizers under their separately selected LRs, not a pure optimizer intervention holding LR fixed. Compare both at <strong>equal steps</strong> and at <strong>a common learning threshold</strong>: in the latter, apply each seed's already-verified minimum-F endpoint interpolation weights to the diagnostic, including the whole-run adjacent summaries of the bracket endpoints. A minimum can lie above ℓ₀, so the latter is not necessarily an exactly equal realized L comparison. These are interpolated diagnostic values, not measurements of a hypothetical intermediate model or a full trajectory truncated at ℓ₀.</p>
 <p>The tables show <strong>mean Δ / paired-centered correlation r</strong>. Here r is the Pearson correlation with the binary mismatch indicator after centering each matched/switch pair separately; equivalently r = mean(Δm) / √mean(Δm²). Positive means association with increased instability/imbalance, not correlation with a numerical optimizer label. Each direction has 45 sparse base × E × horizon pairs at equal steps and nine sparse base × E pairs at matched learning; the pooled summaries weight these design cells equally and exclude E1. These are descriptive associations, not pooled significance tests. The underlying pretraining models are reused across horizons, and only three independent base replicates support each E-specific contrast. A factorial PT × FT interaction can summarize symmetric mismatch effects, but the directional contrasts below preserve optimizer asymmetry and reversals.</p>
 <p><strong>Equal steps (five independently decayed horizons):</strong></p>
-<div class="table-wrap"><table id="table-13"><caption><strong>Table 13.</strong></caption>
+<div class="table-wrap"><table id="table-13"><caption><strong>Table 13.</strong> Matched-step optimizer effects on D₀ routing. Rows are dataset and pretrained optimizer; each metric column gives mean switch-minus-match difference / paired-centered correlation with mismatch, over 45 sparse base–architecture–horizon pairs.</caption>
 <thead>
 <tr>
 <th>Dataset</th>
@@ -584,7 +584,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tbody>
 </table></div>
 <p><strong>Matched learning (ℓ₀ = 1.50 SC / .25 WT):</strong></p>
-<div class="table-wrap"><table id="table-14"><caption><strong>Table 14.</strong></caption>
+<div class="table-wrap"><table id="table-14"><caption><strong>Table 14.</strong> Matched-learning optimizer effects on D₀ routing at ℓ₀=1.50 (SC) and 0.25 (WT). Rows are dataset and pretrained optimizer; each metric column gives mean switch-minus-match difference / paired-centered correlation, over nine sparse base–architecture pairs.</caption>
 <thead>
 <tr>
 <th>Dataset</th>
@@ -645,7 +645,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <p>At the matched endpoint minima, all six sparse optimizer-switch cells in each dataset have increased D₀ displacement, and 17/18 paired base means per dataset are positive; MaxVio increases in 15/18 SC and 11/18 WT base means. Even when WT E4 Muon-base forgets less, displacement rises. In the E16 Muon-base arms the mean increase is tiny (+.8/+.4 percentage points on SC/WT).</p>
 <h3 id="cross-condition-correlations-at-fixed-learning">Cross-condition correlations at fixed learning</h3>
 <p>Mean ± SD of three base-block Spearman correlations, calculated within base over 12 sparse optimizer/sparsity cell means for absolute F or six paired differences for ΔF:</p>
-<div class="table-wrap"><table id="table-15"><caption><strong>Table 15.</strong></caption>
+<div class="table-wrap"><table id="table-15"><caption><strong>Table 15.</strong> Matched-learning rank associations with forgetting. Rows are D₀ router diagnostics; columns separate datasets and absolute F versus paired mismatch ΔF. Cells report mean ± sample SD of Spearman correlations across three base-seed blocks.</caption>
 <thead>
 <tr>
 <th>D₀ metric</th>
@@ -743,7 +743,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <p>At SC960/WT720 all sparse cells have complete hard-route data. Mismatch increases multi-layer displacement and terminal adjacent-any-layer flips in 12/18 paired SC and 18/18 WT base means, but F rises in only 9/18 and 14/18 respectively at equal steps. Muon FT has lower cumulative training load CV than AdamW FT in 258/270 SC and 190/270 WT base/FT seed/horizon pairs. Those pairs share model and prefix structure; do not treat them as independent tests. <a href="replicated_router_model_evidence.md">Full model report</a> · <a href="../results/router_mechanism/replicated/interval-export.csv.gz">Exact all-checkpoint adjacent flips</a> · <a href="replicated_router_token_expert.md">Token/expert metrics</a>.</p>
 <h3 id="conditional-document-level-evidence">Conditional document-level evidence</h3>
 <p>The full-cohort analysis removes document and checkpoint fixed effects and uses 10,000 shared document-cluster multiplier draws, conditional on the trained model states. There are 1,367 scored D₀ documents. Median F slope per .1 of displacement, with positive design × base coefficients in parentheses:</p>
-<div class="table-wrap"><table id="table-16"><caption><strong>Table 16.</strong></caption>
+<div class="table-wrap"><table id="table-16"><caption><strong>Table 16.</strong> Conditional document-level displacement–forgetting associations. Rows are comparison types; columns separate datasets and document weighting schemes. Cells give median F slope per 0.1 displacement, with positive design–base coefficients out of total fits in parentheses.</caption>
 <thead>
 <tr>
 <th>Comparison</th>
@@ -797,7 +797,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 <figcaption><strong>Figure 23.</strong> WT routing-accounted share χ₁ at matched learning</figcaption>
 </figure>
 <p>At the base level χ₁ ranges from −68.4% to +14.0% on SC and −22.8% to +9.8% on WT. Almost all positive individual shares are small; all E1 shares are exactly zero. A single base can produce a large negative share, so averaging across bases can hide important heterogeneity.</p>
-<div class="table-wrap"><table id="table-17"><caption><strong>Table 17.</strong></caption>
+<div class="table-wrap"><table id="table-17"><caption><strong>Table 17.</strong> Matched-learning replay shares by dataset and pretrained optimizer. Columns give mean switch-minus-match χ₁ in percentage points and the number of positive differences among nine sparse architecture–base pairs.</caption>
 <thead>
 <tr>
 <th>Dataset</th>

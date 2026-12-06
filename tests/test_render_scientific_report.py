@@ -40,3 +40,18 @@ def test_main_report_table_numbers_independent_of_figures():
                 f'<caption><strong>Table {n}.</strong></caption>') in out
     assert '<figcaption><strong>Figure 1.</strong> Plot</figcaption>' in out
     assert '<td>3</td>' in out
+
+
+def test_explicit_table_captions_escaped_and_not_duplicated():
+    text = ('# Study\n\nTable: Rows A & B; columns C < D.\n\n'
+            '| a | b |\n|---|---|\n| 1 | 2 |\n\n'
+            'Table: Unrelated prose.\n\nNext paragraph.\n\n'
+            '| c | d |\n|---|---|\n| 3 | 4 |\n')
+    out = render(text, 'replicated_router_mechanism_evidence.md')
+    assert '<caption><strong>Table 1.</strong> Rows A &amp; B; columns C &lt; D.</caption>' in out
+    assert 'Table: Rows A' not in out
+    assert '<p>Table: Unrelated prose.</p>' in out
+    assert '<caption><strong>Table 2.</strong></caption>' in out
+    other = render(text, 'other.md')
+    assert '<p>Table: Rows A &amp; B; columns C &lt; D.</p>' in other
+    assert '<caption>' not in other
