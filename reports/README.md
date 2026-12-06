@@ -6,6 +6,8 @@
 
 **Significance, effect sizes and open questions behind the paper's claims:** [claim_statistics.md](claim_statistics.md) ([HTML](claim_statistics.html)).
 
+**How much each expert's weights change, and what that means for route replay:** [expert_weight_change.md](expert_weight_change.md) ([HTML](expert_weight_change.html)).
+
 ## Q1. Does optimizer mismatch increase forgetting at a fixed amount of learning?
 
 [Read Q1 in the consolidated report](replicated_router_mechanism_evidence.html#1-learning-forgetting-trade-off) · [Complete replicated endpoints](replicated_endpoint_evidence.md) ([HTML](replicated_endpoint_evidence.html)) · [Within-run minima and conditional replay](replicated_within_run_and_replay.md) ([HTML](replicated_within_run_and_replay.html)).

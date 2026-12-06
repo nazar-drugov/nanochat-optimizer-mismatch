@@ -1,0 +1,9 @@
+{
+  "source": {
+    ".codex/replicated-mechanism-output/selected-meta/states.csv": "991e3c6035f8ed6b35383507ef04b4a2f3f698a3b7c8a3df99dcea0dcbbf2406",
+    ".codex/replicated-mechanism-output/combined/router_experts.csv.gz": "43fcd511b15ad3bed1c25f68c0663a66312902afbaeb07d432e3e94d7fa16037"
+  },
+  "recorded_in": "results/router_mechanism/replicated/token_expert_provenance.json",
+  "n_runs": 1440,
+  "n_rows": 104400
+}

@@ -8,6 +8,8 @@ base. "Gap" is mismatched minus matched at the matched-learning target.
 * percentage_gaps.csv: mean gap as a share of mean matched forgetting.
 * correlation_tests.csv: permutation p-values for the seed-averaged Spearman
   correlations, shuffling conditions jointly across pretraining seeds.
+* target_sensitivity.csv, target_sensitivity_by_setting.csv: the forgetting gap and its sign test at every
+  learning target l0 that all runs within one epoch cover.
 * absolute_frontier.csv: lowest D0 loss at a given D1 loss, for each optimizer pair.
 
 These tests were chosen after seeing the results and are not corrected for
@@ -20,7 +22,7 @@ import csv
 import itertools
 from collections import defaultdict
 from pathlib import Path
-from statistics import mean
+from statistics import mean, stdev
 
 import numpy as np
 
@@ -35,6 +37,9 @@ PAIRS = tuple(itertools.product(OPTIMIZERS, repeat=2))
 METRICS = ("displacement", "maxvio", "load_tv")
 ONE_EPOCH = {"starcoderdata": 3200, "wikitext103": 720}  # longest run within one pass over the data
 OTHER = {"adamw": "muon", "muon": "adamw"}
+TARGET = {"starcoderdata": 1.5, "wikitext103": .25}  # the paper's learning targets
+TABLE_TARGETS = {"starcoderdata": (1.42, 1.5, 1.55, 1.6, 1.65, 1.7),
+                 "wikitext103": (.175, .2, .225, .25, .275, .3, .32)}
 
 
 def read(path):
@@ -134,6 +139,35 @@ def lowest_d0(curve, target):
     return min(found)
 
 
+def target_sensitivity(rows, grid=101):
+    """Gap in F against the learning target; returns (pooled sign tests, per-setting gaps)."""
+    curves = defaultdict(list)
+    for r in rows:
+        if int(r["steps"]) <= ONE_EPOCH[r["dataset"]]:
+            key = (r["dataset"], int(r["n_experts"]), r["pretrain_optimizer"], r["ft_optimizer"],
+                   int(r["base_seed"]), int(r["ft_seed"]))
+            # Negated learning turns "learning >= l0" into the "<= target" form of lowest_d0.
+            curves[key].append((int(r["steps"]), -float(r["learning"]), float(r["forgetting"])))
+    pooled, settings = [], []
+    for d in DATASETS:
+        learning = [[-x for _, x, _ in c] for k, c in curves.items() if k[0] == d]
+        lo, hi = max(map(min, learning)), min(map(max, learning))
+        if not all(lo <= t <= hi for t in (TARGET[d], *TABLE_TARGETS[d])):
+            raise ValueError(f"a reported target is outside the common learning range of {d}")
+        for target in sorted({*np.linspace(lo, hi, grid).tolist(), *TABLE_TARGETS[d]}):
+            everything = []
+            for pre, e in itertools.product(OPTIMIZERS, EXPERTS):
+                gaps = [mean(lowest_d0(curves[d, e, pre, OTHER[pre], b, s], -target)
+                             - lowest_d0(curves[d, e, pre, pre, b, s], -target) for s in FT_SEEDS) for b in BASES]
+                everything += gaps
+                settings.append(dict(dataset=d, target=target, pretrain_optimizer=pre, n_experts=e, gap=mean(gaps),
+                                     sd=stdev(gaps), positive=sum(g > 0 for g in gaps)))
+            up, down = sum(g > 0 for g in everything), sum(g < 0 for g in everything)
+            pooled.append(dict(dataset=d, target=target, in_table=target in TABLE_TARGETS[d], positive=up,
+                               n=len(everything), p_two_sided=exact_sign_test(up, down)))
+    return pooled, settings
+
+
 def absolute_frontier(rows, one_epoch, n_targets=5):
     curves = defaultdict(list)
     for r in rows:
@@ -171,6 +205,9 @@ def main():
     write(a.out / "sign_tests.csv", sign_tests(values))
     write(a.out / "percentage_gaps.csv", percentage_gaps(values))
     write(a.out / "correlation_tests.csv", correlation_tests(values))
+    pooled, settings = target_sensitivity(endpoints)
+    write(a.out / "target_sensitivity.csv", pooled)
+    write(a.out / "target_sensitivity_by_setting.csv", settings)
     write(a.out / "absolute_frontier.csv", [*absolute_frontier(endpoints, False), *absolute_frontier(endpoints, True)])
 
 

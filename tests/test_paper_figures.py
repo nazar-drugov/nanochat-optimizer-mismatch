@@ -72,6 +72,20 @@ def test_matched_wikitext_values_do_not_use_the_omitted_runs():
             assert max(int(r["left_horizon"]), int(r["right_horizon"])) <= 720
 
 
+def test_target_table_counts_p_values_and_bold_target():
+    tex = pf.target_table(pf.read(pf.CLAIMS / "target_sensitivity.csv"))
+    rows = [line for line in tex.splitlines() if "/24" in line]
+    assert len(rows) == 7
+    assert rows[1].startswith(r"\textbf{1.50} & 24/24 & $1\times10^{-7}$") and r"\textbf{0.250} & 21/24" in rows[3]
+    assert [pf.p_value(p) for p in (.0226, .307, .0636)] == ["0.023", "0.31", "0.064"]
+
+
+def test_expert_change_table_stays_within_one_epoch():
+    tex = pf.expert_change_table(pf.read(pf.EXPERT_CHANGE / "summary.csv"))
+    rows = [line for line in tex.splitlines() if r"\%" in line]
+    assert [line.split("&")[1].strip() for line in rows] == ["60", "240", "960", "1,920", "3,200", "60", "240", "720"]
+
+
 def test_negative_estimates_keep_their_sign():
     assert pf.estimate(-.0112, .0194, 3).startswith("$-$0.011")
 
@@ -79,7 +93,8 @@ def test_negative_estimates_keep_their_sign():
 def test_all_outputs_are_written(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["paper_figures", "--out", str(tmp_path)])
     pf.main()
-    figures = ("q1_tradeoff", "appendix_tradeoff_all_lengths", "q1_mismatch_gap", "q2_router_effects", "q3_replay")
+    figures = ("q1_tradeoff", "appendix_tradeoff_all_lengths", "appendix_gap_by_target", "q1_mismatch_gap", "q2_router_effects", "q3_replay")
     expected = {f"{n}.{s}" for n in figures for s in ("pdf", "png")}
-    expected |= {"q1_forgetting_table.tex", "q2_router_correlation_table.tex"}
+    expected |= {f"{n}.tex" for n in ("q1_forgetting_table", "q2_router_correlation_table", "appendix_target_table",
+                                      "appendix_expert_change_table")}
     assert {f.name for f in tmp_path.iterdir()} == expected

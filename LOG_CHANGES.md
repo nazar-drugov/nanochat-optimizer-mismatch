@@ -864,3 +864,13 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   run-length explanation for per-step instability, and an absolute-loss
   comparison of optimizer pairs. New `scripts/claim_statistics.py` (6 tests)
   writes `results/claim_statistics/`. Exploratory, saved data only.
+
+- 2026-12-06: added the expert weight-change study (`scripts/expert_weight_change.py`,
+  11 tests, `reports/expert_weight_change.md`). All experts of a layer change by nearly the
+  same amount (SD/mean 3-8%), so the draft's justification of replay does not hold. The
+  mean change does not consistently predict the replay benefit. The per-expert endpoint
+  table is now committed (2.5 MB) and matches the trainer's logged mean and spread.
+- 2026-12-06: added the dependence of the mismatch gap on the learning target, with sign-test
+  p-values, to `scripts/claim_statistics.py` and `reports/claim_statistics.md`, plus a paper
+  figure and table. SC falls from 24/24 bases at 1.50 to 15/24 at 1.70 (p = 0.31); WT rises
+  from 18/24 at 0.175 to 24/24 at 0.32.

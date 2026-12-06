@@ -62,3 +62,18 @@ def test_absolute_frontier_respects_the_epoch_limit():
     key = "d1_loss_target"
     assert [r[key] for r in full if r["dataset"] == "starcoderdata"] == [r[key] for r in short if r["dataset"] == "starcoderdata"]
     assert [r[key] for r in full if r["dataset"] == "wikitext103"] != [r[key] for r in short if r["dataset"] == "wikitext103"]
+
+
+def test_target_sensitivity_reproduces_the_published_gaps(values):
+    pooled, settings = cs.target_sensitivity(cs.read(cs.ENDPOINTS), grid=3)
+    at_target = {(r["dataset"], r["pretrain_optimizer"], r["n_experts"]): r for r in settings
+                 if r["target"] == cs.TARGET[r["dataset"]]}
+    assert len(at_target) == 16
+    for (d, pre, e), r in at_target.items():  # also shows that WikiText runs beyond one epoch do not matter here
+        assert r["gap"] == pytest.approx(np.mean([cs.gap(values, d, e, pre, b) for b in cs.BASES]))
+    tests = {(r["dataset"], r["target"]): r for r in pooled if r["in_table"]}
+    assert len(tests) == 13 and all(r["n"] == 24 for r in tests.values())
+    published = {r["dataset"]: r for r in cs.sign_tests(values) if r["claim"] == "forgetting" and r["scope"] == "all bases"}
+    for d in cs.DATASETS:
+        r = tests[d, cs.TARGET[d]]
+        assert (r["positive"], r["p_two_sided"]) == (published[d]["positive"], pytest.approx(published[d]["p_two_sided"]))

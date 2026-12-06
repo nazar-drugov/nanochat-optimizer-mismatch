@@ -477,3 +477,14 @@ whole-run adjacent summaries of the endpoint brackets in the latter.
 Report χ₁ as the signed ratio of FT-seed-averaged replay R to F within each
 pretraining base at those same endpoint minima, with all three base points
 shown. No new training or forward-pass interventions are authorized or needed.
+
+### Expert weight-change study (2026-12-06)
+
+Harry asked for a rigorous, tested measurement of how much each expert changes, to check
+the paper's justification of route replay. Scope: the relative Frobenius change logged by
+the trainer for every expert at the end of all 1,440 selected-LR runs; no new training.
+"Unchanged" means below half the layer's mean change, and the assumption that only a
+fraction of experts changes counts as supported for a run if at least half of its experts
+are unchanged. The rule was set after seeing the average change and spread, before the
+per-expert results. Outcome: supported in 0 of 1,080 sparse runs. See
+`reports/expert_weight_change.md`.
