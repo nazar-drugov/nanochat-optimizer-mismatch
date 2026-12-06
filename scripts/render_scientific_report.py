@@ -24,6 +24,7 @@ small,.muted{color:var(--muted)}.eyebrow{letter-spacing:.13em;text-transform:upp
 nav{background:#f3f8fa;border-left:4px solid #2e7997;border-radius:3px;padding:.65rem 1rem;margin:1.4rem 0}
 nav ol{margin:.25rem 0;padding-left:1.3rem}nav a{font-size:.95rem}.table-wrap{overflow-x:auto;margin:1.25rem 0}
 table{border-collapse:collapse;min-width:64%;width:auto;font-variant-numeric:tabular-nums}
+table caption{text-align:left;caption-side:top;color:var(--ink);font-size:.92rem;padding:0 0 .55em}
 td,th{padding:.55rem .78rem;border-bottom:1px solid #dce5ea;text-align:left;vertical-align:top}
 th{background:#e7f0f4;color:#243f51;font-size:.92rem}tbody tr:nth-child(even){background:#f6f9fb}
 img{display:block;max-width:100%;height:auto;border:1px solid #dce5ea;border-radius:5px;background:#fff}
@@ -67,7 +68,7 @@ def caption_figures(tokens, md):
     return result
 
 
-def render(text, markdown_name, *, number_figures=None):
+def render(text, markdown_name, *, number_figures=None, number_tables=None):
     md = MarkdownIt('commonmark', options_update={'html': False}).enable('table')
     tokens = md.parse(text)
     title = 'Scientific report'
@@ -96,7 +97,19 @@ def render(text, markdown_name, *, number_figures=None):
     if number_figures:
         tokens = caption_figures(tokens, md)
     body = md.renderer.render(tokens, md.options, {})
-    body = body.replace('<table>', '<div class="table-wrap"><table>').replace('</table>', '</table></div>')
+    if number_tables is None:
+        number_tables = markdown_name == 'replicated_router_mechanism_evidence.md'
+    table_number = 0
+
+    def open_table(_match):
+        nonlocal table_number
+        table_number += 1
+        if number_tables:
+            return (f'<div class="table-wrap"><table id="table-{table_number}">'
+                    f'<caption><strong>Table {table_number}.</strong></caption>')
+        return '<div class="table-wrap"><table>'
+
+    body = re.sub(r'<table>', open_table, body).replace('</table>', '</table></div>')
     toc = '<nav aria-label="Report contents"><strong>In this report</strong><ol>' + ''.join(contents) + '</ol></nav>'
     body = body.replace('</h1>', '</h1>' + toc, 1)
     return f"""<!doctype html>
