@@ -879,3 +879,9 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   (`reports/paper-figures/appendix_replay_by_sparsity`) for the paper's appendix. At Harry's
   request, the Methodology and Results of `report.tex` in the separate paper repository
   (`nlp-optimizers-gh`) were edited to match the experiments as run, using these figures.
+
+- 2026-12-07: added three paper figures approved by Harry: the headline figure of forgetting at
+  matched learning by sparsity (`q1_forgetting_by_sparsity`), learning against run length
+  (`appendix_learning_by_steps`) and expert weight change at every endpoint
+  (`appendix_expert_change`). The expert study's summaries gain the least- and most-changed
+  expert per layer. Same saved data; no results changed.

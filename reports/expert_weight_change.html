@@ -151,6 +151,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </tr>
 </tbody>
 </table></div>
+<p><img src="paper-figures/appendix_expert_change.png" alt="Relative weight change of experts at the end of every run, by sparsity and optimizer pair; bars span the least- to most-changed expert of a layer; shaded WikiText runs exceed one epoch" /></p>
 <ul>
 <li><strong>No run supports the assumption (0 of 1,080).</strong> Only 35 of 100,800 expert measurements are below half their layer's mean, all at E = 16. In 1,045 runs there are none.</li>
 <li><strong>The cut-off does not matter.</strong> Even if &quot;unchanged&quot; meant less than 90% of the layer mean, only 3.9% of experts would qualify, and still no run would have half of them unchanged.</li>
@@ -310,7 +311,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding-top:.8rem;colo
 </ul>
 <h2 id="reproducing-this">Reproducing this</h2>
 <p><code>python -m scripts.expert_weight_change</code> (<a href="../scripts/expert_weight_change.py">source</a>, <a href="../tests/test_expert_weight_change.py">tests</a>) runs from the committed <a href="../results/expert_weight_change/endpoint_experts.csv.gz">per-expert endpoint table</a>. That table was extracted from the audited route reductions, whose hashes are in the <a href="../results/expert_weight_change/provenance.json">provenance file</a>, and agrees with the mean and spread logged by the trainer for all 1,440 runs. The tests include synthetic cases in which only some experts change, to confirm that the method would detect it. The measurement itself is tested on a real model in <a href="../tests/test_finetune.py">test_finetune.py</a>.</p>
-<p>Outputs: <a href="../results/expert_weight_change/summary.csv">summary by E</a> · <a href="../results/expert_weight_change/summary_by_pair.csv">by optimizer pair</a> · <a href="../results/expert_weight_change/concentration.csv">decision rule</a> · <a href="../results/expert_weight_change/mismatch_tests.csv">mismatch tests</a> · <a href="../results/expert_weight_change/replay_association.csv">replay association</a> · <a href="paper-figures/appendix_expert_change_table.tex">paper table</a>.</p>
+<p>Outputs: <a href="../results/expert_weight_change/summary.csv">summary by E</a> · <a href="../results/expert_weight_change/summary_by_pair.csv">by optimizer pair</a> · <a href="../results/expert_weight_change/concentration.csv">decision rule</a> · <a href="../results/expert_weight_change/mismatch_tests.csv">mismatch tests</a> · <a href="../results/expert_weight_change/replay_association.csv">replay association</a> · <a href="paper-figures/appendix_expert_change.png">paper figure</a> · <a href="paper-figures/appendix_expert_change_table.tex">paper table</a>.</p>
 
 <footer><a href="expert_weight_change.md">Markdown source</a></footer>
 </main></body>

@@ -6,17 +6,20 @@ Captions and text are left to the authors. The notes below list what each captio
 
 | File | Question | Width | Replaces in the report |
 |---|---|---|---|
-| `q1_tradeoff` | 1 | text (6.3 in) | Figures 1–2 |
+| `q1_forgetting_by_sparsity` (headline) | 1 | text (6.3 in) | Figure 3 |
+| `q1_tradeoff` | 1 | text | Figures 1–2 |
 | `appendix_tradeoff_all_lengths` | 1 | text | Figures 1–2, all run lengths |
 | `q1_forgetting_table` | 1 | column (3.03 in) | Figure 3 |
 | `q1_mismatch_gap` | 1 | column | Figure 3 |
+| `appendix_learning_by_steps` | 1 | text | Figures 4 and 6 |
 | `appendix_gap_by_target` | 1 | text | new |
 | `appendix_target_table` | 1 | column | new |
 | `q2_router_effects` | 2 | text | Figure 18 |
 | `q2_router_correlation_table` | 2 | column | Table 15 |
 | `q3_replay` | 3 | text | Figures 26–29 |
 | `appendix_replay_by_sparsity` | 3 | text | Figures 26–27 |
-| `appendix_expert_change_table` | 3 | column | new |
+| `appendix_expert_change` | 3 | text | new |
+| `appendix_expert_change_table` | 3 | column | same data as `appendix_expert_change` |
 
 Widths assume the standard ACL two-column layout (`acl-ieee.sty` is not in this repository).
 Colors: blue = AdamW-pretrained, orange = Muon-pretrained. In the trade-off figures and `q3_replay`, solid lines with
@@ -24,6 +27,11 @@ filled markers are matched optimizers and dashed lines with open markers are mis
 
 ## What each caption needs to state
 
+- **`q1_forgetting_by_sparsity`**: F at the ℓ₀ in each panel title, by number of experts. Mean ± SD over three bases. The
+  lines are offset horizontally for legibility. The y-axes differ and do not start at zero. The gap is a paired
+  comparison within each base, so overlapping bars do not imply that there is no effect.
+- **`appendix_learning_by_steps`**: learning at the end of separately decayed runs, each at its own selected learning
+  rate. Log step axis. Mean ± SD over three bases. Shaded: WikiText runs beyond one epoch.
 - **`q1_tradeoff`**: each point is the end of a separately decayed run at its own selected learning rate, not a
   moment in one run. Lines connect adjacent run lengths, which the figure does not label: 60, 240, 960, 1,920 and
   3,200 steps (StarCoderData) and 60, 240 and 720 steps (WikiText), always increasing from left to right. Mean ± SD over three pretrained bases (each averaged
@@ -62,6 +70,10 @@ filled markers are matched optimizers and dashed lines with open markers are mis
 
 - **`appendix_replay_by_sparsity`**: χ₁ for each E: median and range over the three bases. The y-axis is linear within
   ±20% and logarithmic beyond. Real run endpoints on D₀.
+- **`appendix_expert_change`**: relative Frobenius-norm change ‖W − W(base)‖ / ‖W(base)‖ of each expert's three SwiGLU
+  matrices at the final step. Markers: mean over experts. Bars: least- to most-changed expert of a layer. Averages over
+  layers, three bases and three fine-tuning seeds. Each point is a separate run with its own learning rate. Shaded:
+  WikiText runs beyond one epoch. See [the study](../expert_weight_change.md).
 - **`appendix_expert_change_table`**: relative Frobenius-norm change of the feed-forward weights at the end of
   fine-tuning. "Least" and "Most" are the least- and most-changed expert of a layer relative to the layer's mean. MoE
   averages E = 4, 8, 16. Averages over layers, optimizer pairs, bases and fine-tuning seeds; runs within one epoch. See

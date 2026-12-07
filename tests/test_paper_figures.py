@@ -94,6 +94,7 @@ def test_all_outputs_are_written(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["paper_figures", "--out", str(tmp_path)])
     pf.main()
     figures = ("q1_tradeoff", "appendix_tradeoff_all_lengths", "appendix_gap_by_target", "appendix_replay_by_sparsity",
+               "appendix_expert_change", "appendix_learning_by_steps", "q1_forgetting_by_sparsity",
                "q1_mismatch_gap", "q2_router_effects", "q3_replay")
     expected = {f"{n}.{s}" for n in figures for s in ("pdf", "png")}
     expected |= {f"{n}.tex" for n in ("q1_forgetting_table", "q2_router_correlation_table", "appendix_target_table",

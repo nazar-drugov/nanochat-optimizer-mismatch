@@ -111,6 +111,59 @@ def plot_tradeoff(series, out, name="q1_tradeoff", max_epochs=1):
     save(fig, out, name)
 
 
+def plot_forgetting_by_sparsity(rows, out):
+    """Headline figure: forgetting at matched learning against the number of experts, for the four optimizer pairs."""
+    cells = {(r["dataset"], int(r["n_experts"]), (r["pretrain_optimizer"], r["ft_optimizer"])):
+             (float(r["mean_forgetting"]), float(r["sd_forgetting"])) for r in rows}
+    fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 2.45), layout="constrained")
+    for (d, name), ax in zip(DATASETS.items(), axes):
+        for i, pair in enumerate(PAIRS):
+            value, sd = zip(*(cells[d, e, pair] for e in EXPERTS))
+            style = pair_style(pair)
+            ax.errorbar([e * 1.045 ** (i - 1.5) for e in EXPERTS], value, yerr=sd, marker="o", ms=4.2, lw=1.4,
+                        elinewidth=.9, capsize=2, capthick=.9, mfc=style["color"] if pair[0] == pair[1] else "white", **style)
+        expert_axis(ax, EXPERTS)
+        ax.yaxis.set_major_locator(MaxNLocator(5, steps=(1, 2, 5, 10)))
+        ax.set_title(rf"{name} ($\ell_0 = {TARGETS[d]:.2f}$)")
+        ax.set_xlabel("Experts per layer $E$")
+        ax.grid(axis="y", alpha=.25, lw=.4)
+    axes[0].set_ylabel("Forgetting at matched\nlearning $F$ (nats/token)")
+    fig.legend(handles=[Line2D([], [], marker="o", ms=4.2, lw=1.4, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
+                               label=rf"{OPTIMIZERS[p[0]]} $\rightarrow$ {OPTIMIZERS[p[1]]}", **pair_style(p)) for p in PAIRS],
+               loc="outside upper center", ncols=4, frameon=False)
+    save(fig, out, "q1_forgetting_by_sparsity")
+
+
+def plot_learning_by_steps(series, out):
+    """Final learning against run length (log scale); runs beyond one epoch are shaded."""
+    fig, axes = plt.subplots(2, 4, figsize=(TEXT_WIDTH, 3.4), sharex="row", sharey="row", layout="constrained")
+    for (d, name), row in zip(DATASETS.items(), axes):
+        one_epoch, right = TOKENS_PER_EPOCH[d] / TOKENS_PER_STEP, STEPS[d][-1] * 1.3
+        for e, ax in zip(EXPERTS, row):
+            for pair in PAIRS:
+                learning, sd, _, _ = zip(*series[d, e, pair])
+                style = pair_style(pair)
+                ax.errorbar(STEPS[d], learning, yerr=sd, marker="o", ms=3, lw=1, elinewidth=.7, capsize=1.2, capthick=.7,
+                            mfc=style["color"] if pair[0] == pair[1] else "white", **style)
+            if STEPS[d][-1] > one_epoch:
+                ax.axvspan(one_epoch, right, color=".92", lw=0, zorder=0)
+            ax.set_xscale("log")
+            ax.set_xlim(STEPS[d][0] / 1.3, right)
+            ax.set_xticks(STEPS[d], [f"{t:,}" for t in STEPS[d]], rotation=50, ha="right", rotation_mode="anchor",
+                          fontsize=6.5)
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.grid(axis="y", alpha=.25, lw=.4)
+            if d == "starcoderdata":
+                ax.set_title(f"$E = {e}$" + (" (dense)" if e == 1 else ""))
+        row[0].set_ylabel(f"{name}\nLearning (nats/token)")
+    for ax in axes[1]:
+        ax.set_xlabel("Fine-tuning steps")
+    fig.legend(handles=[Line2D([], [], marker="o", ms=3, lw=1, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
+                               label=rf"{OPTIMIZERS[p[0]]} $\rightarrow$ {OPTIMIZERS[p[1]]}", **pair_style(p)) for p in PAIRS],
+               loc="outside upper center", ncols=4, frameon=False)
+    save(fig, out, "appendix_learning_by_steps")
+
+
 def mismatch_gaps(rows):
     """(dataset, pretraining optimizer, E) -> mismatched-minus-matched F of each pretrained base."""
     runs = {}
@@ -337,6 +390,40 @@ def plot_replay_by_sparsity(cells, out):
     save(fig, out, "appendix_replay_by_sparsity")
 
 
+def plot_expert_change(rows, out):
+    """Relative weight change of the experts at the end of each run; bars span the least- to most-changed expert."""
+    cells = {(r["dataset"], int(r["n_experts"]), (r["pretrain_optimizer"], r["ft_optimizer"]), int(r["steps"])): r
+             for r in rows}
+    fig, axes = plt.subplots(2, 4, figsize=(TEXT_WIDTH, 3.4), sharex="row", sharey="row", layout="constrained")
+    for (d, name), row in zip(DATASETS.items(), axes):
+        beyond = sum(t * TOKENS_PER_STEP <= TOKENS_PER_EPOCH[d] for t in STEPS[d])
+        for e, ax in zip(EXPERTS, row):
+            for i, pair in enumerate(PAIRS):
+                mid, low, high = ([100 * float(cells[d, e, pair, t][m + "_change_mean"]) for t in STEPS[d]]
+                                  for m in ("mean", "least", "most"))
+                style = pair_style(pair)
+                ax.errorbar([x + (i - 1.5) * .12 for x in range(len(mid))], mid,
+                            yerr=([m - a for m, a in zip(mid, low)], [b - m for m, b in zip(mid, high)]), marker="o", ms=3,
+                            lw=1, elinewidth=1, mfc=style["color"] if pair[0] == pair[1] else "white", **style)
+            if beyond < len(STEPS[d]):
+                ax.axvspan(beyond - .5, len(STEPS[d]) - .5, color=".92", lw=0, zorder=0)
+            ax.set_xlim(-.5, len(STEPS[d]) - .5)
+            ax.set_xticks(range(len(STEPS[d])), [f"{t:,}" for t in STEPS[d]], rotation=40, ha="right",
+                          rotation_mode="anchor")
+            ax.grid(axis="y", alpha=.25, lw=.4)
+            if d == "starcoderdata":
+                ax.set_title(f"$E = {e}$" + (" (dense)" if e == 1 else ""))
+        top = max(100 * float(r["most_change_mean"]) for k, r in cells.items() if k[0] == d)
+        row[0].set_ylim(0, 1.06 * top)
+        row[0].set_ylabel(f"{name}\nWeight change (%)")
+    for ax in axes[1]:
+        ax.set_xlabel("Fine-tuning steps")
+    fig.legend(handles=[Line2D([], [], marker="o", ms=3, lw=1, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
+                               label=rf"{OPTIMIZERS[p[0]]} $\rightarrow$ {OPTIMIZERS[p[1]]}", **pair_style(p)) for p in PAIRS],
+               loc="outside upper center", ncols=4, frameon=False)
+    save(fig, out, "appendix_expert_change")
+
+
 def expert_change_table(rows):
     """Relative weight change at the end of fine-tuning, within one epoch."""
     cells = {(r["dataset"], int(r["steps"]), int(r["n_experts"])): r for r in rows}
@@ -387,11 +474,14 @@ def main():
         series = tradeoff_series(read(ENDPOINTS / "endpoint_summary.csv"))
         plot_tradeoff(series, a.out)
         plot_tradeoff(series, a.out, name="appendix_tradeoff_all_lengths", max_epochs=None)
+        plot_learning_by_steps(series, a.out)
+        plot_forgetting_by_sparsity(read(ENDPOINTS / "matched_cells.csv"), a.out)
         plot_gaps(mismatch_gaps(read(ENDPOINTS / "matched_per_seed.csv")), a.out)
         plot_gap_by_target(read(CLAIMS / "target_sensitivity_by_setting.csv"), a.out)
         plot_router_effects(router_effects(read(ROUTER / "horizon-diagnostics/paired_contrasts.csv")), a.out)
         replay = load_replay(read(ROUTER / "horizon-diagnostics/horizon_base_means.csv"))
         plot_replay_by_sparsity(replay, a.out)
+        plot_expert_change(read(EXPERT_CHANGE / "summary_by_pair.csv"), a.out)
         plot_replay_compact.plot(
             plot_replay_compact.pair_shares(replay),
             plot_replay_compact.outcome_counts(read(ROUTER / "documents-model/document_replay_trajectory.csv")),

@@ -9,7 +9,8 @@ a layer, rho_i = ||W_i - W_i^base||_F / ||W_i^base||_F over its three SwiGLU mat
 the end of each of the 1,440 selected-learning-rate runs; no training or forward pass is repeated.
 
 Questions and measures, per run and layer, then averaged over the ten layers:
-1. How large is the change?  mean_change: mean of rho_i over experts. E = 1 is the dense reference.
+1. How large is the change?  mean_change: mean of rho_i over experts (least_change and most_change: the least-
+   and most-changed expert of the layer). E = 1 is the dense reference.
 2. Is it concentrated in some experts?
    cv                 SD / mean of rho_i across the experts of a layer
    min_over_mean      least-changed expert relative to the layer mean (max_over_mean: most-changed)
@@ -59,7 +60,7 @@ OTHER = {"adamw": "muon", "muon": "adamw"}
 UNCHANGED = .5
 RUN = ("dataset", "n_experts", "pretrain_optimizer", "ft_optimizer", "base_seed", "ft_seed", "steps")
 VALUES = ("rho", "ft_share", "d0_base_load")
-METRICS = ("mean_change", "cv", "min_over_mean", "max_over_mean", "unchanged_fraction", "evenness",
+METRICS = ("mean_change", "least_change", "most_change", "cv", "min_over_mean", "max_over_mean", "unchanged_fraction", "evenness",
            "usage_spearman", "d0_weighted_ratio")
 
 
@@ -142,7 +143,7 @@ def layer_measures(rho, ft_share, d0_load):
     """Measures of one layer from three arrays over its experts."""
     m, u = rho.mean(), rho ** 2
     require(m > 0, "no weight change")
-    out = dict(mean_change=m, cv=rho.std() / m, min_over_mean=rho.min() / m, max_over_mean=rho.max() / m,
+    out = dict(mean_change=m, least_change=rho.min(), most_change=rho.max(), cv=rho.std() / m, min_over_mean=rho.min() / m, max_over_mean=rho.max() / m,
                unchanged_fraction=float((rho < UNCHANGED * m).mean()), evenness=u.sum() ** 2 / (len(u) * (u ** 2).sum()),
                d0_weighted_ratio=float(rho @ d0_load) / m, usage_spearman=math.nan)
     if len(rho) > 1:

@@ -24,6 +24,7 @@ def test_concentrated_change_is_detected():
     d0 = np.array([.02, .02, .16, .16, .16, .16, .16, .16])  # D0 uses the unchanged experts
     share = np.array([.4, .39, .035, .035, .035, .035, .035, .035]) + np.arange(8) * 1e-4
     m = ewc.layer_measures(rho, share / share.sum(), d0)
+    assert (m["least_change"], m["most_change"]) == (.01, .8)
     assert m["unchanged_fraction"] == .75 and m["evenness"] == pytest.approx(.25, abs=.01)
     assert m["min_over_mean"] < .1 and m["cv"] > 1 and m["d0_weighted_ratio"] < .25
 

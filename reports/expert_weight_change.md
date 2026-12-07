@@ -41,6 +41,8 @@ Table: Relative weight change at the end of fine-tuning, for runs within one epo
 | WikiText-103 | 240 | 13% | 12% | 0.93 | 1.07 |
 | WikiText-103 | 720 | 24% | 22% | 0.93 | 1.07 |
 
+![Relative weight change of experts at the end of every run, by sparsity and optimizer pair; bars span the least- to most-changed expert of a layer; shaded WikiText runs exceed one epoch](paper-figures/appendix_expert_change.png)
+
 - **No run supports the assumption (0 of 1,080).** Only 35 of 100,800 expert measurements are below half their layer's mean, all at E = 16. In 1,045 runs there are none.
 - **The cut-off does not matter.** Even if "unchanged" meant less than 90% of the layer mean, only 3.9% of experts would qualify, and still no run would have half of them unchanged.
 - **The spread between experts is small:** SD/mean is 3–8%, growing with E.
@@ -102,4 +104,4 @@ Across run lengths, replay turns harmful on StarCoderData as the weights move fu
 
 `python -m scripts.expert_weight_change` ([source](../scripts/expert_weight_change.py), [tests](../tests/test_expert_weight_change.py)) runs from the committed [per-expert endpoint table](../results/expert_weight_change/endpoint_experts.csv.gz). That table was extracted from the audited route reductions, whose hashes are in the [provenance file](../results/expert_weight_change/provenance.json), and agrees with the mean and spread logged by the trainer for all 1,440 runs. The tests include synthetic cases in which only some experts change, to confirm that the method would detect it. The measurement itself is tested on a real model in [test_finetune.py](../tests/test_finetune.py).
 
-Outputs: [summary by E](../results/expert_weight_change/summary.csv) · [by optimizer pair](../results/expert_weight_change/summary_by_pair.csv) · [decision rule](../results/expert_weight_change/concentration.csv) · [mismatch tests](../results/expert_weight_change/mismatch_tests.csv) · [replay association](../results/expert_weight_change/replay_association.csv) · [paper table](paper-figures/appendix_expert_change_table.tex).
+Outputs: [summary by E](../results/expert_weight_change/summary.csv) · [by optimizer pair](../results/expert_weight_change/summary_by_pair.csv) · [decision rule](../results/expert_weight_change/concentration.csv) · [mismatch tests](../results/expert_weight_change/mismatch_tests.csv) · [replay association](../results/expert_weight_change/replay_association.csv) · [paper figure](paper-figures/appendix_expert_change.png) · [paper table](paper-figures/appendix_expert_change_table.tex).
