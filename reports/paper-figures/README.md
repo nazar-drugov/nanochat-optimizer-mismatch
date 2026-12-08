@@ -64,7 +64,7 @@ filled markers are matched optimizers and dashed lines with open markers are mis
 - **`q3_replay`**, top: median and interquartile range of χ₁ over nine settings per optimizer pair (E = 4, 8, 16 ×
   three bases, each averaged over three fine-tuning seeds). Bottom: of the 36 settings per run length, how many have a
   95% document-bootstrap interval for the recovered loss above zero (helps), below zero (harms) or including zero
-  (unclear). Real run endpoints on D₀, no interpolation. WikiText at 1,920 and 3,200 steps is
+  (insignificant). Real run endpoints on D₀, no interpolation. WikiText at 1,920 and 3,200 steps is
   beyond one epoch. Pooling E hides one exception: on StarCoderData, Muon → AdamW
   at E = 8 is harmed from 1,920 steps on (median χ₁ −12% and −52%) while E = 4 and E = 16 still benefit.
 

@@ -25,7 +25,7 @@ from scripts.plot_styles import pair_style
 
 TITLES = {"starcoderdata": "StarCoderData", "wikitext103": "WikiText-103"}
 OPTIMIZER = {"adamw": "AdamW", "muon": "Muon"}
-OUTCOMES = {"helps": "#44AA99", "unclear": "#DDDDDD", "harms": "#882255"}  # not the optimizer colors
+OUTCOMES = {"helps": "#44AA99", "insignificant": "#DDDDDD", "harms": "#882255"}  # not the optimizer colors
 
 
 def pair_shares(cells):
@@ -40,7 +40,7 @@ def pair_shares(cells):
 
 
 def outcome_counts(rows):
-    """(dataset, steps) -> Counter of cells that replay helps, harms, or leaves unclear."""
+    """(dataset, steps) -> Counter of cells where replay helps, harms, or has no significant effect."""
     out, seen = {(d, t): Counter() for d in STEPS for t in STEPS[d]}, set()
     for r in rows:
         if r["comparison"] != "cell" or r["steps"] != r["checkpoint_step"] or int(r["n_experts"]) == 1:
@@ -50,7 +50,7 @@ def outcome_counts(rows):
             raise ValueError(f"duplicate cell: {key}")
         seen.add(key)
         lo, hi = float(r["R_lo"]), float(r["R_hi"])
-        out[r["dataset"], int(r["steps"])]["helps" if lo > 0 else "harms" if hi < 0 else "unclear"] += 1
+        out[r["dataset"], int(r["steps"])]["helps" if lo > 0 else "harms" if hi < 0 else "insignificant"] += 1
     if any(sum(c.values()) != 36 for c in out.values()):
         raise ValueError("expected 36 sparse cells per dataset and run length")
     return out
@@ -89,7 +89,7 @@ def plot(shares, counts, out, name="replay_compact", figsize=(6.8, 3.9)):
     axes[1, 0].set_ylabel("Settings (of 36)", fontsize=8.5)
     handles = [Line2D([], [], marker="o", ms=4, lw=1.4, mfc=pair_style(p)["color"] if p[0] == p[1] else "white",
                       label=f"{OPTIMIZER[p[0]]} → {OPTIMIZER[p[1]]}", **pair_style(p)) for p in PAIRS]
-    handles += [Patch(color=c, label=f"replay {o}" if o != "unclear" else "unclear") for o, c in OUTCOMES.items()]
+    handles += [Patch(color=c, label=o if o == "insignificant" else f"replay {o}") for o, c in OUTCOMES.items()]
     fig.legend(handles=handles, loc="outside lower center", ncols=4, frameon=False, fontsize=8)
     for suffix in ("png", "pdf"):
         fig.savefig(out / f"{name}.{suffix}", dpi=300)

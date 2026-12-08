@@ -885,3 +885,8 @@ Registry CPU job 31432312 completed at 00:26 Eastern; 5,023 run/reference and 51
   (`appendix_learning_by_steps`) and expert weight change at every endpoint
   (`appendix_expert_change`). The expert study's summaries gain the least- and most-changed
   expert per layer. Same saved data; no results changed.
+
+- 2026-12-08: at Harry's request, the replay outcome whose 95% interval includes zero is now
+  labelled "insignificant" instead of "unclear" in `scripts/plot_replay_compact.py`, its figures
+  (`reports/paper-figures/q3_replay`, `replay-by-steps/replay_compact`) and their captions.
+  Label only; the classification and all counts are unchanged.

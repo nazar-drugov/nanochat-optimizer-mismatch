@@ -27,7 +27,7 @@ def test_outcomes_use_the_interval_and_require_complete_cells():
                             R_lo=lo, R_hi=hi))
         return out[:len(out) - drop]
     for c in prc.outcome_counts(rows()).values():
-        assert c == {"helps": 12, "unclear": 12, "harms": 12}
+        assert c == {"helps": 12, "insignificant": 12, "harms": 12}
     with pytest.raises(ValueError, match="36"):
         prc.outcome_counts(rows(drop=1))
 
